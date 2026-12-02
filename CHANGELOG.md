@@ -7,6 +7,16 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 2. 12. 2026
 
+- Nový moderný stroj: multifunkčný sústružnícko-frézovací stroj MAZAK INTEGREX e-500H-S 3000U (Ø820 × 3 048 mm, os Y
+  500 mm, dve vretená 3 300 min⁻¹ / 30 kW, frézovacie vreteno 10 000 min⁻¹ / 37 kW, os B 240°, 40 nástrojov, MAZATROL
+  SmoothAi) podľa fotografie rady INTEGREX e-H – biela kapotáž, štvorkrídlové posuvné dvere s oranžovo-čiernym
+  prechodom, hlavné a druhé vreteno (os W), frézovacia hlava s osou B, zásobník nástrojov, panel na stojane a signálny
+  stĺpik. Zjednodušený EIA/ISO program: sústruženie (G96/G50, hrubovanie a dokončenie), drážka pre pero osou C, priečne
+  (G87) a čelné (G83) vŕtanie s B180°, prenos obrobku do druhého vretena (W, M168, M69) a obrábanie druhej strany;
+  korekcie opotrebenia nástrojov, priehyb, rezná sila a výkon, drsnosť, alarmy kolízií, blokovanie dverí a meranie s
+  protokolom HTML. SmoothAi na celú obrazovku (polohy, zaťaženie vretien, program, digitálne dvojča, replika tlačidiel),
+  Priestor a Split; úlohy čap Ø60 h7, hriadeľ na jedno upnutie a korekcia nástroja.
+
 - Nový moderný stroj: súradnicový merací stroj ZEISS PRISMO 7/9/5 (X/Y/Z 700 / 900 / 500 mm, MPE_E 0,9 + L/350 µm, VAST
   XT gold, C99m, CALYPSO) podľa brožúry ZEISS PRISMO family – granit na bielom podstavci, zúžený ľavý stĺp, pravý stĺp s
   nápisom PRISMO, nosník s mechmi, vozík s krytom osi Z, ovládací panel s dvoma joystickmi, laserové skenery DGUV,

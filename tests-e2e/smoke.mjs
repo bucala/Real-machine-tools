@@ -111,7 +111,7 @@ for (const route of ['', 'moderne', ...MACHINES]) {
 //     a každý viditeľný ovládač na obrazovke je z predvoleného pohľadu klikateľný (zakružovačka mala panel otočený
 //     k stojanu, nožnice hlavný vypínač v stolíku)
 for (const route of MACHINES.filter(
-  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada', 'prismo'].includes(m),
+  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada', 'prismo', 'integrex'].includes(m),
 )) {
   const { page, ctx, problems } = await open(route, { debug: true });
   try {
@@ -239,6 +239,31 @@ for (const route of MACHINES.filter(
     fail('prismo', e.message.split('\n')[0]);
   }
   problems.forEach((p) => fail('prismo', p));
+  await ctx.close();
+}
+
+// 2d) MAZAK INTEGREX: program O2000 (čap Ø60 h7) – zapnutie, zatvorenie dverí, CYCLE START, meranie
+{
+  const { page, ctx, problems } = await open('integrex', { debug: true });
+  try {
+    await until(page, () => window.__integrex?.m);
+    const A = (k, v) => page.evaluate(([k2, v2]) => window.__integrex.ctx.apiRef.current.act[k2](v2), [k, v]);
+    await A('prog', 'cap');
+    await A('newBlank');
+    await A('power');
+    await A('door');
+    await page.evaluate(() => (window.__integrex.c.ts = 120));
+    await A('start');
+    await until(page, () => window.__integrex.m.tele().phase !== 'run', null, 300000);
+    const m = await page.evaluate(() => window.__integrex.m.measure());
+    const d60 = m.part.feats.find((f) => f.id === 'd60');
+    if (!m.done || m.alarm || !d60 || Math.abs(d60.act - 60) > 0.1)
+      fail('integrex', `čap: ${m.alarm || (m.done ? 'M30' : 'nedobehol')}, Ø60 ${d60 && d60.act}`);
+    else console.log(`  ✓ integrex: čap Ø60 = ${d60.act.toFixed(3)} mm, čelo Z ${m.part.faceA.toFixed(3)}`);
+  } catch (e) {
+    fail('integrex', e.message.split('\n')[0]);
+  }
+  problems.forEach((p) => fail('integrex', p));
   await ctx.close();
 }
 

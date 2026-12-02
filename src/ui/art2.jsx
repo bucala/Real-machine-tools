@@ -262,3 +262,28 @@ export function CmmArt() {
     </Svg>
   );
 }
+
+// multifunkčný stroj MAZAK INTEGREX: biela kapotáž na tmavom sokli, posuvné dvere s oknami, oranžový pás,
+// frézovacia hlava s osou B nad hriadeľom medzi dvoma vretenami, panel SmoothAi a signálny stĺpik
+export function IntegrexArt() {
+  return (
+    <Svg>
+      <rect x="20" y="40" width="250" height="110" rx="6" fillOpacity=".12" />
+      <rect x="20" y="148" width="250" height="12" fill="#232527" fillOpacity=".85" stroke="none" />
+      <rect x="20" y="40" width="250" height="6" fill="#e8501b" stroke="none" />
+      <rect x="36" y="58" width="190" height="78" rx="4" fill="#9fb4c4" fillOpacity=".25" />
+      <rect x="44" y="96" width="14" height="30" rx="2" fillOpacity=".6" />
+      <rect x="58" y="104" width="128" height="14" rx="2" fill="#bfc4c8" />
+      <rect x="186" y="96" width="14" height="30" rx="2" fillOpacity=".6" />
+      <rect x="112" y="56" width="24" height="30" rx="3" fillOpacity=".5" />
+      <path d="M124 86v14" strokeWidth="4" />
+      <rect x="232" y="58" width="30" height="78" rx="3" fillOpacity=".2" />
+      <rect x="208" y="70" width="18" height="26" rx="2" fill="#1b1d20" stroke="none" />
+      <rect x="210" y="72" width="14" height="16" fill="#e8501b" fillOpacity=".7" stroke="none" />
+      <path d="M30 40V22" strokeWidth="3" />
+      <circle cx="30" cy="20" r="3" fill="#c2122a" stroke="none" />
+      <circle cx="30" cy="27" r="3" fill="#e3a21a" stroke="none" />
+      <circle cx="30" cy="34" r="3" fill="#2fa34f" stroke="none" />
+    </Svg>
+  );
+}
