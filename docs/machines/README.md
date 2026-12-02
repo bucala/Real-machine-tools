@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **33 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **34 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **33 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
 
 <a id="sustruzenie"></a>
 
@@ -966,7 +966,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, hĺbiaca elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
+_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
 
 <table>
 <tr>
@@ -976,7 +976,10 @@ _5-osé obrábacie centrá, HSC, hĺbiaca elektroerózia, vláknový laser, súr
 </tr>
 <tr>
 <td align="center" width="33%"><a href="#amada"><img src="../img/machines/amada.jpg" alt="Vláknový laser" width="260"><br><sub><b>Vláknový laser</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#integrex"><img src="../img/machines/integrex.jpg" alt="Multifunkčný sústružnícko-frézovací stroj" width="260"><br><sub><b>Multifunkčný sústružnícko-frézovací stroj</b><br></sub></a></td>
 <td align="center" width="33%"><a href="#prismo"><img src="../img/machines/prismo.jpg" alt="Súradnicový merací stroj" width="260"><br><sub><b>Súradnicový merací stroj</b><br></sub></a></td>
+</tr>
+<tr>
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
 </tr>
 </table>
@@ -1099,6 +1102,37 @@ Rezanie plechu vláknovým laserom 3 kW: výklopné čelné dvere a blokované s
 - **Tabuľa 1 250 × 1 250 mm** – Výrezy otvorov po prerezaní vypadnú, diely ostanú v tabuli až do vybratia.
 - **Robustný tablet na konzole na čele stroja** – Tablet na výšku s gumenými rohmi a bočnými úchopmi na ramene pripevnenom na červenom stĺpe. Pod obrazovkou strieborná doska: núdzový stop, regulátor rýchlosti rezu, štvorcové tlačidlá štartu, zastavenia, dverí, palety (PALLET) a resetu, kľúčový spínač laseru a tlačidlo napájania. Obrazovka ukazuje program a priebeh rezania; vpravo dole je nožný pedál dverí.
 - **Odsávanie a chladič** – Odsávanie dymu z rezacieho priestoru a chladič laserového zdroja za strojom.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="integrex"></a>
+
+### Multifunkčný sústružnícko-frézovací stroj – MAZAK INTEGREX e-500H-S
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#integrex"><img src="../img/machines/integrex.jpg" alt="MAZAK INTEGREX e-500H-S" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | MAZAK INTEGREX e-500H-S |
+| **Parametre** | Ø820 × 3 048 mm · os Y 500 mm · 2 vretená 3 300 min⁻¹ / 30 kW · Frézovanie 10 000 min⁻¹ · B 240° · 40 nástrojov |
+| **Simulátor** | [▶ Otvoriť `#integrex`](https://real-machine-tools.marcel-bucala.workers.dev/#integrex) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Hotový diel na jedno upnutie: sústruženie v hlavnom vretene, frézovanie drážky osou C, priečne a čelné vŕtanie s osou B, prenos obrobku do druhého vretena a obrábanie druhej strany. EIA/ISO program, korekcie opotrebenia, alarmy kolízií, meranie a protokol.
+
+<details>
+<summary><b>Časti stroja (8)</b> – opis každej časti</summary>
+
+- **Uzavretý pracovný priestor s nerezovými stenami** – Biela kapotáž na tmavom sokli uzatvára lôžko dlhé pre obrábanie do 3 048 mm (verzia 3000U). Vnútorné nerezové steny a šikmé kryty odvádzajú triesky a emulziu do zberača a dopravníka vzadu vpravo; signálny stĺpik vľavo hore ukazuje stav (zelená beh, žltá zastavenie, červená alarm).
+- **Dvojité krídla s oknami a blokovaním** – Štyri krídla (dve na každej strane) sa pri otvorení zasunú za seba a uvoľnia celý pracovný priestor pre žeriav. Dvere sú blokované: pri otvorení počas chodu riadenie zastaví vretená aj posuvy a hlási alarm.
+- **Vreteno 3 300 min⁻¹, 30 kW, skľučovadlo 15"** – Hlavné vreteno so skľučovadlom 15" (Ø381 mm) drží obrobok pri operácii OP10. Pri sústružení sa otáča (konštantná rezná rýchlosť G96, obmedzenie G50), pri frézovaní sa zabrzdí a polohuje ako os C (M200).
+- **Druhé vreteno na osi W, zdvih 2 463 mm** – Druhé vreteno prejde po osi W k obrobku, upne ho (M168), hlavné vreteno sa uvoľní (M69) a obrobok sa prenesie. V operácii OP20 sa obrába druhá strana – hotový diel na jedno upnutie („Done-in-One“).
+- **Vreteno 10 000 min⁻¹, 37 kW, os B −30° až +210°** – Hlava so zabudovaným motorom vretena sa pohybuje v osiach X (zvisle), Y (naprieč, 500 mm) a Z (pozdĺž lôžka) a natáča sa v osi B. Pri B90° smeruje nástroj nadol (sústruženie, drážky, priečne diery), pri B0° k hlavnému a pri B180° k druhému vretenu (čelné diery). Sústružnícke nože sa upínajú do toho istého vretena.
+- **Automatická výmena nástrojov – 40 miest** – Zásobník v pravej skrini (štandardne 40 miest, voliteľne 80 alebo 120) vymení nástroj príkazom T.. M6. Počas výmeny musí stáť frézovacie vreteno.
+- **MAZATROL SmoothAi s dotykovým displejom** – Panel na otočnom stojane pred dverami: dotykový displej (polohy, program, zaťaženie vretien, korekcie nástrojov), CYCLE START, FEED HOLD, RESET, tlačidlo dverí a núdzový STOP. Dvojklik na displej otvorí SmoothAi na celú obrazovku.
+- **Hriadeľ s prírubou z ocele C45** – Polotovar Ø170 × 810 mm sa obrobí na hriadeľ dĺžky 800 mm s čapmi Ø90 h6 a Ø100 h6, Ø120 h7, prírubou Ø165 s 8 dierami Ø18, drážkou pre pero 32 × 11 a dvoma priečnymi dierami Ø16 – všetko na jedno upnutie s prenosom medzi vretenami.
 
 </details>
 

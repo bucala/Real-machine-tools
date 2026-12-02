@@ -1596,6 +1596,144 @@ html[data-mode='modern-menu'] {
     grid-row: 1;
   }
 }
+/* MAZAK INTEGREX: displej SmoothAi na výšku a ovládacie tlačidlá vpravo; pri split-screen pod sebou. */
+.hmi-fullscreen.itx-hmi:not(.work-split) {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+.hmi-fullscreen.itx-hmi:not(.work-split) > .hmi-full-toolbar {
+  grid-column: 1 / -1;
+}
+.itx-screen {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5dvh 12px;
+  container-type: size;
+  background: radial-gradient(circle at 50% 40%, #3a3f46, #15181c);
+}
+.itx-bezel {
+  position: relative;
+  height: min(100cqh, calc((100cqw - 24px) * 800 / 600 + 34px));
+  aspect-ratio: 600 / 834;
+  padding: 12px 12px 22px;
+  border-radius: 12px;
+  background: #0d0e10;
+  border-top: 4px solid #e8501b;
+  box-shadow: 0 10px 30px #0009;
+}
+.itx-bezel canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  outline: none;
+}
+.itx-bezel b {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  font:
+    700 11px Arial,
+    sans-serif;
+  letter-spacing: 1px;
+  color: #c9d0d8;
+  white-space: nowrap;
+}
+.itx-bezel b i {
+  color: #e8501b;
+}
+.itx-console {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  background: linear-gradient(#2a2d31, #1b1d20);
+  border-left: 1px solid #3f474f;
+}
+.itx-lcd {
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #0b0f14;
+  color: #ffd2b8;
+  font: 13px monospace;
+  text-align: center;
+}
+.itx-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.itx-key {
+  min-height: 40px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #555c63;
+  background: #3a3f45;
+  color: #f2f4f6;
+  font:
+    700 13px Arial,
+    sans-serif;
+  box-shadow: 0 3px 0 #111;
+  cursor: pointer;
+}
+.itx-key:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.itx-key.go {
+  background: #2e9b4a;
+}
+.itx-key.hold {
+  background: #d9a018;
+  color: #1b1d20;
+}
+.itx-key.on {
+  outline: 3px solid #e8501b;
+}
+.itx-ovr {
+  display: grid;
+  gap: 4px;
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: #d5dade;
+}
+.itx-wear {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  font: 13px monospace;
+  color: #d5dade;
+}
+.prismo-estop.itx-estop {
+  position: static;
+  align-self: center;
+  margin-top: 4px;
+}
+.work-split > .itx-screen {
+  grid-area: display;
+}
+.work-split > .itx-console {
+  grid-area: controls;
+  border-left: 0;
+}
+@media (max-width: 700px) {
+  .hmi-fullscreen.itx-hmi:not(.work-split) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .itx-console {
+    border-left: 0;
+    max-height: 42dvh;
+  }
+}
 /* Amada AMNC 3i: tablet podľa modelu v jednom paneli; pri split-screen zaberá stĺpec HMI. */
 .hmi-fullscreen.amada-hmi:not(.work-split) {
   grid-template-rows: 48px minmax(0, 1fr);

@@ -56,6 +56,7 @@ const PROFILES = {
   bender: { motor: [52, 118], cut: 420, q: 1.5, cutGain: 0.1 }, // prevodovka valcov a vŕzganie profilu pri ohybe
   hammer: { motor: [32, 75], cut: 180, q: 0.7, cutGain: 0.6 },
   cmm: { motor: [46, 92], cut: 7200, q: 0.6, cutGain: 0.04 }, // vzduchové ložiská a pohony osí
+  turnmill: { motor: [52, 110], cut: 2600, q: 0.8, cutGain: 0.07 }, // vretená a frézovacia hlava, rez sústružníckym nožom
   laser: { motor: [58, 120], cut: 5200, q: 0.8, cutGain: 0.12 }, // chladič a odsávanie, syčanie rezného plynu // hydraulické čerpadlo a tupý úder baranu
 };
 

@@ -237,6 +237,50 @@ kalibráciou a chyby rozstupu ozubenia sú generované deterministicky; skenovan
 výmena snímačov nie sú simulované. Testy: `tests/cmm.test.js` (fity, kalibrácia, vyrovnanie, teleso s nevyhovujúcim B2,
 teplota, ozubenie, kolízia) a blok PRISMO v teste v prehliadači.
 
+## MAZAK INTEGREX e-500H-S 3000U
+
+Multifunkčný sústružnícko-frézovací stroj (Multi-Tasking) s dvoma vretenami a frézovacou hlavou s osou B. Údaje podľa
+stránky produktu Mazak INTEGREX e-H (UK, 2024) a priloženej fotografie rady e-H: max. oblet a obrábaný priemer 820 mm,
+max. obrábaná dĺžka 3 048 mm (verzia 3000U), zdvihy X 870 mm, Y 500 mm (±250), Z 3 122 mm, druhé vreteno na osi W 2 463
+mm, os B −30° až +210° (240°, delenie 0,0001°), hlavné aj druhé vreteno 3 300 min⁻¹ / 30 kW so skľučovadlom 15",
+frézovacie vreteno 10 000 min⁻¹ / 37 kW (zabudovaný motor), zásobník 40 nástrojov (voliteľne 80/120), riadenie
+MAZATROL SmoothAi. Rýchloposuv v modeli 40 m/min (W 30 m/min), výmena nástroja 7 s.
+
+Tvar podľa fotografie: biela kapotáž na tmavom sokli, dvojité posuvné dvere (štyri krídla) s oranžovo-čiernym prechodom
+a bielym rámom okna, široký pracovný priestor s nerezovými stenami a šikmými krytmi, hlavné vreteno vľavo, druhé
+vreteno na osi W vpravo, frézovacia hlava na zvislom ramene (os X zvisle, Y naprieč, Z pozdĺž lôžka), vľavo biely kryt
+so znakom Mazak, hlavným vypínačom a signálnym stĺpikom, vpravo skriňa zásobníka nástrojov; ovládací panel SmoothAi na
+stojane pred dverami (dotykový displej na výšku, CYCLE START, FEED HOLD, RESET, dvere, override, núdzový STOP). Výška
+osi vretien (1 150 mm), hĺbka krytov a tvar hlavy sú odhad z fotografie.
+
+Proces: obrobok je valcové pole polomerov R(θ, s) (96 uhlov × 1 mm). Sústruženie odoberá materiál pod špičkou noža
+(polomer zaoblenia rε, skutočná chyba nástroja + korekcia opotrebenia), čelo sa sleduje presne (faceA/faceB). Frézovanie
+a vŕtanie pri stojacom vretene (režim osi C, M200) režú lúče v smere nástroja; axiálne diery a drážky sú zoznamy prvkov.
+Priehyb obrobku (vetknutý / upnutý v oboch vretenách, E = 210 000 MPa) a rezná sila kc = 1 700 · h^−0,25 ovplyvňujú
+priemer; výkon sa porovnáva s 30/37 kW. Ra = f² / (32 rε) + 0,15 µm. Prenos obrobku: W k obrobku, M168 (upnutie SP2), M69
+(uvoľnenie SP1), odsun; v druhom vretene (M902, G55) je Z zrkadlové.
+
+Program je zjednodušený EIA/ISO kód: G0/G1, G94/G95, G96/G97, G50, G54/G55, G28, G83 (čelné vŕtanie) a G87 (radiálne
+vŕtanie) s R, Q, C, G80; M3/M4/M5, M200/M202, M203/M204/M205, M8/M9, M68/M69, M168/M169, M901/M902, M0/M1, M30; T.. M6.
+Vzorový program O1000 (hriadeľ s prírubou, C45, Ø170 × 810 → 800 mm): OP10 v hlavnom vretene (čelo, hrubovanie Ø90/120/165,
+dokončenie T02, drážka pre pero 32 × 11 frézou T05 s osou C, priečna diera Ø16), prenos, OP20 (čelo, Ø100 h6, priečna
+diera, 8 dier Ø18 na Ø145 s B180°). O2000 (čap Ø60 h7 z Ø80). Alarmy: rýchloposuv do materiálu, rez bez otáčok, frézovanie
+otáčajúceho sa obrobku, výmena nástroja pri bežiacom frézovacom vretene, kolízia so skľučovadlom, koncové spínače, dvere
+počas chodu, chyby prenosu (pád obrobku, ťah W pri upnutí v oboch vretenách) a syntax.
+
+Úlohy: čap Ø60 h7 (zarovnané čelo), hriadeľ na jedno upnutie (OP10 + prenos + OP20, dĺžka, drážka, diery) a korekcia
+nástroja (opotrebovaný T02 dáva priemery o ~0,03 mm väčšie; po korekcii X −0,030 sú čapy v tolerancii).
+
+HMI: dvojklik na displej panelu alebo tlačidlo SmoothAi otvorí obrazovku na celú obrazovku – polohy osí X (priemer), Y,
+Z, B, C, W, otáčky a zaťaženie SP1/SP2/frézovacieho vretena, aktuálny nástroj s korekciou, výpis programu s aktuálnym
+blokom, digitálne dvojča (profil obrobku a nástroj) a dotykové tlačidlá; vedľa replika tlačidiel (CYCLE START, FEED
+HOLD, RESET, dvere, polotovar, override, korekcia T02 ±0,005 mm, núdzový STOP). Lišta má Priestor, Split a zvuk.
+
+Obmedzenia: výučbový model, nie MAZATROL ani skutočný postprocesor. MAZATROL konverzačné programovanie, zachytávač dielov,
+koník, lunety, simultánne 5-osé frézovanie a skutočná geometria nástrojov nie sú simulované; chyby nástrojov sú pevné.
+Testy: `tests/integrex.test.js` (programy, hriadeľ s prenosom, korekcia, alarmy, čap) a blok INTEGREX v teste v
+prehliadači.
+
 ## Amada BREVIS 1212 AJ
 
 Vláknový laser 3 kW na rezanie plechu. Údaje: pracovný priestor (X × Y × Z) 1 270 × 1 270 × 200 mm, rýchloposuv

@@ -38,6 +38,7 @@ import {
   HBandSawArt,
   HammerArt,
   HovArt,
+  IntegrexArt,
   LaserArt,
   KaruselArt,
   SvArt,
@@ -76,6 +77,7 @@ const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
+const IntegrexSimulator = lazy(() => import('./machines/integrex'));
 const SvSimulator = lazy(() => import('./machines/lathe').then((m) => ({ default: m.SvSimulator })));
 const BandSawSimulator = lazy(() => import('./machines/saw'));
 const WeldingSimulator = lazy(() => import('./machines/weld'));
@@ -732,6 +734,25 @@ const MODERN = [
     }),
   },
   {
+    id: 'integrex',
+    Art: IntegrexArt,
+    Comp: IntegrexSimulator,
+    t: () => ({
+      meta: L('Multifunkčný sústružnícko-frézovací stroj', 'Multi-tasking turn-mill machine'),
+      name: 'MAZAK INTEGREX e-500H-S',
+      model: 'INTEGREX e-500H-S 3000U · MAZATROL SmoothAi',
+      desc: L(
+        'Hotový diel na jedno upnutie: sústruženie v hlavnom vretene, frézovanie drážky osou C, priečne a čelné vŕtanie s osou B, prenos obrobku do druhého vretena a obrábanie druhej strany. EIA/ISO program, korekcie opotrebenia, alarmy kolízií, meranie a protokol.',
+        'A finished part in one setup: turning in the main spindle, keyway milling with the C axis, cross and face drilling with the B axis, transfer to the second spindle and machining of the other side. EIA/ISO program, wear offsets, collision alarms, measurement and a report.',
+      ),
+      specs: [
+        L('Ø820 × 3 048 mm · os Y 500 mm', 'Ø820 × 3,048 mm · Y axis 500 mm'),
+        L('2 vretená 3 300 min⁻¹ / 30 kW', '2 spindles 3,300 min⁻¹ / 30 kW'),
+        L('Frézovanie 10 000 min⁻¹ · B 240° · 40 nástrojov', 'Milling 10,000 min⁻¹ · B 240° · 40 tools'),
+      ],
+    }),
+  },
+  {
     id: 'prismo',
     Art: CmmArt,
     Comp: PrismoSimulator,
@@ -1143,6 +1164,7 @@ function ModernMenu({ onOpen, onBack }) {
             <span>04 · LASER</span>
             <span>05 · {L('OHÝBANIE', 'BENDING')}</span>
             <span>06 · CMM</span>
+            <span>07 · {L('SÚSTRUŽENIE-FRÉZOVANIE', 'TURN-MILL')}</span>
           </div>
         </div>
         <div className="modern-machine-grid grid gap-6 mt-8 lg:grid-cols-2">
