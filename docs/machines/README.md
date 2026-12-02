@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **32 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **33 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **32 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [CNC ohraňovací lis](#bystronic)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
 
 <a id="sustruzenie"></a>
 
@@ -966,7 +966,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, hĺbiaca elektroerózia, vláknový laser a CNC ohraňovací lis s živým HMI._
+_5-osé obrábacie centrá, HSC, hĺbiaca elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
 
 <table>
 <tr>
@@ -976,6 +976,7 @@ _5-osé obrábacie centrá, HSC, hĺbiaca elektroerózia, vláknový laser a CNC
 </tr>
 <tr>
 <td align="center" width="33%"><a href="#amada"><img src="../img/machines/amada.jpg" alt="Vláknový laser" width="260"><br><sub><b>Vláknový laser</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#prismo"><img src="../img/machines/prismo.jpg" alt="Súradnicový merací stroj" width="260"><br><sub><b>Súradnicový merací stroj</b><br></sub></a></td>
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
 </tr>
 </table>
@@ -1098,6 +1099,38 @@ Rezanie plechu vláknovým laserom 3 kW: výklopné čelné dvere a blokované s
 - **Tabuľa 1 250 × 1 250 mm** – Výrezy otvorov po prerezaní vypadnú, diely ostanú v tabuli až do vybratia.
 - **Robustný tablet na konzole na čele stroja** – Tablet na výšku s gumenými rohmi a bočnými úchopmi na ramene pripevnenom na červenom stĺpe. Pod obrazovkou strieborná doska: núdzový stop, regulátor rýchlosti rezu, štvorcové tlačidlá štartu, zastavenia, dverí, palety (PALLET) a resetu, kľúčový spínač laseru a tlačidlo napájania. Obrazovka ukazuje program a priebeh rezania; vpravo dole je nožný pedál dverí.
 - **Odsávanie a chladič** – Odsávanie dymu z rezacieho priestoru a chladič laserového zdroja za strojom.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="prismo"></a>
+
+### Súradnicový merací stroj – ZEISS PRISMO 7/9/5
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#prismo"><img src="../img/machines/prismo.jpg" alt="ZEISS PRISMO 7/9/5" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | ZEISS PRISMO 7/9/5 |
+| **Parametre** | X/Y/Z 700 / 900 / 500 mm · MPE_E 0,9 + L/350 µm · 19 – 22 °C · VAST XT gold · C99m · CALYPSO |
+| **Simulátor** | [▶ Otvoriť `#prismo`](https://real-machine-tools.marcel-bucala.workers.dev/#prismo) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Portálový súradnicový merací stroj so skenovacou hlavou VAST XT gold: vzduch a referencovanie osí, kalibrácia snímača na referenčnej guli, vyrovnanie obrobku, CNC merací plán, vyhodnotenie rozmerov a tvaru (Ø, kruhovitosť, rovinnosť, vzdialenosť, hádzanie ozubenia), teplota a protokol CALYPSO.
+
+<details>
+<summary><b>Časti stroja (9)</b> – opis každej časti</summary>
+
+- **Granitová doska na bielom podstavci** – Granitová doska je referenčná rovina stroja: tepelne stabilná, s mriežkou závitových otvorov na upínače. Biely podstavec s tmavým soklom nesie granit aj vyššiu pravú skriňu, v ktorej je vedenie a pohon osi Y; ľavý stĺp portálu jazdí po ľavom okraji granitu.
+- **Pohyblivý portál na vzduchových ložiskách** – Portál (os Y, 900 mm) nesie nosník s čiernymi skladanými mechmi, po ktorom jazdí vozík (os X, 700 mm) s vysokým krytom osi Z a znakom ZEISS. Všetky osi plávajú na vzduchových ložiskách bez trenia – bez tlakového vzduchu sa nedajú pohnúť. Sklokeramické meradlá Robax s rozlíšením 200 nm.
+- **Snímacia hlava VAST XT gold so snímačom Ø3 mm** – Biela pinola (os Z, 500 mm) nesie aktívnu skenovaciu hlavu VAST XT gold. Na nej je snímač dĺžky 50 mm s rubínovou guľôčkou Ø3 mm. Pred meraním sa kalibruje na referenčnej guli – zistí sa skutočný polomer guľôčky a jej poloha voči hlave. Pri náraze sa hlava vychýli a riadenie zastaví osi.
+- **Ovládací panel s dvoma joystickmi** – Ľavý joystick posúva osi X a Y, pravý os Z. Otočný regulátor mení rýchlosť posuvu, tlačidlá spúšťajú a zastavujú CNC beh (zelené / červené), modré zaznamená bod, biele prepína pomalý posuv. Núdzový STOP so žltým krúžkom okamžite zastaví stroj.
+- **Laserové skenery ochrannej zóny (DGUV)** – Dva skenery v rohoch podstavca strážia priestor okolo stroja. Keď počas CNC behu vstúpi obsluha do zóny (oranžové pole na podlahe), stroj spomalí na bezpečnú rýchlosť.
+- **Regulátor tlaku s manometrom a ventilom** – Vzduchové ložiská potrebujú suchý stlačený vzduch okolo 6 bar. Modrým ventilom sa prívod otvára; pod 5,5 bar riadenie nedovolí pohyb osí.
+- **Keramická referenčná guľa Ø30 mm** – Kalibrovaná guľa s certifikovaným priemerom slúži na kalibráciu snímača. Vedľa je zásobník na výmenu snímačov (stojan s portmi).
+- **Skúšobné teleso alebo ozubené koleso** – Hliníkové teleso 200 × 140 × 60 mm s dierami Ø30 H7 a Ø20 alebo čelné ozubené koleso z = 24, m = 2,5 na stojane s tŕňom Ø20 mm. Poloha v upínači je známa len približne – presne ju určí vyrovnanie.
+- **Riadenie C99m a počítač s CALYPSO** – Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím softvérom ZEISS CALYPSO: merací plán, vyrovnanie, výsledky a protokol. Dvojklik na monitor v ručnom režime otvorí CALYPSO na celú obrazovku.
 
 </details>
 

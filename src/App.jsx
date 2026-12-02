@@ -32,6 +32,7 @@ import { BystronicArt } from './ui/bystronicArt';
 import {
   BenchGrinderArt,
   CenterlessArt,
+  CmmArt,
   FguArt,
   FnkArt,
   HBandSawArt,
@@ -74,6 +75,7 @@ const HovSimulator = lazy(() => import('./machines/hov'));
 const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
+const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const SvSimulator = lazy(() => import('./machines/lathe').then((m) => ({ default: m.SvSimulator })));
 const BandSawSimulator = lazy(() => import('./machines/saw'));
 const WeldingSimulator = lazy(() => import('./machines/weld'));
@@ -730,6 +732,25 @@ const MODERN = [
     }),
   },
   {
+    id: 'prismo',
+    Art: CmmArt,
+    Comp: PrismoSimulator,
+    t: () => ({
+      meta: L('Súradnicový merací stroj', 'Coordinate measuring machine'),
+      name: 'ZEISS PRISMO 7/9/5',
+      model: 'PRISMO 7/9/5 · VAST XT gold · CALYPSO',
+      desc: L(
+        'Portálový súradnicový merací stroj so skenovacou hlavou VAST XT gold: vzduch a referencovanie osí, kalibrácia snímača na referenčnej guli, vyrovnanie obrobku, CNC merací plán, vyhodnotenie rozmerov a tvaru (Ø, kruhovitosť, rovinnosť, vzdialenosť, hádzanie ozubenia), teplota a protokol CALYPSO.',
+        'Bridge-type coordinate measuring machine with a VAST XT gold scanning head: air and axis referencing, stylus qualification on the reference sphere, part alignment, CNC inspection plan, evaluation of size and form (Ø, roundness, flatness, distance, gear runout), temperature and a CALYPSO report.',
+      ),
+      specs: [
+        L('X/Y/Z 700 / 900 / 500 mm', 'X/Y/Z 700 / 900 / 500 mm'),
+        'MPE_E 0,9 + L/350 µm · 19 – 22 °C',
+        L('VAST XT gold · C99m · CALYPSO', 'VAST XT gold · C99m · CALYPSO'),
+      ],
+    }),
+  },
+  {
     id: 'bystronic',
     Art: BystronicArt,
     Comp: BystronicSimulator,
@@ -1003,12 +1024,15 @@ function Menu({ onOpen }) {
           <span className="modern-banner-body">
             <span className="modern-kicker">{L('Nová kategória', 'New category')}</span>
             <span className="modern-banner-title">
-              {L('Moderné stroje: obrábanie, elektroerózia a tvárnenie', 'Modern machines: machining, EDM & forming')}
+              {L(
+                'Moderné stroje: obrábanie, elektroerózia, tvárnenie a meranie',
+                'Modern machines: machining, EDM, forming & metrology',
+              )}
             </span>
             <span className="text-sm" style={{ opacity: 0.85 }}>
               {L(
-                'Moderné CNC technológie: 5-osé frézovanie, presné obrábanie, hĺbiaca elektroerózia a CNC ohraňovanie plechu v spoločnom prostredí simulátorov.',
-                'Modern CNC technology: 5-axis milling, precision machining, die-sinking EDM and CNC press braking in a shared simulator environment.',
+                'Moderné CNC technológie: 5-osé frézovanie, presné obrábanie, hĺbiaca elektroerózia, laserové rezanie, CNC ohraňovanie plechu a súradnicové meranie v spoločnom prostredí simulátorov.',
+                'Modern CNC technology: 5-axis milling, precision machining, die-sinking EDM, laser cutting, CNC press braking and coordinate metrology in a shared simulator environment.',
               )}
             </span>
           </span>
@@ -1102,7 +1126,7 @@ function ModernMenu({ onOpen, onBack }) {
         </div>
         <p className="modern-kicker mt-8">Real machine tools · {L('Moderné stroje', 'Modern machines')}</p>
         <h1 className="menu-title modern-title" tabIndex={-1}>
-          {L('Obrábanie, elektroerózia a tvárnenie', 'Machining, EDM & forming')}
+          {L('Obrábanie, elektroerózia, tvárnenie a meranie', 'Machining, EDM, forming & metrology')}
         </h1>
         <p className="menu-lead">
           {L(
@@ -1116,7 +1140,9 @@ function ModernMenu({ onOpen, onBack }) {
             <span>01 · CNC</span>
             <span>02 · HSC</span>
             <span>03 · EDM</span>
-            <span>04 · {L('OHÝBANIE', 'BENDING')}</span>
+            <span>04 · LASER</span>
+            <span>05 · {L('OHÝBANIE', 'BENDING')}</span>
+            <span>06 · CMM</span>
           </div>
         </div>
         <div className="modern-machine-grid grid gap-6 mt-8 lg:grid-cols-2">

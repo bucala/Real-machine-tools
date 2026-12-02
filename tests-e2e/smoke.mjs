@@ -111,7 +111,7 @@ for (const route of ['', 'moderne', ...MACHINES]) {
 //     a každý viditeľný ovládač na obrazovke je z predvoleného pohľadu klikateľný (zakružovačka mala panel otočený
 //     k stojanu, nožnice hlavný vypínač v stolíku)
 for (const route of MACHINES.filter(
-  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada'].includes(m),
+  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada', 'prismo'].includes(m),
 )) {
   const { page, ctx, problems } = await open(route, { debug: true });
   try {
@@ -209,6 +209,36 @@ for (const route of MACHINES.filter(
     fail('hermle', e.message.split('\n')[0]);
   }
   problems.forEach((p) => fail('hermle', p));
+  await ctx.close();
+}
+
+// 2c) ZEISS PRISMO: vzduch, referencovanie, kalibrácia snímača, vyrovnanie a meranie telesa (B2 mimo tolerancie)
+{
+  const { page, ctx, problems } = await open('prismo', { debug: true });
+  try {
+    await until(page, () => window.__prismo?.m);
+    const A = (k, v) => page.evaluate(([k2, v2]) => window.__prismo.ctx.apiRef.current.act[k2](v2), [k, v]);
+    const T = () => page.evaluate(() => window.__prismo.m.tele());
+    await page.evaluate(() => (window.__prismo.c.ts = 20));
+    await A('power');
+    await A('air');
+    await until(page, () => window.__prismo.m.tele().air > 5.6, null, 60000);
+    await A('home');
+    await until(page, () => window.__prismo.m.tele().homed, null, 120000);
+    for (const plan of ['kalibracia', 'vyrovnanie', 'teleso']) {
+      if (plan === 'vyrovnanie') await A('load', 'teleso');
+      await page.evaluate((p) => (window.__prismo.c.plan = p), plan);
+      await A('start');
+      await until(page, () => window.__prismo.m.tele().phase === 'done', null, 240000);
+    }
+    const r = (await T()).results;
+    const b2 = r.find((x) => x.id === 'B2.d');
+    if (r.length !== 6 || !b2 || b2.ok) fail('prismo', `meranie telesa: ${r.length} znakov, B2 ${b2 && b2.act}`);
+    else console.log(`  ✓ prismo: kalibrácia, vyrovnanie a 6 znakov (B2 ${b2.act.toFixed(4)} mimo tolerancie)`);
+  } catch (e) {
+    fail('prismo', e.message.split('\n')[0]);
+  }
+  problems.forEach((p) => fail('prismo', p));
   await ctx.close();
 }
 
