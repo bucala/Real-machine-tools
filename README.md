@@ -14,7 +14,7 @@
 ![PWA offline](https://img.shields.io/badge/PWA-offline-5a0fc8?logo=pwa&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**SK / EN** · počítač aj dotykové zariadenia · 32 strojov v 7 kategóriách
+**SK / EN** · počítač aj dotykové zariadenia · 33 strojov v 7 kategóriách
 
 <img src="docs/img/machines/menu.jpg" alt="Výber strojov v aplikácii" width="860">
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | 🧭 **3D scéna** | Otáčanie, približovanie, pripravené pohľady, názvy a opisy častí stroja. |
 | 🖐️ **Ručné ovládanie** | Kolesá, páky, tlačidlá, pedále a dvere sa ovládajú priamo v modeli ako na skutočnom stroji. |
-| 🔪 **Skutočný proces** | Úber materiálu, vŕtanie, brúsenie, ohýbanie, strihanie, kovanie, zváranie, elektroerózia a rezanie laserom. |
+| 🔪 **Skutočný proces** | Úber materiálu, vŕtanie, brúsenie, ohýbanie, strihanie, kovanie, zváranie, elektroerózia, rezanie laserom a súradnicové meranie. |
 | 🖥️ **Živé HMI** | Moderné stroje majú dotykové HMI na celú obrazovku, pohľad do pracovného priestoru a split-screen. |
 | 🎓 **Výučba** | Úlohy s výkresom, sprievodca krok za krokom, meranie, hodnotenie, BOZP a protokol na tlač. |
 | 📦 **Exporty** | Model stroja (OBJ / STL / STEP), obrobok (STL / STEP), snímky a protokoly. |
@@ -76,8 +76,8 @@ Kliknutím na kategóriu otvoríš [dokumentáciu strojov](docs/machines/README.
 <tr>
 <td colspan="3" valign="top">
 <a href="docs/machines/README.md#moderne"><img src="docs/img/machines/menu-moderne.jpg" alt="Moderné CNC stroje" width="100%"></a>
-<b><a href="docs/machines/README.md#moderne">🚀 Moderné CNC stroje</a></b> · 5 strojov<br>
-<sub>Hermle C 32 U / C 42 U a Röders RXU 1001 (5-osé CNC, ISO a Heidenhain), OSCARMAX EX 500 (hĺbiaca elektroerózia), Amada BREVIS 1212 AJ (vláknový laser) a Bystronic Xpert Pro 320 (CNC ohraňovací lis) – živé HMI, pracovný priestor a split-screen.</sub>
+<b><a href="docs/machines/README.md#moderne">🚀 Moderné CNC stroje</a></b> · 6 strojov<br>
+<sub>Hermle C 32 U / C 42 U a Röders RXU 1001 (5-osé CNC, ISO a Heidenhain), OSCARMAX EX 500 (hĺbiaca elektroerózia), Amada BREVIS 1212 AJ (vláknový laser), ZEISS PRISMO 7/9/5 (súradnicový merací stroj) a Bystronic Xpert Pro 320 (CNC ohraňovací lis) – živé HMI, pracovný priestor a split-screen.</sub>
 </td>
 </tr>
 </table>
@@ -121,6 +121,7 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 | Hermle, Röders | NC editor (ISO/Fanuc, Heidenhain Klartext), 3+2 a 5-osé pohyby, voxelový úber, nástroje, kolízie. Výmena dát s CAM: [PowerMill](docs/cam/powermill-exchange.md). |
 | OSCARMAX EX 500 | Hĺbenie Cu a grafitovými elektródami, operácie alebo G-kód, výplach, iskrenie, hrubovanie E1 a dokončenie E2. |
 | Amada BREVIS 1212 AJ | Dotykové AMNC 3i (PROGRAM, CONDITION, MANUAL, SETUP, MAINT), rezné podmienky, rezacia paleta, kaskádové dvere a pedál. |
+| ZEISS PRISMO 7/9/5 | CALYPSO: referencovanie, kalibrácia snímača na guli, vyrovnanie, CNC merací plán, znaky s tolerančnými pásmi a protokol; replika panelu s joystickmi. |
 | Bystronic Xpert Pro | Záložky Diel, Nástroje, Ohýbanie, Stroj, Diagnostika; sila, odpruženie, program krabičky s otáčaním plechu. |
 
 </details>
@@ -220,7 +221,7 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 | [`src/core/`](src/core) | Scéna, kamera, fyzické ovládanie, prehliadka obrobku, zvuk, exporty, živý pracovný pohľad. |
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
-| [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Amada, Bystronic a ich procesy. |
+| [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Amada, ZEISS PRISMO, Bystronic a ich procesy. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy a protokoly. |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |
@@ -246,4 +247,4 @@ npm run deploy
 
 ## ™️ Ochranné známky
 
-Názvy, logá a označenia strojov (Hermle, Röders, OSCARMAX, Amada, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.
+Názvy, logá a označenia strojov (Hermle, Röders, OSCARMAX, Amada, ZEISS, CALYPSO, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.

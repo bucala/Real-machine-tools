@@ -5,6 +5,18 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md) a
 [docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md).
 
+## 2. 12. 2026
+
+- Nový moderný stroj: súradnicový merací stroj ZEISS PRISMO 7/9/5 (X/Y/Z 700 / 900 / 500 mm, MPE_E 0,9 + L/350 µm, VAST
+  XT gold, C99m, CALYPSO) podľa brožúry ZEISS PRISMO family – granit na bielom podstavci, zúžený ľavý stĺp, pravý stĺp s
+  nápisom PRISMO, nosník s mechmi, vozík s krytom osi Z, ovládací panel s dvoma joystickmi, laserové skenery DGUV,
+  referenčná guľa, zásobník snímačov a pracovisko s CALYPSO. Postup: hlavný vypínač, vzduch pre vzduchové ložiská,
+  referencovanie, kalibrácia snímača na guli, vyrovnanie (báza), CNC merací plán; vyhodnotenie metódou najmenších
+  štvorcov (Ø, kruhovitosť, rovinnosť, vzdialenosť, hádzanie ozubenia Fr a rozmer cez guľôčky), teplota a kompenzácia,
+  kolízia snímača pri ručnom posuve, spomalenie pri obsluhe v zóne skenerov. CALYPSO na celú obrazovku s dotykovými
+  krokmi, tabuľkou znakov a replikou panelu s joystickmi, Priestor a Split; úlohy kalibrácia, meranie telesa (odhaliť
+  nevyhovujúci diel) a hádzanie kolesa; protokol HTML. Dokumentácia strojov a README doplnené (33 strojov).
+
 ## 10. 11. 2026
 
 - Dokumentácia: prepracovaný README (stručný prehľad, kategórie strojov s náhľadmi, rozbaľovacie sekcie pre

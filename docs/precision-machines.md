@@ -1,4 +1,4 @@
-# Presné obrábanie a elektroerózia – zdroje modelov
+# Moderné stroje – zdroje modelov
 
 Dokument popisuje podklady, rozmery a obmedzenia modelov moderných strojov. Poradie a dátumy zmien sú v [CHANGELOG.md](../CHANGELOG.md).
 
@@ -188,6 +188,54 @@ Terminál má tvarovaný oranžovo-sivý stojan, čierny rám, biely spodný úc
 `tests/pressBrake.test.js` overuje vybraný stĺpec technického listu, silu a jej škálovanie, limity, ochranné blokovania, pause/resume, predčasný návrat, uhol po odpružení, rozvinutú dĺžku, kontakt nástroja, V-dutinu matrice, polohu dorazu a zachovanie vybraného plechu. Prehliadačové overenie pokrýva mobilné rozloženie, info okná, HMI, prehliadku plechu a všetky exporty. STEP stroja aj ohnutého plechu je overený načítaním cez OpenCascade a kontrolou BRep.
 
 [Model 320/4300](img/bystronic-xpert-pro-320.png) · [Nástroje a ohnutý plech](img/bystronic-bend.png)
+
+## ZEISS PRISMO 7/9/5
+
+Portálový súradnicový merací stroj (CMM). Údaje podľa brožúry ZEISS PRISMO family (2024): rad PRISMO pre meraciu
+miestnosť, presnosť od MPE_E = 0,9 + L/350 µm pri 19 – 22 °C, sklokeramické meradlá Robax s rozlíšením 200 nm, veľkosti
+7/9/5 až 16/42/14, ZEISS mass technology (VAST XT gold ako štandard), riadenie C99m, bezpečnostné skenery podľa DGUV a
+softvér ZEISS CALYPSO. Model je najmenšia veľkosť 7/9/5 – meracie rozsahy X/Y/Z 700 / 900 / 500 mm. Doplnkové podklady:
+whitepaper ZEISS Articulating Stylus (ZAS) a špecifikácia ZEISS Gear Metrology (parametre ozubenia Fr, rozmer cez
+guľôčky).
+
+Tvar podľa fotografií z brožúry: biely podstavec s tmavým soklom a sivou drážkou na čele, granitová doska s mriežkou
+závitových otvorov, zúžený ľavý stĺp portálu (tmavé jadro, biely plášť) jazdí po ľavom okraji granitu, pravý stĺp so
+zvislým nápisom PRISMO po vyššej bočnej skrini osi Y; nosník s čiernymi skladanými mechmi, ktoré sa pri pohybe vozíka
+naťahujú a skracujú; vozík s vysokým krytom osi Z a modrým znakom ZEISS; biela pinola so snímacou hlavou VAST XT gold a
+snímačom 50 mm s rubínovou guľôčkou Ø3 mm. Na čele podstavca je ovládací panel s dvoma joystickmi, displejom,
+tlačidlami, regulátorom rýchlosti a núdzovým STOP; v rohoch podstavca dva laserové skenery s ochranným poľom na podlahe.
+Na granite stojí keramická referenčná guľa Ø30 mm a zásobník snímačov, vedľa stroja pracovisko s počítačom (CALYPSO) a
+skriňou riadenia C99m s hlavným vypínačom; na pravej skrini regulátor vzduchu s manometrom a ventilom. Výška stola (820
+mm), proporcie stĺpov a krytu osi Z sú odhad z fotografií.
+
+Postup merania kopíruje prácu s CALYPSO: hlavný vypínač C99m → otvorenie vzduchu (vzduchové ložiská potrebujú ≥ 5,5 bar,
+model ide na 6 bar) → referencovanie osí → kalibrácia snímača na referenčnej guli (9 bodov, zistí sa efektívny polomer
+guľôčky a jej ofset voči hlave; bez kalibrácie sa iné plány nespustia) → upnutie obrobku → vyrovnanie (báza: rovina A,
+stred diery B1 ako počiatok, smer B1 → B2 ako os X; poloha v upínači je známa len na ±1,2 mm a ±1°) → CNC merací plán.
+Dráhy sú polohovanie 300 mm/s (override CNC) a dotyk 5 mm/s z 3 mm pred povrchom; bezpečná rovina nad obrobkom.
+
+Vyhodnotenie: kružnica a rovina metódou najmenších štvorcov (Gauss), kruhovitosť a rovinnosť ako rozpätie odchýlok, guľa
+algebraicky. Skúšobné teleso (hliník 200 × 140 × 60 mm): rovinnosť A ≤ 0,02, Ø B1 30 H7, kruhovitosť B1 a B2 ≤ 0,01, Ø
+B2 20 +0,05 (predvolený kus má B2 = 20,062 – úloha učí odhaliť nevyhovujúci diel), vzdialenosť B1 – B2 100 ± 0,02.
+Ozubené koleso z = 24, m = 2,5, α = 20° na stojane s tŕňom Ø20 (os A): guľôčka sa vystredí v každej z 24 medzier, z
+polôh stredu guľôčky sa vyhodnotí hádzanie Fr (≤ 0,030 mm, orientačne podľa ISO 1328 kvalita 7) a rozmer cez guľôčky MdK
+(rovnica rozmeru cez guľôčky pre x = 0).
+
+Teplota: obrobok sa rozťahuje (hliník 23,4 µm/m·K, oceľ 11,5 µm/m·K); teplotná kompenzácia prepočíta rozmery na 20 °C.
+Mimo 19 – 22 °C rastie rozptyl snímania a úloha nevyhovie. Ručný posuv (tlačidlá v paneli, joysticky v scéne a v HMI)
+kontroluje kolíziu guľôčky, drieku a hlavy VAST s granitom, obrobkom a referenčnou guľou; pri náraze sa osi zastavia s
+alarmom kolízie. Obsluha v ochrannej zóne skenerov počas CNC behu zníži rýchlosť na 25 %.
+
+HMI: dvojklik na monitor v ručnom režime alebo tlačidlo CALYPSO otvorí obrazovku CALYPSO na celú obrazovku – merací plán
+s krokmi, pohľad zhora na stôl s obrobkom a nameranými bodmi, tabuľka znakov s tolerančnými pásmi, poloha osí, teplota a
+tlak, dotykové tlačidlá (referencovanie, kalibrácia, vyrovnanie, CNC štart, stop, reset). Pod monitorom je replika
+ovládacieho panelu: joystick X/Y, joystick Z, štart, stop, reset, pomalý posuv, referencovanie, rýchlosť a núdzový STOP.
+Lišta má Priestor (kamera pri snímači), Split a zvuk. Protokol sa dá stiahnuť ako HTML.
+
+Obmedzenia: výučbový model, nie CALYPSO ani riadenie C99m. Odchýlky obrobkov, šum snímania (0,25 µm), ofset snímača pred
+kalibráciou a chyby rozstupu ozubenia sú generované deterministicky; skenovanie (VAST navigator), otočný stôl, ZAS a
+výmena snímačov nie sú simulované. Testy: `tests/cmm.test.js` (fity, kalibrácia, vyrovnanie, teleso s nevyhovujúcim B2,
+teplota, ozubenie, kolízia) a blok PRISMO v teste v prehliadači.
 
 ## Amada BREVIS 1212 AJ
 

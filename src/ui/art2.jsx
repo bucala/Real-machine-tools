@@ -232,3 +232,33 @@ export function LaserArt() {
     </Svg>
   );
 }
+
+// súradnicový merací stroj ZEISS PRISMO: podstavec s granitom, zúžený ľavý stĺp, nosník s mechmi, vozík s krytom osi Z,
+// pinola so snímačom nad obrobkom, pravá skriňa a ovládací panel s joystickmi
+export function CmmArt() {
+  return (
+    <Svg>
+      <rect x="60" y="112" width="190" height="40" rx="4" fillOpacity=".14" />
+      <rect x="66" y="152" width="178" height="8" fillOpacity=".7" stroke="none" />
+      <rect x="62" y="104" width="160" height="10" fill="#2b2e31" fillOpacity=".8" stroke="none" />
+      <rect x="222" y="82" width="34" height="70" rx="3" fillOpacity=".14" />
+      <path d="M70 104l12-74h14l-8 74z" fillOpacity=".75" />
+      <path d="M226 82V30h24v52" fillOpacity=".14" />
+      <rect x="74" y="26" width="178" height="14" fill="#111" fillOpacity=".85" stroke="none" />
+      <path
+        d="M86 28v10M94 28v10M102 28v10M110 28v10M118 28v10M174 28v10M182 28v10M190 28v10M198 28v10M206 28v10"
+        stroke="#555"
+        strokeWidth="1"
+      />
+      <rect x="132" y="8" width="36" height="40" rx="3" fillOpacity=".14" />
+      <rect x="143" y="18" width="14" height="10" fill="#141f94" stroke="none" />
+      <path d="M150 48v28" strokeWidth="6" />
+      <rect x="144" y="74" width="12" height="16" rx="3" fill="#b9bec3" />
+      <path d="M150 90v8" strokeWidth="1.5" />
+      <circle cx="150" cy="99" r="2.5" fill="#c2122a" stroke="none" />
+      <rect x="128" y="99" width="44" height="6" rx="1" fill="#9aa0a6" stroke="none" />
+      <rect x="132" y="116" width="46" height="8" rx="2" fillOpacity=".4" />
+      <path d="M140 116v-6M170 116v-6" strokeWidth="3" />
+    </Svg>
+  );
+}

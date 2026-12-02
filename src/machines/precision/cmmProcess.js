@@ -1,0 +1,739 @@
+// Súradnicový merací stroj ZEISS PRISMO 7/9/5 – výučbový model merania dotykovým snímačom.
+// Súradnice stola v mm: X 0…700 zľava doprava, Y 0…900 spredu dozadu, Z = výška stredu guľôčky nad granitom.
+// Postup ako v CALYPSO: referencovanie osí → kalibrácia snímača na referenčnej guli → vyrovnanie (báza) →
+// merací plán (CNC) → vyhodnotenie znakov a protokol. Odchýlky obrobku, šum snímania a teplota sú orientačné.
+
+export const PRISMO = {
+  name: 'ZEISS PRISMO 7/9/5',
+  range: { x: 700, y: 900, z: 500 },
+  zMin: 30, // najnižšia poloha stredu guľôčky nad granitom (mm)
+  home: [700, 900, 530], // referenčná a parkovacia poloha (vpravo vzadu hore)
+  mpeE: (l) => 0.9 + l / 350, // µm, dĺžka v mm (ISO 10360-2)
+  temp: [19, 22], // °C – rozsah, v ktorom platí MPE
+  air: 6.0, // bar – vzduchové ložiská
+  airMin: 5.5,
+  vPos: 300, // mm/s – polohovanie v CNC
+  vProbe: 5, // mm/s – dotyk
+  approach: 3, // mm – vzdialenosť pred dotykom
+  stylus: { d: 3, len: 50 }, // guľôčka rubín Ø3 mm, dĺžka 50 mm
+  sphere: { d: 29.9986, pos: [640, 820, 150] }, // referenčná guľa (stred) vzadu vpravo
+};
+
+// koeficient teplotnej rozťažnosti (1/K)
+export const MATERIALS = {
+  al: { sk: 'Hliník EN AW-6082', en: 'Aluminium EN AW-6082', alpha: 23.4e-6 },
+  steel: { sk: 'Oceľ 16MnCr5', en: 'Steel 16MnCr5', alpha: 11.5e-6 },
+};
+
+// ---------- deterministický náhodný generátor (rovnaký obrobok pre rovnaké semienko) ----------
+export function rng(seed = 1) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return ((s >>> 0) % 1e9) / 1e9;
+  };
+}
+const gauss = (r) => {
+  const u = Math.max(1e-9, r()),
+    v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+};
+
+// ---------- obrobky ----------
+// teleso: kváder 200 × 140 × 60 mm, dve diery a vrchná rovina; koleso: čelné ozubené koleso na tŕni
+export const PARTS = {
+  teleso: {
+    sk: 'Skúšobné teleso 200 × 140 × 60',
+    en: 'Test block 200 × 140 × 60',
+    mat: 'al',
+    size: [200, 140, 60],
+    corner: [250, 380], // nominálny ľavý predný roh na stole
+    holes: [
+      { id: 'B1', x: 50, y: 70, d: 30 },
+      { id: 'B2', x: 150, y: 70, d: 20 },
+    ],
+  },
+  koleso: {
+    sk: 'Ozubené koleso z = 24, m = 2,5',
+    en: 'Spur gear z = 24, m = 2.5',
+    mat: 'steel',
+    z: 24,
+    m: 2.5,
+    alpha: 20,
+    width: 20,
+    center: [350, 450],
+    face: [100, 120], // výška boku zubov nad granitom (stojan s tŕňom)
+    mandrel: { d: 20, z: [120, 150] },
+  },
+};
+
+// skutočný kus: poloha v upínači a odchýlky tvaru / rozmeru
+export function makePart(kind, seed = 1) {
+  const r = rng(seed * 7919 + (kind === 'koleso' ? 17 : 3)),
+    P = PARTS[kind];
+  const pose = { dx: (r() - 0.5) * 2.4, dy: (r() - 0.5) * 2.4, rot: ((r() - 0.5) * 2 * Math.PI) / 180 }; // ±1,2 mm, ±1°
+  if (kind === 'teleso')
+    return {
+      kind,
+      seed,
+      pose,
+      // vrchná rovina: mierne prehnutie a sklon (mm)
+      plane: { a: (r() - 0.5) * 4e-5, b: (r() - 0.5) * 4e-5, bow: 0.004 + r() * 0.006 },
+      holes: P.holes.map((h, i) => ({
+        ...h,
+        // skutočný priemer: B1 v tolerancii H7, B2 predvolene nad toleranciou (úloha odhalí chybu)
+        da: i === 0 ? 0.006 + r() * 0.01 : seed === 1 ? 0.062 : 0.01 + r() * 0.05,
+        ox: (r() - 0.5) * 0.012, // poloha osi (mm)
+        oy: (r() - 0.5) * 0.012,
+        form: [
+          { k: 2, a: 0.0015 + r() * 0.002, ph: r() * 6.28 },
+          { k: 3, a: 0.0008 + r() * 0.0015, ph: r() * 6.28 },
+        ],
+      })),
+    };
+  const ecc = 0.006 + r() * 0.008,
+    eph = r() * 6.28;
+  return {
+    kind,
+    seed,
+    pose: { dx: pose.dx * 0.3, dy: pose.dy * 0.3, rot: pose.rot },
+    mandrel: { da: -0.004 - r() * 0.004 },
+    ecc: [ecc * Math.cos(eph), ecc * Math.sin(eph)], // excentricita ozubenia voči tŕňu (mm)
+    thick: -0.025 - r() * 0.02, // úbytok hrúbky zuba → posun guľôčky dovnútra (mm, v polomere)
+    pitch: Array.from({ length: P.z }, () => gauss(r) * 0.0025), // náhodné chyby rozstupu v polomere
+  };
+}
+
+// ---------- geometria ozubenia: polomer stredu guľôčky v medzere (rozmer cez guľôčky, x = 0) ----------
+const inv = (a) => Math.tan(a) - a;
+const invInv = (v) => {
+  let a = Math.cbrt(3 * v);
+  for (let i = 0; i < 12; i++) a -= (inv(a) - v) / Math.tan(a) ** 2;
+  return a;
+};
+export function ballRadius(z, m, alphaDeg, dp) {
+  const al = (alphaDeg * Math.PI) / 180,
+    d = m * z,
+    db = d * Math.cos(al);
+  const aM = invInv(inv(al) + dp / (d * Math.cos(al)) - Math.PI / (2 * z));
+  return db / (2 * Math.cos(aM));
+}
+export const gearNominal = () => {
+  const G = PARTS.koleso,
+    rM = ballRadius(G.z, G.m, G.alpha, PRISMO.stylus.d);
+  return { rM, mdk: 2 * rM + PRISMO.stylus.d }; // párny počet zubov: protiľahlé medzery
+};
+
+// ---------- transformácie: časť → stôl ----------
+const partToTable = (part, x, y) => {
+  const P = PARTS[part.kind],
+    { dx, dy, rot } = part.pose;
+  if (part.kind === 'teleso') {
+    // otáčanie okolo stredu kvádra
+    const cx = P.size[0] / 2,
+      cy = P.size[1] / 2,
+      u = x - cx,
+      v = y - cy;
+    return [
+      P.corner[0] + cx + dx + u * Math.cos(rot) - v * Math.sin(rot),
+      P.corner[1] + cy + dy + u * Math.sin(rot) + v * Math.cos(rot),
+    ];
+  }
+  return [
+    P.center[0] + dx + x * Math.cos(rot) - y * Math.sin(rot),
+    P.center[1] + dy + x * Math.sin(rot) + y * Math.cos(rot),
+  ];
+};
+
+// ---------- body meraných prvkov (nominálne, v súradniciach časti) ----------
+// každý bod: { p: [x, y, z] dotyk na povrchu, n: normála von z materiálu }
+export function featurePoints(kind, id) {
+  const pts = [];
+  if (kind === 'teleso') {
+    const P = PARTS.teleso,
+      H = P.size[2];
+    if (id === 'A') {
+      // vrchná rovina 3 × 3 body mimo dier
+      for (const x of [15, 100, 185])
+        for (const y of [15, 70, 125]) {
+          if (Math.abs(x - 100) < 1 && Math.abs(y - 70) < 1) continue;
+          pts.push({ p: [x, y, H], n: [0, 0, 1] });
+        }
+      pts.push({ p: [100, 30, H], n: [0, 0, 1] }, { p: [100, 110, H], n: [0, 0, 1] });
+      return pts;
+    }
+    const h = P.holes.find((q) => q.id === id);
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI + 0.2;
+      // v diere smeruje normála do stredu (von z materiálu)
+      pts.push({
+        p: [h.x + (h.d / 2) * Math.cos(a), h.y + (h.d / 2) * Math.sin(a), H - 20],
+        n: [-Math.cos(a), -Math.sin(a), 0],
+        a,
+      });
+    }
+    return pts;
+  }
+  if (kind === 'sphere') {
+    const R = PRISMO.sphere.d / 2;
+    pts.push({ p: [0, 0, R], n: [0, 0, 1] });
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * 2 * Math.PI;
+      pts.push({ p: [R * Math.cos(a), R * Math.sin(a), 0], n: [Math.cos(a), Math.sin(a), 0] });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * 2 * Math.PI + Math.PI / 4,
+        c = Math.SQRT1_2;
+      pts.push({ p: [R * c * Math.cos(a), R * c * Math.sin(a), R * c], n: [c * Math.cos(a), c * Math.sin(a), c] });
+    }
+    return pts;
+  }
+  // koleso
+  const G = PARTS.koleso;
+  if (id === 'A') {
+    const r = G.mandrel.d / 2;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 2 * Math.PI;
+      pts.push({ p: [r * Math.cos(a), r * Math.sin(a), 140], n: [Math.cos(a), Math.sin(a), 0], a });
+    }
+    return pts;
+  }
+  const { rM } = gearNominal();
+  for (let i = 0; i < G.z; i++) {
+    const a = ((i + 0.5) / G.z) * 2 * Math.PI; // stred medzery
+    // guľôčka sa vystredí v medzere – dotyk na oboch bokoch, výsledkom je poloha stredu guľôčky
+    pts.push({ p: [rM * Math.cos(a), rM * Math.sin(a), 110], n: [Math.cos(a), Math.sin(a), 0], a, ball: true, i });
+  }
+  return pts;
+}
+
+// skutočný bod na povrchu (v mm stola) pre nominálny bod plánu
+export function truePoint(part, kind, id, q) {
+  if (kind === 'sphere') {
+    const [sx, sy, sz] = PRISMO.sphere.pos;
+    return [sx + q.p[0], sy + q.p[1], sz + q.p[2]];
+  }
+  if (kind === 'teleso') {
+    if (id === 'A') {
+      const [x, y] = q.p,
+        u = (x - 100) / 100,
+        v = (y - 70) / 70;
+      const z = PARTS.teleso.size[2] + part.plane.a * x + part.plane.b * y - part.plane.bow * (u * u + v * v) * 0.5;
+      const [tx, ty] = partToTable(part, x, y);
+      return [tx, ty, z];
+    }
+    const h = part.holes.find((q2) => q2.id === id);
+    const ang = q.a,
+      rr = h.d / 2 + h.da / 2 + h.form.reduce((s, f) => s + f.a * Math.cos(f.k * ang + f.ph), 0);
+    const [tx, ty] = partToTable(part, h.x + h.ox + rr * Math.cos(ang), h.y + h.oy + rr * Math.sin(ang));
+    return [tx, ty, q.p[2]];
+  }
+  if (id === 'A') {
+    const rr = PARTS.koleso.mandrel.d / 2 + part.mandrel.da / 2;
+    const [tx, ty] = partToTable(part, rr * Math.cos(q.a), rr * Math.sin(q.a));
+    return [tx, ty, q.p[2]];
+  }
+  // stred guľôčky v medzere: polomer cez guľôčku + úbytok hrúbky + excentricita + chyba rozstupu
+  const { rM } = gearNominal(),
+    rr = rM + part.thick + part.pitch[q.i];
+  const [tx, ty] = partToTable(part, part.ecc[0] + rr * Math.cos(q.a), part.ecc[1] + rr * Math.sin(q.a));
+  return [tx, ty, q.p[2]];
+}
+
+// ---------- kolízie snímača pri ručnom posuve ----------
+// guľôčka (r 1,5 mm) a driek (50 mm) proti granitu, obrobku a referenčnej guli; hlava VAST (Ø72 mm) nad driekom
+const tableToPart = (part, X, Y) => {
+  const P = PARTS[part.kind],
+    { dx, dy, rot } = part.pose,
+    c = Math.cos(-rot),
+    s = Math.sin(-rot);
+  if (part.kind === 'teleso') {
+    const cx = P.size[0] / 2,
+      cy = P.size[1] / 2,
+      u = X - (P.corner[0] + cx + dx),
+      v = Y - (P.corner[1] + cy + dy);
+    return [cx + u * c - v * s, cy + u * s + v * c];
+  }
+  const u = X - (P.center[0] + dx),
+    v = Y - (P.center[1] + dy);
+  return [u * c - v * s, u * s + v * c];
+};
+export function collides(part, [X, Y, Z]) {
+  const R = PRISMO.stylus.d / 2,
+    L = PRISMO.stylus.len,
+    HR = 36;
+  if (Z < R) return 'granite';
+  const [sx, sy, sz] = PRISMO.sphere.pos;
+  if (Math.hypot(X - sx, Y - sy, Z - sz) < PRISMO.sphere.d / 2 + R) return 'sphere';
+  if (Math.hypot(X - sx, Y - sy) < 6 + R && Z < sz) return 'sphere';
+  if (Math.hypot(X - sx, Y - sy) < PRISMO.sphere.d / 2 + HR && Z + L < sz + PRISMO.sphere.d / 2) return 'sphere';
+  if (!part) return null;
+  const [u, v] = tableToPart(part, X, Y);
+  if (part.kind === 'teleso') {
+    const [W, D, H] = PARTS.teleso.size;
+    const inHole = PARTS.teleso.holes.some((h) => Math.hypot(u - h.x, v - h.y) < h.d / 2 - R);
+    if (u > -R && u < W + R && v > -R && v < D + R && Z < H + R && !inHole) return 'part';
+    if (u > -HR && u < W + HR && v > -HR && v < D + HR && Z + L < H) return 'part';
+    return null;
+  }
+  const G = PARTS.koleso,
+    r = Math.hypot(u, v),
+    ra = (G.m * (G.z + 2)) / 2;
+  if (Z < G.face[0] && r < 30 + R) return 'part';
+  if (Z < G.face[1] + R && Z > G.face[0] - R && r < ra + R) return 'part';
+  if (Z < G.mandrel.z[1] + R && r < G.mandrel.d / 2 + R) return 'part';
+  if (Z + L < G.mandrel.z[1] && r < ra + HR) return 'part';
+  return null;
+}
+
+// ---------- lineárna algebra a fity ----------
+export function solve(A, b) {
+  const n = b.length,
+    M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = M[r][c] / M[c][c];
+      for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  return M.map((row, i) => row[n] / row[i]);
+}
+const lsq = (rows, rhs) => {
+  const n = rows[0].length,
+    A = Array.from({ length: n }, () => new Array(n).fill(0)),
+    b = new Array(n).fill(0);
+  rows.forEach((r, k) => {
+    for (let i = 0; i < n; i++) {
+      b[i] += r[i] * rhs[k];
+      for (let j = 0; j < n; j++) A[i][j] += r[i] * r[j];
+    }
+  });
+  return solve(A, b);
+};
+// kružnica Gauss (najmenšie štvorce): algebraický štart + Gauss-Newton; kruhovitosť = rozpätie radiálnych odchýlok
+export function fitCircle(pts) {
+  const [D, E, F] = lsq(
+    pts.map(([x, y]) => [x, y, 1]),
+    pts.map(([x, y]) => -(x * x + y * y)),
+  );
+  let cx = -D / 2,
+    cy = -E / 2,
+    r = Math.sqrt(cx * cx + cy * cy - F);
+  for (let it = 0; it < 8; it++) {
+    const rows = [],
+      rhs = [];
+    pts.forEach(([x, y]) => {
+      const d = Math.hypot(x - cx, y - cy);
+      rows.push([-(x - cx) / d, -(y - cy) / d, -1]);
+      rhs.push(-(d - r));
+    });
+    const [a, b, c] = lsq(rows, rhs);
+    cx += a;
+    cy += b;
+    r += c;
+  }
+  const res = pts.map(([x, y]) => Math.hypot(x - cx, y - cy) - r);
+  return { cx, cy, r, d: 2 * r, form: Math.max(...res) - Math.min(...res) };
+}
+// rovina z = a x + b y + c; rovinnosť = rozpätie kolmých vzdialeností
+export function fitPlane(pts) {
+  const [a, b, c] = lsq(
+    pts.map(([x, y]) => [x, y, 1]),
+    pts.map((p) => p[2]),
+  );
+  const k = Math.sqrt(1 + a * a + b * b),
+    res = pts.map(([x, y, z]) => (z - (a * x + b * y + c)) / k);
+  return { a, b, c, n: [-a / k, -b / k, 1 / k], form: Math.max(...res) - Math.min(...res) };
+}
+// guľa (algebraicky): stred a polomer
+export function fitSphere(pts) {
+  const [D, E, F, G] = lsq(
+    pts.map(([x, y, z]) => [x, y, z, 1]),
+    pts.map(([x, y, z]) => -(x * x + y * y + z * z)),
+  );
+  const cx = -D / 2,
+    cy = -E / 2,
+    cz = -F / 2,
+    r = Math.sqrt(cx * cx + cy * cy + cz * cz - G);
+  const res = pts.map(([x, y, z]) => Math.hypot(x - cx, y - cy, z - cz) - r);
+  return { c: [cx, cy, cz], r, d: 2 * r, form: Math.max(...res) - Math.min(...res) };
+}
+
+// ---------- merací plán: zoznam pohybov hrotu ----------
+// segment: { to: [x, y, z], v: mm/s, touch?: { f, k } } – na konci dotykového segmentu sa zaznamená bod
+const PLAN_FEATURES = {
+  kalibracia: [{ kind: 'sphere', id: 'S' }],
+  vyrovnanie: [
+    { kind: 'teleso', id: 'A' },
+    { kind: 'teleso', id: 'B1' },
+    { kind: 'teleso', id: 'B2' },
+  ],
+  teleso: [
+    { kind: 'teleso', id: 'A' },
+    { kind: 'teleso', id: 'B1' },
+    { kind: 'teleso', id: 'B2' },
+  ],
+  koleso: [
+    { kind: 'koleso', id: 'A' },
+    { kind: 'koleso', id: 'Z' },
+  ],
+};
+export const planFeatures = (plan) => PLAN_FEATURES[plan] || [];
+
+// nominálna poloha bodu na stole: pred vyrovnaním podľa výkresu (upínač), po vyrovnaní podľa zmeranej bázy
+export function planPoint(kind, q, align) {
+  if (kind === 'sphere') {
+    const [sx, sy, sz] = PRISMO.sphere.pos;
+    return [sx + q.p[0], sy + q.p[1], sz + q.p[2]];
+  }
+  const nominal = { kind, pose: { dx: 0, dy: 0, rot: 0 } };
+  const T = align
+    ? (x, y) => {
+        const c = Math.cos(align.rot),
+          s = Math.sin(align.rot),
+          [ox, oy] = align.ref; // poloha referenčného bodu časti
+        return [align.o[0] + (x - ox) * c - (y - oy) * s, align.o[1] + (x - ox) * s + (y - oy) * c];
+      }
+    : (x, y) => partToTable(nominal, x, y);
+  const [x, y] = T(q.p[0], q.p[1]);
+  return [x, y, q.p[2]];
+}
+
+export function buildPath(plan, from, align, safeZ) {
+  const seg = [],
+    R = PRISMO.stylus.d / 2,
+    ap = PRISMO.approach;
+  let cur = [...from];
+  const go = (to, v, touch) => {
+    seg.push({ to, v, touch });
+    cur = to;
+  };
+  const up = (z) => cur[2] < z - 1e-6 && go([cur[0], cur[1], z], PRISMO.vPos);
+  planFeatures(plan).forEach((f, fi) => {
+    const pts = featurePoints(f.kind, f.id);
+    const clear = f.kind === 'sphere' ? PRISMO.sphere.pos[2] + PRISMO.sphere.d / 2 + 40 : safeZ;
+    up(clear);
+    pts.forEach((q, k) => {
+      const t = planPoint(f.kind, q, f.kind === 'sphere' ? null : align);
+      // stred guľôčky pri dotyku a bod pred dotykom (posun po normále)
+      const c = [t[0] + q.n[0] * R, t[1] + q.n[1] * R, t[2] + q.n[2] * R],
+        pre = [c[0] + q.n[0] * ap, c[1] + q.n[1] * ap, c[2] + q.n[2] * ap];
+      const inside = q.n[2] === 0 && f.kind !== 'sphere'; // diera / tŕň / medzera: zostup cez stred alebo zvonka
+      if (k === 0 || !inside) {
+        up(clear);
+        go([pre[0], pre[1], clear], PRISMO.vPos);
+        go(pre, PRISMO.vPos);
+      } else go(pre, PRISMO.vPos);
+      go(c, PRISMO.vProbe, { f: fi, k });
+      go(pre, PRISMO.vPos);
+    });
+    up(clear);
+  });
+  return seg;
+}
+
+// ---------- vyhodnotenie ----------
+// teplota: obrobok sa rozťahuje; s teplotnou kompenzáciou CALYPSO sa rozmer prepočíta na 20 °C
+const thermal = (env, mat) => {
+  const a = MATERIALS[mat].alpha,
+    dT = env.temp - 20;
+  return env.comp ? 0 : a * dT;
+};
+
+export function evaluate(plan, F, env = { temp: 20, comp: true }) {
+  const out = [];
+  const add = (id, sk, en, nom, lo, hi, act, kind = 'size') =>
+    out.push({
+      id,
+      sk,
+      en,
+      nom,
+      lo,
+      hi,
+      act,
+      dev: act - nom,
+      ok: act >= nom + lo - 1e-9 && act <= nom + hi + 1e-9,
+      kind,
+    });
+  if (plan === 'kalibracia' && F.S) {
+    add('S.d', 'Ø guľôčky snímača (efektívny)', 'Stylus ball Ø (effective)', PRISMO.stylus.d, -0.01, 0.01, F.S.ball);
+    add('S.f', 'Tvar referenčnej gule', 'Reference sphere form', 0, 0, 0.002, F.S.form, 'form');
+  }
+  if ((plan === 'teleso' || plan === 'vyrovnanie') && F.A && F.B1 && F.B2) {
+    const k = 1 + thermal(env, 'al');
+    add('A.flat', 'Rovinnosť A', 'Flatness A', 0, 0, 0.02, F.A.form, 'form');
+    add('B1.d', 'Ø B1', 'Ø B1', 30, 0, 0.021, F.B1.d * k);
+    add('B1.r', 'Kruhovitosť B1', 'Roundness B1', 0, 0, 0.01, F.B1.form, 'form');
+    add('B2.d', 'Ø B2', 'Ø B2', 20, 0, 0.05, F.B2.d * k);
+    add('B2.r', 'Kruhovitosť B2', 'Roundness B2', 0, 0, 0.01, F.B2.form, 'form');
+    add(
+      'L12',
+      'Vzdialenosť B1 – B2',
+      'Distance B1 – B2',
+      100,
+      -0.02,
+      0.02,
+      Math.hypot(F.B2.cx - F.B1.cx, F.B2.cy - F.B1.cy) * k,
+    );
+  }
+  if (plan === 'koleso' && F.A && F.Z) {
+    const k = 1 + thermal(env, 'steel'),
+      g = gearNominal();
+    add('A.d', 'Ø tŕňa A', 'Ø mandrel A', 20, -0.013, 0, F.A.d * k);
+    add('Fr', 'Hádzanie ozubenia Fr', 'Gear runout Fr', 0, 0, 0.03, F.Z.fr, 'form');
+    add('MdK', 'Rozmer cez guľôčky MdK', 'Dimension over balls MdK', g.mdk, -0.12, -0.02, F.Z.mdk * k);
+  }
+  return out;
+}
+
+// ---------- proces ----------
+export function createCmm() {
+  const S = {
+    power: false,
+    air: 0, // tlak (bar)
+    homed: false,
+    tip: [...PRISMO.home],
+    phase: 'idle', // idle | home | run | hold | done
+    plan: null,
+    seg: [],
+    si: 0,
+    alarm: null,
+    cal: null, // { off: [dx, dy, dz], r } – kalibrácia snímača
+    align: null,
+    part: null,
+    pts: {}, // namerané body podľa prvku
+    F: {}, // výsledky fitov
+    results: [],
+    reports: [],
+    time: 0,
+    touch: 0, // čas od posledného dotyku (záblesk)
+    lastPt: null,
+    collide: false,
+  };
+  // skutočná geometria snímača (pred kalibráciou ju riadenie nepozná)
+  const stylusTrue = { off: [0.183, -0.121, -0.264], r: PRISMO.stylus.d / 2 - 0.0009 };
+  let env = { temp: 20, comp: true, slow: false },
+    noise = rng(11);
+  const ready = () => {
+    if (!S.power) return 'power';
+    if (S.air < PRISMO.airMin) return 'air';
+    if (!S.homed && S.phase !== 'home') return 'home';
+    return null;
+  };
+  const record = (f, k) => {
+    const { kind, id } = planFeatures(S.plan)[f];
+    const q = featurePoints(kind, id)[k];
+    const t = truePoint(S.part || { kind }, kind, id, q);
+    // riadenie zaznamená stred guľôčky a odpočíta známy polomer a ofset snímača
+    const cal = S.cal || { off: [0, 0, 0], r: PRISMO.stylus.d / 2 },
+      sig = 0.00025 * (1 + Math.max(0, Math.abs(env.temp - 20.5) - 1.5));
+    // pri ozubení je skutočný bod priamo stred guľôčky vystredenej v medzere
+    const rb = q.ball ? 0 : stylusTrue.r;
+    const ballC = t.map((v, i) => v + q.n[i] * rb + stylusTrue.off[i] + gauss(noise) * sig);
+    const sx = ballC.map((v, i) => v - cal.off[i] - q.n[i] * cal.r);
+    const key = kind === 'sphere' ? 'S' : id;
+    (S.pts[key] = S.pts[key] || []).push(kind === 'sphere' ? ballC : sx);
+    S.lastPt = sx;
+    S.touch = 0;
+  };
+  const finish = () => {
+    const P = S.pts,
+      F = {};
+    if (P.S) {
+      // kalibrácia: stred gule zo stredov guľôčky → ofset; polomer stredov − polomer gule = polomer guľôčky
+      const sp = fitSphere(P.S),
+        [sx, sy, sz] = PRISMO.sphere.pos;
+      S.cal = { off: [sp.c[0] - sx, sp.c[1] - sy, sp.c[2] - sz], r: sp.r - PRISMO.sphere.d / 2 };
+      F.S = { ball: 2 * S.cal.r, form: sp.form };
+    }
+    if (P.A) {
+      const pl = fitPlane(P.A);
+      F.A = { ...pl };
+    }
+    ['B1', 'B2'].forEach((k) => {
+      if (P[k]) F[k] = fitCircle(P[k].map((p) => [p[0], p[1]]));
+    });
+    if (S.part?.kind === 'koleso' && P.A) F.A = fitCircle(P.A.map((p) => [p[0], p[1]]));
+    if (P.Z && F.A) {
+      // body Z sú stredy guľôčky skompenzované o polomer smerom k osi → polomer guľôčky sa pripočíta späť
+      const rc = P.Z.map((p) => Math.hypot(p[0] - F.A.cx, p[1] - F.A.cy) + (S.cal ? S.cal.r : PRISMO.stylus.d / 2));
+      const half = rc.length / 2,
+        opp = rc.slice(0, half).map((r, i) => r + rc[i + half]);
+      F.Z = {
+        fr: Math.max(...rc) - Math.min(...rc),
+        mdk: opp.reduce((s, v) => s + v, 0) / opp.length + PRISMO.stylus.d,
+      };
+    }
+    S.F = F;
+    if (S.plan === 'vyrovnanie' && F.A && F.B1 && F.B2) {
+      // báza: rovina A (Z), stred B1 (počiatok), smer B1 → B2 (os X)
+      const rot = Math.atan2(F.B2.cy - F.B1.cy, F.B2.cx - F.B1.cx);
+      S.align = { o: [F.B1.cx, F.B1.cy], rot, ref: [50, 70], z: F.A.c };
+    }
+    if (S.plan === 'koleso' && F.A) S.align = { o: [F.A.cx, F.A.cy], rot: 0, ref: [0, 0] };
+    S.results = evaluate(S.plan, F, env);
+    if (S.plan !== 'vyrovnanie')
+      S.reports.unshift({ plan: S.plan, results: S.results, temp: env.temp, comp: env.comp, t: S.time });
+  };
+  const api = {
+    S,
+    stylusTrue,
+    setEnv: (e) => (env = { ...env, ...e }),
+    env: () => env,
+    load: (kind, seed = 1) => {
+      S.part = kind ? makePart(kind, seed) : null;
+      S.align = null;
+      S.pts = {};
+      S.F = {};
+      S.results = [];
+    },
+    power: (on) => {
+      S.power = on;
+      if (!on) {
+        S.homed = false;
+        S.phase = 'idle';
+        S.seg = [];
+      }
+    },
+    setAir: (bar) => (S.air = bar),
+    home: () => {
+      const why = !S.power ? 'power' : S.air < PRISMO.airMin ? 'air' : null;
+      if (why) return (S.alarm = why);
+      S.alarm = null;
+      S.phase = 'home';
+      S.plan = null;
+      S.seg = [
+        { to: [S.tip[0], S.tip[1], PRISMO.home[2]], v: 150 },
+        { to: [...PRISMO.home], v: 150 },
+      ];
+      S.si = 0;
+      return null;
+    },
+    // spustenie meracieho plánu
+    run: (plan) => {
+      const need = { teleso: 'teleso', vyrovnanie: 'teleso', koleso: 'koleso' }[plan];
+      const why =
+        ready() ||
+        (plan !== 'kalibracia' && !S.cal ? 'cal' : null) ||
+        (need && S.part?.kind !== need ? 'part' : null) ||
+        (plan === 'teleso' && !S.align ? 'align' : null);
+      if (why) return (S.alarm = why);
+      S.alarm = null;
+      S.plan = plan;
+      S.pts = {};
+      const safeZ = S.part?.kind === 'koleso' ? 180 : 100;
+      S.seg = buildPath(plan, S.tip, plan === 'teleso' ? S.align : null, safeZ);
+      S.si = 0;
+      S.phase = 'run';
+      return null;
+    },
+    hold: () => {
+      if (S.phase === 'run' || S.phase === 'home') S.phase = 'hold';
+    },
+    resume: () => {
+      if (S.phase === 'hold') S.phase = S.plan ? 'run' : 'home';
+    },
+    reset: () => {
+      S.alarm = null;
+      S.collide = false;
+      if (S.phase === 'hold') {
+        S.phase = 'idle';
+        S.seg = [];
+      }
+    },
+    // ručný posuv joystickom (mm/s v osiach); kontrola kolízie snímača
+    jog: (v, dt, blocked) => {
+      if (ready() || S.phase === 'run' || S.phase === 'home') return;
+      const nx = [0, 1, 2].map((i) => S.tip[i] + v[i] * dt);
+      nx[0] = Math.min(PRISMO.range.x, Math.max(0, nx[0]));
+      nx[1] = Math.min(PRISMO.range.y, Math.max(0, nx[1]));
+      nx[2] = Math.min(PRISMO.home[2], Math.max(PRISMO.zMin, nx[2]));
+      if (blocked && blocked(nx)) {
+        // snímač VAST sa vychýli a riadenie zastaví osi
+        S.collide = true;
+        S.alarm = 'collision';
+        return;
+      }
+      S.tip = nx;
+    },
+    advance: (dt, speed = 1) => {
+      S.touch += dt;
+      if (S.phase !== 'run' && S.phase !== 'home') return;
+      if (ready() && S.phase !== 'home') {
+        S.phase = 'hold';
+        S.alarm = ready();
+        return;
+      }
+      S.time += dt;
+      let left = dt;
+      while (left > 0 && S.si < S.seg.length) {
+        const g = S.seg[S.si],
+          d = Math.hypot(g.to[0] - S.tip[0], g.to[1] - S.tip[1], g.to[2] - S.tip[2]);
+        const v = g.v * (g.touch ? 1 : speed) * (env.slow && !g.touch ? 0.25 : 1),
+          step = v * left;
+        if (step >= d) {
+          S.tip = [...g.to];
+          left -= d / v;
+          if (g.touch) record(g.touch.f, g.touch.k);
+          S.si++;
+        } else {
+          const k = step / d;
+          S.tip = S.tip.map((x, i) => x + (g.to[i] - x) * k);
+          left = 0;
+        }
+      }
+      if (S.si >= S.seg.length) {
+        if (S.phase === 'home') {
+          S.homed = true;
+          S.phase = 'idle';
+        } else {
+          finish();
+          S.phase = 'done';
+        }
+        S.seg = [];
+      }
+    },
+    progress: () => (S.seg.length ? S.si / S.seg.length : 0),
+  };
+  return api;
+}
+
+// ---------- úlohy ----------
+export const CMM_TASKS = {
+  kalibracia: { part: null },
+  teleso: { part: 'teleso' },
+  koleso: { part: 'koleso' },
+};
+export const cmmChecks = {
+  kalibracia: (m) => [
+    { key: 'home', ok: !!m.homed },
+    { key: 'cal', ok: !!m.cal },
+    { key: 'ball', ok: !!m.cal && Math.abs(m.cal.r * 2 - PRISMO.stylus.d) < 0.01 },
+  ],
+  teleso: (m) => {
+    const r = m.reports?.find((x) => x.plan === 'teleso');
+    return [
+      { key: 'cal', ok: !!m.cal },
+      { key: 'align', ok: !!m.align },
+      { key: 'temp', ok: !!r && r.temp >= PRISMO.temp[0] && r.temp <= PRISMO.temp[1] },
+      { key: 'report', ok: !!r && r.results.length === 6 },
+      { key: 'nok', ok: !!r && r.results.some((x) => !x.ok) && m.verdict === 'nok' },
+    ];
+  },
+  koleso: (m) => {
+    const r = m.reports?.find((x) => x.plan === 'koleso');
+    return [
+      { key: 'cal', ok: !!m.cal },
+      { key: 'report', ok: !!r && r.results.length === 3 },
+      { key: 'fr', ok: !!r && r.results.some((x) => x.id === 'Fr') },
+      { key: 'temp', ok: !!r && r.temp >= PRISMO.temp[0] && r.temp <= PRISMO.temp[1] },
+    ];
+  },
+};
