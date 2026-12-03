@@ -41,8 +41,8 @@ const integrexParts = () =>
       'Enclosure and bed',
       'Uzavretý pracovný priestor s nerezovými stenami',
       'Enclosed work area with stainless walls',
-      'Biela kapotáž na tmavom sokli uzatvára lôžko dlhé pre obrábanie do 3 048 mm (verzia 3000U). Vnútorné nerezové steny a šikmé kryty odvádzajú triesky a emulziu do zberača a dopravníka vzadu vpravo; signálny stĺpik vľavo hore ukazuje stav (zelená beh, žltá zastavenie, červená alarm).',
-      'The white enclosure on a dark plinth covers a bed long enough for machining up to 3,048 mm (3000U version). Stainless inner walls and sloped covers carry chips and coolant to the trough and the conveyor at the rear right; the signal tower at the top left shows the state (green run, yellow stop, red alarm).',
+      'Biela kapotáž na čiernom sokli s chrómovou lištou uzatvára lôžko dlhé pre obrábanie do 3 048 mm (verzia 3000U). Vnútorné nerezové steny a šikmé kryty odvádzajú triesky a emulziu do zberača a dopravníka vzadu vpravo; signálny stĺpik vľavo hore ukazuje stav (zelená beh, žltá zastavenie, červená alarm).',
+      'The white enclosure on a black base with a chrome edge trim covers a bed long enough for machining up to 3,048 mm (3000U version). Stainless inner walls and sloped covers carry chips and coolant to the trough and the conveyor at the rear right; the signal tower at the top left shows the state (green run, yellow stop, red alarm).',
     ],
     [
       'dvere',
@@ -50,8 +50,8 @@ const integrexParts = () =>
       'Sliding doors',
       'Dvojité krídla s oknami a blokovaním',
       'Double leaves with windows and interlock',
-      'Štyri krídla (dve na každej strane) sa pri otvorení zasunú za seba a uvoľnia celý pracovný priestor pre žeriav. Dvere sú blokované: pri otvorení počas chodu riadenie zastaví vretená aj posuvy a hlási alarm.',
-      'Four leaves (two per side) telescope behind each other when opened and expose the whole work area for crane loading. The doors are interlocked: opening them during a run stops the spindles and feeds and raises an alarm.',
+      'Štyri lesklé krídla s oranžovo-čiernym prechodom (dve na každej strane) sa horným okrajom ohýbajú veľkým polomerom až na strechu; pri otvorení sa zasunú za seba a spolu so štrbinou v streche uvoľnia celý pracovný priestor pre žeriav. Dvere sú blokované: pri otvorení počas chodu riadenie zastaví vretená aj posuvy a hlási alarm.',
+      'Four glossy leaves with an orange-to-black gradient (two per side) curve over the roof with a large radius at the top; when opened they telescope behind each other and, with the slot in the roof, expose the whole work area for crane loading. The doors are interlocked: opening them during a run stops the spindles and feeds and raises an alarm.',
     ],
     [
       'sp1',

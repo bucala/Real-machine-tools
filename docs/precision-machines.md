@@ -246,7 +246,8 @@ mm, os B −30° až +210° (240°, delenie 0,0001°), hlavné aj druhé vreteno
 frézovacie vreteno 10 000 min⁻¹ / 37 kW (zabudovaný motor), zásobník 40 nástrojov (voliteľne 80/120), riadenie
 MAZATROL SmoothAi. Rýchloposuv v modeli 40 m/min (W 30 m/min), výmena nástroja 7 s.
 
-Tvar podľa fotografie: biela kapotáž na tmavom sokli, dvojité posuvné dvere (štyri krídla) s oranžovo-čiernym prechodom
+Tvar podľa fotografie: biela kapotáž na čiernom sokli s chrómovou lištou, dvojité posuvné dvere (štyri lesklé krídla ohnuté veľkým
+polomerom až na strechu so štrbinou pre žeriav) s oranžovo-čiernym prechodom
 a bielym rámom okna, široký pracovný priestor s nerezovými stenami a šikmými krytmi, hlavné vreteno vľavo, druhé
 vreteno na osi W vpravo, frézovacia hlava na zvislom ramene (os X zvisle, Y naprieč, Z pozdĺž lôžka), vľavo biely kryt
 so znakom Mazak, hlavným vypínačom a signálnym stĺpikom, vpravo skriňa zásobníka nástrojov; ovládací panel SmoothAi na
