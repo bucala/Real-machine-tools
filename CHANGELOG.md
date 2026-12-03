@@ -7,6 +7,12 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 3. 12. 2026
 
+- Agie Charmilles CUT F 600 prerobený podľa produktových fotografií: čierny korpus so zaoblenými zvislými hranami,
+  vetracími panelmi a servisnými dverami, biela predná sekcia so stĺpmi so zaoblenými rohmi, spúšťacie dvere nádrže
+  s oknom v modrých zátvorkách (klesnú za čierny pás so strieborným štítkom až na úroveň stola), čierna perforovaná
+  zábrana s viditeľnou cievkou a kladkami pohonu drôtu, biela hlava so žltým znakom nad korpusom, biely sokel s nízkym
+  lichobežníkovým výrezom na ráme s nivelačnými pätkami, tenký stavový maják vzadu vpravo a ovládací pult na lomenom
+  stojane od päty stroja s čiernou odkladacou doskou a diaľkovým ovládačom. Test stavby modelu bez DOM.
 - Detailné 3D modely ZEISS PRISMO a MAZAK INTEGREX e-500H-S na úrovni Hermle / Röders. PRISMO: žulový stôl
   s jemnou kryštalickou textúrou a mriežkou závitových vložiek M8 (raster 100 mm), antivibračné pätky, sokel so
   servisnými krytmi a žalúziami, vzduchové ložiská nôh a priečky, sklenené optické pravítka X/Y/Z, mechy osí X a Y
