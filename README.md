@@ -223,7 +223,7 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 | [`src/core/`](src/core) | Scéna, kamera, fyzické ovládanie, prehliadka obrobku, zvuk, exporty, živý pracovný pohľad. |
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
-| [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy. |
+| [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy a protokoly. |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |
@@ -249,4 +249,4 @@ npm run deploy
 
 ## ™️ Ochranné známky
 
-Názvy, logá a označenia strojov (Hermle, Röders, OSCARMAX, Amada, Mazak, MAZATROL, INTEGREX, ZEISS, CALYPSO, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.
+Názvy, logá a označenia strojov (Hermle, Röders, OSCARMAX, Agie Charmilles, Amada, Mazak, MAZATROL, INTEGREX, ZEISS, CALYPSO, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.

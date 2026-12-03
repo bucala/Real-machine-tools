@@ -1,20 +1,27 @@
 // 3D model drôtovej elektroerózie Agie Charmilles CUT F 600 (mierka 1 = 100 mm, obsluha vpredu +z).
-// Podľa fotografií: biela predná časť s čiernou zadnou skriňou (generátor a dielektrická jednotka),
-// biela výklopná stena nádrže s tmavým perforovaným oknom lemovaným modrou, čierny pás so štítkom,
-// nad ním čierne perforované okno pracovného priestoru, hore biela skriňa pohonu drôtu so žltým znakom,
-// biely sokel s čiernym oblúkovým výklenkom, signálna anténa so zeleným svetlom a ovládacia konzola
-// s dotykovým displejom na výšku na bielom esovitom ramene vpravo (s odkladacou doskou a diaľkovým ovládačom).
+// Podľa produktových fotografií: čierny antracitový korpus (generátor IPG, dielektrická jednotka) so
+// zaoblenými zvislými hranami a perforovanými vetracími panelmi, pred ním biela predná sekcia – dva
+// biele stĺpy so zaoblenými hornými rohmi, medzi nimi spúšťacie dvere nádrže s tmavým perforovaným
+// oknom lemovaným modrými zátvorkami, čierny pás so strieborným štítkom CUT F 600, nad dverami čierna
+// perforovaná zábrana pracovného priestoru, cez ktorú presvitá pohon drôtu (cievka a kladky), a biela
+// hlava so žltým kruhovým znakom vyčnievajúca nad korpus. Biely sokel s nízkym tmavým lichobežníkovým
+// výrezom stojí na tmavom ráme s nivelačnými pätkami; vzadu vpravo hore je tenký stavový maják a vpravo
+// vpredu stojí ovládací pult s dotykovým displejom na bielom lomenom stojane vychádzajúcom od päty stroja.
 import * as THREE from 'three';
+import { pbrMats, seamRect } from './precisionDetail';
 
 export const AG = {
   TY: 9.4, // horná plocha upínacieho rámu (940 mm)
   ZC: 1.5, // stred stola (svet z)
-  FRONT: 7.6,
+  FRONT: 7.6, // čelo sokla
   BACK: -26,
-  W: 10.8, // polovica šírky
-  TOP: 25.2,
+  W: 10.8, // polovica šírky korpusu
+  TOP: 25.4, // strecha korpusu
   TANK: [-6.3, 6.3, -3.7, 6.0], // vnútro nádrže x0, x1, z0, z1
   TF: 8.9, // dno nádrže
+  PLY: 8.35, // horná hrana sokla
+  DOOR: [10.7, 17.0], // spúšťacie dvere nádrže (y spodok, vrch v zatvorenej polohe)
+  DOOR_DROP: 7.6, // o koľko dvere klesnú pri otvorení (vrch na úroveň stola)
 };
 // súradnice stroja (X, Y, Z v mm) → svet; Z je výška trysky nad stolom
 export const m2w = (X, Y, Z = 0) => [(X - 300) / 100, AG.TY + Z / 100, AG.ZC - (Y - 200) / 100];
@@ -37,7 +44,8 @@ export const AGIE_BLUE = '#1f5fbf';
 export function buildAgie({ kit, det, M, grp }) {
   const { add, box, cylX, cylY, cylZ, hitProxy } = kit;
   const { rbox, cable } = det;
-  const { TY, ZC, FRONT, BACK, W, TOP, TANK, TF } = AG;
+  const { TY, ZC, FRONT, BACK, W, TOP, TANK, TF, PLY, DOOR, DOOR_DROP } = AG;
+  const P = pbrMats();
   const sub = (p) => {
     const g = new THREE.Group();
     p.add(g);
@@ -75,28 +83,23 @@ export function buildAgie({ kit, det, M, grp }) {
       g.textBaseline = 'middle';
       g.fillText(t, x != null ? w * x : align === 'left' ? w * 0.03 : w / 2, h / 2);
     };
-  // perforovaný plech: tmavé pozadie s otvormi (priehľadné), voliteľne modrý lem
-  const perfTex = (edge) =>
+  // perforovaný plech: tmavé pozadie s otvormi (priehľadné)
+  const perfTex = (rx = 1) =>
     canvasTex(512, 384, (g, w, h) => {
-      g.fillStyle = 'rgba(14,16,20,0.92)';
+      g.fillStyle = 'rgba(14,16,20,0.93)';
       g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'destination-out';
-      for (let y = 10; y < h; y += 12)
-        for (let x = 10 + ((y / 12) % 2) * 6; x < w; x += 12) {
+      const st = 12 / rx;
+      for (let y = 8; y < h; y += st)
+        for (let x = 8 + ((Math.round(y / st) % 2) * st) / 2; x < w; x += st) {
           g.beginPath();
-          g.arc(x, y, 4.2, 0, Math.PI * 2);
+          g.arc(x, y, 4.0 / rx, 0, Math.PI * 2);
           g.fill();
         }
-      g.globalCompositeOperation = 'source-over';
-      if (edge) {
-        g.strokeStyle = edge;
-        g.lineWidth = 14;
-        g.strokeRect(7, 7, w - 14, h - 14);
-      }
     });
-  const perfMat = (edge) =>
+  const perfMat = (rx) =>
     new THREE.MeshStandardMaterial({
-      map: perfTex(edge),
+      map: perfTex(rx),
       transparent: true,
       roughness: 0.5,
       metalness: 0.3,
@@ -110,107 +113,271 @@ export function buildAgie({ kit, det, M, grp }) {
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 400; i++) {
-      g.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`;
-      g.fillRect(Math.random() * w, 0, 1, h);
+      g.fillStyle = `rgba(255,255,255,${((i * 53) % 80) / 1000})`;
+      g.fillRect((i * 97) % w, 0, 1, h);
     }
   });
   const steelWall = new THREE.MeshStandardMaterial({ map: steelTex, roughness: 0.35, metalness: 0.7 });
+  // antracitový lak korpusu a tmavý vetrací plech s otvormi
+  const body = M.panelBody;
+  const ventTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#2b2e32';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#07080a';
+    for (let y = 6; y < h; y += 12) for (let x = 6; x < w; x += 22) g.fillRect(x + ((y / 12) % 2) * 11, y, 14, 5); // podlhovasté otvory
+  });
+  const ventMat = new THREE.MeshStandardMaterial({ map: ventTex, color: 0xffffff, roughness: 0.6, metalness: 0.3 });
+  const seam = M.darkGrey;
 
-  // ---------- sokel, bočné stĺpy, štítok, horná skriňa ----------
+  // ---- profily: tvar v rovine (x, z) vytiahnutý pozdĺž y (zaoblené zvislé hrany korpusu) ----
+  // tvar: sx = x, sy = −z; rotateX(−π/2) vráti extrúziu na +y
+  const alongY = (shape, y0, y1, mat, p, seg = 16) => {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments: seg });
+    geo.rotateX(-Math.PI / 2);
+    return add(p, geo, mat, 0, y0, 0);
+  };
+  // obdĺžnik x0..x1 × z0..z1 so zaoblenými prednými rohmi (rl vľavo, rr vpravo)
+  const frontRounded = (x0, x1, z0, z1, rl, rr) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(x0, -z0);
+    sh.lineTo(x1, -z0);
+    if (rr > 0) {
+      sh.lineTo(x1, -z1 + rr);
+      sh.absarc(x1 - rr, -z1 + rr, rr, 0, -Math.PI / 2, true);
+    } else sh.lineTo(x1, -z1);
+    if (rl > 0) {
+      sh.lineTo(x0 + rl, -z1);
+      sh.absarc(x0 + rl, -z1 + rl, rl, -Math.PI / 2, -Math.PI, true);
+    } else sh.lineTo(x0, -z1);
+    sh.closePath();
+    return sh;
+  };
+  // čelný profil (x, y) vytiahnutý pozdĺž z s jemnou fazetou hrán
+  const alongZ = (shape, z0, z1, mat, p, bevel = 0.06) => {
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: z1 - z0 - 2 * bevel,
+      bevelEnabled: bevel > 0,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      bevelSegments: 3,
+      curveSegments: 16,
+    });
+    return add(p, geo, mat, 0, 0, z0 + bevel);
+  };
+
+  // ================= rám s nivelačnými pätkami a biely sokel =================
   const kryt = grp('kryt');
-  rbox(kryt, -W, W, 0, 8.0, -6, FRONT, M.white, 0.2);
-  box(kryt, -W + 0.2, W - 0.2, 0, 0.35, -6, FRONT - 0.3, M.plinth);
-  // čierny oblúkový výklenok v sokli
+  box(kryt, -W + 0.25, W - 0.25, 0.35, 1.62, BACK + 0.3, FRONT - 0.45, M.plinth);
+  box(kryt, -W + 0.2, W - 0.2, 1.1, 1.2, FRONT - 0.47, FRONT - 0.43, M.darkGrey);
+  const feet = [-9.9, -5.6, 5.5, 9.7].map((x) => [x, FRONT - 1.0]);
+  for (const z of [-4, -14, BACK + 1.2]) feet.push([-9.9, z], [9.7, z]);
+  for (const [x, z] of feet) {
+    cylY(kryt, 0.55, 0.62, 0, 0.16, x, z, P.rubber, 20); // tlmiaca podložka
+    cylY(kryt, 0.4, 0.4, 0.16, 0.24, x, z, M.plinth, 6); // šesťhran
+    cylY(kryt, 0.14, 0.14, 0.24, 0.4, x, z, P.screw, 10); // závitová tyč
+  }
+  // sokel: čelný profil s nízkym lichobežníkovým výrezom (presvitá tmavý podvozok)
+  {
+    const sh = new THREE.Shape(),
+      r = 0.35,
+      x0 = -W - 0.2,
+      x1 = W + 0.1,
+      y0 = 1.62,
+      y1 = PLY;
+    sh.moveTo(x0, y0);
+    sh.lineTo(-8.3, y0);
+    sh.lineTo(-7.0, 3.2);
+    sh.lineTo(7.2, 3.2);
+    sh.lineTo(8.4, y0);
+    sh.lineTo(x1, y0);
+    sh.lineTo(x1, y1 - r);
+    sh.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
+    sh.lineTo(x0 + r, y1);
+    sh.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false);
+    sh.closePath();
+    alongZ(sh, FRONT - 10, FRONT, M.white, kryt, 0.12).name = 'agie-plinth';
+    // tmavý podvozok vo výreze
+    box(kryt, -8.3, 8.4, 1.62, 3.25, FRONT - 10, FRONT - 0.9, M.plinth);
+    box(kryt, -8.0, 8.1, 1.62, 1.66, FRONT - 0.9, FRONT - 0.1, P.rubber);
+    // škáry servisných krytov na čele a boku sokla
+    for (const x of [-W + 0.6, W - 0.6])
+      box(kryt, x - 0.02, x + 0.02, 3.6, PLY - 0.4, FRONT + 0.005, FRONT + 0.02, seam);
+    const ls = sub(kryt);
+    ls.position.set(-W - 0.2, 0, 0);
+    ls.rotation.y = -Math.PI / 2;
+    seamRect(kit, ls, -FRONT + 0.8, -FRONT + 9.0, 2.2, PLY - 0.5, 0.005, seam, 0.03);
+    const rs = sub(kryt);
+    rs.position.set(W + 0.1, 0, 0);
+    rs.rotation.y = Math.PI / 2;
+    seamRect(kit, rs, FRONT - 9.0, FRONT - 0.8, 2.2, PLY - 0.5, 0.005, seam, 0.03);
+  }
+
+  // ================= čierny korpus so zaoblenými zvislými hranami =================
+  const zadna = grp('zadna');
+  const ZB = FRONT - 2.2; // čelo čierneho korpusu za bielou prednou sekciou
+  const RB = 1.2; // polomer zvislých hrán
+  rbox(zadna, -W, W, 1.6, TOP, BACK, -4, body, 0.3);
+  alongY(frontRounded(-W, -6.5, -4.05, ZB, RB, 0), 1.6, 22.8, body, zadna);
+  alongY(frontRounded(6.5, W, -4.05, ZB, 0, RB), 1.6, 22.8, body, zadna);
+  alongY(frontRounded(-W, W, -4.05, ZB, RB, RB), 22.8, TOP, body, zadna);
+  box(zadna, -W + 0.4, W - 0.4, TOP, TOP + 0.04, BACK + 0.4, ZB - 0.4, M.plinth); // strecha – tmavší pás
+  // bočné steny: perforované vetracie panely, servisné dvere so zámkami
+  for (const sx of [-1, 1]) {
+    const sd = sub(zadna);
+    sd.position.set(sx * (W + 0.005), 0, 0);
+    sd.rotation.y = sx * (Math.PI / 2);
+    const zz = (z) => -sx * z; // svet z → lokálne x
+    for (const [y0, y1] of [
+      [4.2, 10.6],
+      [12.0, 18.4],
+    ]) {
+      const a = zz(-21.5),
+        b = zz(-14.5);
+      const v = add(sd, new THREE.PlaneGeometry(Math.abs(b - a), y1 - y0), ventMat, (a + b) / 2, (y0 + y1) / 2, 0.01);
+      v.userData.noMerge = true;
+      seamRect(kit, sd, Math.min(a, b) - 0.25, Math.max(a, b) + 0.25, y0 - 0.25, y1 + 0.25, 0.005, seam, 0.03);
+    }
+    const d0 = zz(-12.5),
+      d1 = zz(-5.0);
+    seamRect(kit, sd, Math.min(d0, d1), Math.max(d0, d1), 2.6, 21.6, 0.005, seam, 0.03); // servisné dvere
+    seamRect(kit, sd, Math.min(zz(-24.8), zz(-13.5)), Math.max(zz(-24.8), zz(-13.5)), 2.6, 21.6, 0.005, seam, 0.03);
+    for (const y of [8.0, 16.0]) cylZ(sd, 0.12, 0.12, 0, 0.06, zz(-5.6), y, P.chrome, 16);
+  }
+  // zadná stena: dve servisné dvere a prívod
+  {
+    const rb = sub(zadna);
+    rb.position.set(0, 0, BACK - 0.005);
+    rb.rotation.y = Math.PI;
+    seamRect(kit, rb, -9.8, -0.2, 2.6, 22.0, 0, seam, 0.03);
+    seamRect(kit, rb, 0.2, 9.8, 2.6, 22.0, 0, seam, 0.03);
+    for (const x of [-0.8, 0.8]) for (const y of [8, 16]) cylZ(rb, 0.12, 0.12, 0, 0.06, x, y, P.chrome, 16);
+    const v = add(rb, new THREE.PlaneGeometry(6, 4), ventMat, -5, 5, 0.01);
+    v.userData.noMerge = true;
+  }
+
+  // ================= biela predná sekcia: stĺpy, štítok, horná zábrana, hlava =================
+  const PZ0 = ZB - 0.2,
+    PZ1 = FRONT - 0.3; // hĺbka bielych stĺpov
+  for (const sx of [-1, 1]) {
+    const sh = new THREE.Shape(),
+      xi = sx * 6.5,
+      xo = sx * 9.6,
+      r = 0.75,
+      y0 = PLY,
+      y1 = 22.8;
+    sh.moveTo(xi, y0);
+    sh.lineTo(xo, y0);
+    sh.lineTo(xo, y1 - r);
+    sh.absarc(xo - sx * r, y1 - r, r, sx > 0 ? 0 : Math.PI, Math.PI / 2, sx < 0);
+    sh.lineTo(xi, y1);
+    sh.closePath();
+    alongZ(sh, PZ0, PZ1, M.white, kryt);
+  }
+  // spodná biela lišta a čierny pás so strieborným štítkom (pevné – dvere klesajú za ne)
+  box(kryt, -6.5, 6.5, PLY, 8.62, FRONT - 0.45, PZ1, M.white);
+  box(kryt, -6.5, 6.5, 8.62, DOOR[0], FRONT - 0.45, PZ1 - 0.02, M.black);
+  {
+    // strieborný lichobežník s logom a typom
+    const sh = new THREE.Shape();
+    sh.moveTo(-3.8, DOOR[0]);
+    sh.lineTo(3.8, DOOR[0]);
+    sh.lineTo(3.2, 9.78);
+    sh.lineTo(-3.2, 9.78);
+    sh.closePath();
+    const tab = add(kryt, new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), P.brushed);
+    tab.position.z = PZ1 - 0.02;
+    decal(
+      kryt,
+      6.2,
+      0.72,
+      (g, w, h) => {
+        g.textBaseline = 'middle';
+        g.fillStyle = '#3c4249';
+        g.beginPath();
+        g.arc(h * 0.42, h / 2, h * 0.3, Math.PI * 0.35, Math.PI * 1.75);
+        g.lineWidth = h * 0.1;
+        g.strokeStyle = '#3c4249';
+        g.stroke();
+        g.font = `${Math.round(h * 0.5)}px Arial Narrow, Arial, sans-serif`;
+        g.textAlign = 'left';
+        g.fillText('AGIE CHARMILLES', h * 0.85, h / 2);
+        g.fillStyle = '#123a8c';
+        g.font = `bold ${Math.round(h * 0.52)}px Arial Narrow, Arial, sans-serif`;
+        g.textAlign = 'right';
+        g.fillText('CUT F 600', w * 0.97, h / 2);
+      },
+      0,
+      10.25,
+      PZ1 + 0.03,
+    );
+    decal(
+      kryt,
+      5.2,
+      0.36,
+      text('UNITED MACHINING SOLUTIONS', '#c4cad0', { size: 0.62, font: '600' }),
+      0,
+      9.2,
+      PZ1 - 0.01,
+    );
+  }
+  // horná čierna perforovaná zábrana pracovného priestoru (pevná, priehľadná)
+  const upper = add(kryt, new THREE.PlaneGeometry(13.0, 5.8), perfMat(1), 0, 19.9, FRONT - 0.7);
+  upper.userData.noMerge = true;
+  const upperC = add(kryt, new THREE.PlaneGeometry(5.4, 5.3), perfMat(1.3), 0, 20.15, FRONT - 0.5);
+  upperC.userData.noMerge = true;
+  box(kryt, -2.72, 2.72, 17.42, 17.52, FRONT - 0.56, FRONT - 0.44, M.black); // rám stredného panela
+  for (const x of [-2.72, 2.67]) box(kryt, x, x + 0.05, 17.42, 22.8, FRONT - 0.56, FRONT - 0.44, M.black);
+  box(kryt, -6.5, 6.5, 22.6, 22.8, PZ0, PZ1 - 0.2, M.plinth); // nadpražie
+  // biela hlava pohonu drôtu so žltým znakom, vyčnieva nad korpus
+  rbox(kryt, -2.7, 2.7, 22.8, TOP + 0.35, -3.5, FRONT - 0.45, M.white, 0.14);
+  const hw = add(
+    kryt,
+    new THREE.PlaneGeometry(3.4, 1.05),
+    new THREE.MeshStandardMaterial({ color: 0x0c0e11, roughness: 0.25, metalness: 0.4 }),
+    0,
+    23.4,
+    FRONT - 0.44,
+  );
+  hw.userData.noMerge = true;
+  box(kryt, -1.75, 1.75, 23.92, 23.98, FRONT - 0.45, FRONT - 0.4, M.whiteGrey);
   decal(
     kryt,
-    11.2,
-    6.6,
+    1.0,
+    1.0,
     (g, w, h) => {
-      g.fillStyle = '#121417';
-      const r = w * 0.18;
+      g.strokeStyle = '#f2c200';
+      g.lineWidth = w * 0.06;
       g.beginPath();
-      g.moveTo(w * 0.04, h);
-      g.lineTo(w * 0.04, r + h * 0.08);
-      g.quadraticCurveTo(w * 0.04, h * 0.08, w * 0.04 + r, h * 0.08);
-      g.lineTo(w * 0.96 - r, h * 0.08);
-      g.quadraticCurveTo(w * 0.96, h * 0.08, w * 0.96, r + h * 0.08);
-      g.lineTo(w * 0.96, h);
-      g.closePath();
-      g.fill();
+      g.arc(w / 2, h / 2, w * 0.42, 0, Math.PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(w * 0.28, h * 0.22);
+      g.lineTo(w * 0.72, h * 0.78);
+      g.moveTo(w * 0.28, h * 0.5);
+      g.lineTo(w * 0.72, h * 0.5);
+      g.stroke();
     },
     0,
-    3.65,
-    FRONT + 0.02,
+    24.85,
+    FRONT - 0.43,
+    0,
+    256,
   );
-  // bočné stĺpy vedľa nádrže a pracovného priestoru
-  rbox(kryt, -W, -6.6, 8.0, 21.0, -6, FRONT - 0.1, M.white, 0.18);
-  rbox(kryt, 6.6, W, 8.0, 21.0, -6, FRONT - 0.1, M.white, 0.18);
-  for (let i = 0; i < 4; i++)
-    box(kryt, -9.9, -7.6, 17.6 - i * 0.45, 17.8 - i * 0.45, FRONT - 0.1, FRONT - 0.04, M.whiteGrey);
-  // čierny pás so štítkom
-  box(kryt, -W + 0.05, W - 0.05, 13.65, 14.45, FRONT - 0.2, FRONT, M.black);
-  decal(
-    kryt,
-    7.4,
-    0.62,
-    text('AGIE CHARMILLES  CUT F 600', '#f2f4f6', { size: 0.6, align: 'left' }),
-    -6.6,
-    14.05,
-    FRONT + 0.01,
-  );
-  decal(
-    kryt,
-    6.4,
-    0.5,
-    text('UNITED MACHINING SOLUTIONS', '#aeb5bc', { size: 0.5, font: '600', align: 'right', x: 0.97 }),
-    6.8,
-    14.05,
-    FRONT + 0.01,
-  );
-  // horná skriňa pohonu drôtu so žltým znakom
-  rbox(kryt, -W, W, 21.0, TOP, -6, FRONT - 0.15, M.white, 0.25);
-  box(kryt, -W + 0.3, W - 0.3, 20.9, 21.1, FRONT - 0.5, FRONT - 0.1, M.whiteGrey);
-  decal(
-    kryt,
-    3.6,
-    1.25,
-    (g, w, h) => {
-      g.fillStyle = '#f3c300';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#141414';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = `bold ${Math.round(h * 0.5)}px Arial, sans-serif`;
-      g.fillText('AGIE', w / 2, h * 0.36);
-      g.font = `bold ${Math.round(h * 0.24)}px Arial, sans-serif`;
-      g.fillText('CHARMILLES', w / 2, h * 0.76);
-    },
-    -6.6,
-    23.4,
-    FRONT - 0.13,
-  );
-  decal(kryt, 4.2, 0.5, text('CUT F 600', '#5b6168', { size: 0.8 }), 6.4, 23.4, FRONT - 0.13);
-  // zadná čierna skriňa (generátor IPG, dielektrická jednotka 1 130 l, filtre a ionomeničová živica)
-  const zadna = grp('zadna');
-  rbox(zadna, -W, W, 0, 19.0, BACK, -6, M.panelBody, 0.25);
-  box(zadna, -W + 0.2, W - 0.2, 0, 0.35, BACK + 0.2, -6.2, M.plinth);
-  for (let i = 0; i < 7; i++) box(zadna, W, W + 0.04, 3 + i * 1.8, 3.9 + i * 1.8, -22, -10, M.darkGrey);
-  for (let i = 0; i < 2; i++) {
-    cylY(zadna, 0.9, 0.9, 19.0, 21.2, -6 + i * 2.4, -20, M.whiteGrey, 20); // filtre
-    cylY(zadna, 0.95, 0.95, 21.2, 21.5, -6 + i * 2.4, -20, M.darkGrey, 20);
-  }
-  cylY(zadna, 1.3, 1.3, 19.0, 22.4, 4.5, -20, M.blueKey, 24); // nádoba živice
-  cylY(zadna, 1.35, 1.35, 22.4, 22.7, 4.5, -20, M.darkGrey, 24);
+  // skrutky na stĺpoch
+  for (const x of [-6.75, 6.75])
+    for (const y of [11.0, 16.5, 21.5]) cylZ(kryt, 0.06, 0.06, PZ1, PZ1 + 0.04, x, y, P.screw, 6);
 
-  // ---------- pracovná nádrž ----------
+  // ================= pracovná nádrž =================
   const nadrz = grp('nadrz');
   const [tx0, tx1, tz0, tz1] = TANK;
   box(nadrz, tx0, tx1, TF - 0.15, TF, tz0, tz1, M.darkGrey);
-  const back = add(nadrz, new THREE.PlaneGeometry(tx1 - tx0, 12.0), steelWall, 0, TF + 6.0, tz0 + 0.02);
+  box(nadrz, -6.5, 6.5, PLY, TF + 0.1, tz1, FRONT - 0.68, M.steelInt); // predná hrana nádrže pod dverami
+  const back = add(nadrz, new THREE.PlaneGeometry(tx1 - tx0, 22.6 - TF), steelWall, 0, (TF + 22.6) / 2, tz0 + 0.02);
   back.userData.noMerge = true;
-  box(nadrz, tx0 - 0.15, tx0, TF, 21, tz0, tz1, M.steelInt);
-  box(nadrz, tx1, tx1 + 0.15, TF, 21, tz0, tz1, M.steelInt);
-  box(nadrz, tx0, tx1, 20.8, 21, tz0, tz1, M.darkGrey); // strop priestoru
+  box(nadrz, tx0 - 0.15, tx0, TF, 22.6, tz0, tz1, M.steelInt);
+  box(nadrz, tx1, tx1 + 0.15, TF, 22.6, tz0, tz1, M.steelInt);
+  box(nadrz, tx0, tx1, 22.4, 22.6, tz0, FRONT - 0.7, M.darkGrey); // strop priestoru
+  box(nadrz, tx0 + 0.3, tx1 - 0.3, 22.35, 22.4, tz0 + 1, tz0 + 1.6, M.lampLight || M.whiteGrey); // LED svetlo
   // upínací rám a mostík pre dosku
   const fr = sub(nadrz);
   fr.position.set(0, 0, ZC);
@@ -258,35 +425,65 @@ export function buildAgie({ kit, det, M, grp }) {
   };
   setLevel(0);
 
-  // ---------- výklopné dvere nádrže (biele, okno s modrým lemom) ----------
+  // ================= spúšťacie dvere nádrže (biele, okno s modrými zátvorkami) =================
   const dvere = grp('dvere');
   const door = sub(dvere);
-  door.position.set(0, 8.0, FRONT - 0.35);
-  rbox(door, -6.6, 6.6, 0, 5.6, -0.12, 0.12, M.white, 0.1);
-  const win = add(door, new THREE.PlaneGeometry(9.8, 3.4), perfMat(AGIE_BLUE), 0, 2.95, 0.13);
+  door.position.set(0, DOOR[0], FRONT - 0.55);
+  const DH = DOOR[1] - DOOR[0];
+  rbox(door, -6.45, 6.45, 0, DH, -0.1, 0.1, M.white, 0.06);
+  // tmavé perforované okno a modré zátvorky po stranách so zaoblenými dolnými rohmi
+  const wy0 = 1.5,
+    wy1 = 5.1;
+  const win = add(door, new THREE.PlaneGeometry(11.6, wy1 - wy0), perfMat(1.1), 0, (wy0 + wy1) / 2, 0.105);
   win.userData.noMerge = true;
-  const winIn = add(door, new THREE.PlaneGeometry(9.8, 3.4), M.glass, 0, 2.95, -0.13);
+  const winIn = add(door, new THREE.PlaneGeometry(11.6, wy1 - wy0), M.glass, 0, (wy0 + wy1) / 2, -0.105);
   winIn.userData.noMerge = true;
-  box(door, -2.0, 2.0, 5.15, 5.35, 0.12, 0.42, M.steelDark); // madlo
-  for (const x of [-2.0, 2.0]) box(door, x - 0.08, x + 0.08, 5.15, 5.35, 0.12, 0.3, M.steelDark);
+  const blue = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0x1c3f9e).convertSRGBToLinear(),
+    roughness: 0.3,
+    metalness: 0.35,
+  });
+  for (const sx of [-1, 1]) {
+    const sh = new THREE.Shape(),
+      xo = 6.15,
+      xi = 5.78,
+      R = 0.75,
+      cx = 6.15 - R,
+      cy = wy0 + R;
+    // vonkajšia hrana dole a oblúkom dovnútra, vnútorná hrana späť hore (kreslené pre +x a zrkadlené)
+    const pts = [[xo, wy1]];
+    for (let i = 0; i <= 10; i++) {
+      const a = (-i / 10) * (Math.PI / 2);
+      pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+    }
+    pts.push([cx - 0.5, wy0], [cx - 0.5, wy0 + 0.3]);
+    for (let i = 10; i >= 0; i--) {
+      const a = (-i / 10) * (Math.PI / 2);
+      const r = R - (xo - xi);
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    pts.push([xi, wy1]);
+    sh.moveTo(sx * pts[0][0], pts[0][1]);
+    for (const [x, y] of pts.slice(1)) sh.lineTo(sx * x, y);
+    sh.closePath();
+    add(door, new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false }), blue, 0, 0, 0.09);
+  }
+  box(door, -5.8, 5.8, wy1, wy1 + 0.06, 0.09, 0.13, M.black); // horný okraj okna
+  // zapustená úchytka vpravo dole (nesmie vyčnievať – dvere klesajú za čierny pás)
+  box(door, 3.4, 5.7, 0.42, 0.62, 0.1, 0.12, M.whiteGrey);
+  box(door, 3.5, 5.6, 0.47, 0.57, 0.1, 0.122, M.darkGrey);
   const handle = sub(door);
-  handle.position.set(0, 5.25, 0.35);
-  hitProxy(handle, 0.6, 0, 0, 0);
+  handle.position.set(4.55, 0.55, 0.15);
+  hitProxy(handle, 0.7, 0, 0, 0);
   const setDoor = (u) => {
-    door.rotation.x = u * 1.45;
+    door.position.y = DOOR[0] - u * DOOR_DROP;
   };
-  // horné čierne perforované okno (pevné, priehľadné)
-  const upper = add(kryt, new THREE.PlaneGeometry(13.2, 6.4), perfMat(null), 0, 17.65, FRONT - 0.3);
-  upper.userData.noMerge = true;
-  box(kryt, -6.6, 6.6, 20.85, 21.0, FRONT - 0.4, FRONT - 0.1, M.black);
 
-  // ---------- osi X/Y s hornou a dolnou hlavou ----------
+  // ================= osi X/Y s hornou a dolnou hlavou =================
   const osi = grp('osi');
   const ax = sub(osi); // pohyb X a Y (posun na stred stola v update)
-  // horné rameno (zboku tmavé, vpredu biely kryt)
   rbox(ax, -0.7, 0.7, TY + 6.2, TY + 7.6, -9.5, 0.9, M.whiteGrey, 0.12);
   box(ax, -0.72, 0.72, TY + 6.0, TY + 6.2, -9.5, -2, M.black);
-  // os Z (pinola) s hlavou U/V
   const zq = sub(ax);
   rbox(zq, -0.5, 0.5, 0.55, 7.0, -0.55, 0.55, M.ramGrey, 0.08);
   const uv = sub(zq);
@@ -303,11 +500,9 @@ export function buildAgie({ kit, det, M, grp }) {
     0.05,
     M.blueKey,
   );
-  // dolné rameno pod obrobkom
-  box(ax, -0.45, 0.45, TY - 1.15, TY - 0.32, -9.5, 0.45, M.steelDark);
+  box(ax, -0.45, 0.45, TY - 1.15, TY - 0.32, -9.5, 0.45, M.steelDark); // dolné rameno
   cylY(ax, 0.16, 0.08, TY - 0.32, TY - 0.01, 0, 0, M.steelInt, 20); // dolná tryska
-  // zvislý stĺp vzadu (spája ramená – skrytý v kapotáži)
-  box(ax, -1.2, 1.2, TY - 1.2, TY + 7.6, -10.5, -9.5, M.ramGrey);
+  box(ax, -1.2, 1.2, TY - 1.2, TY + 7.6, -10.5, -9.5, M.ramGrey); // zvislý stĺp (v korpuse)
 
   // drôt medzi vodičmi
   const wireMat = new THREE.MeshStandardMaterial({ color: 0xd8b04a, roughness: 0.3, metalness: 0.8 });
@@ -315,117 +510,153 @@ export function buildAgie({ kit, det, M, grp }) {
   wire.userData.noMerge = true;
   wire.castShadow = false;
 
-  // ---------- cievka drôtu a vedenie (ľavý bok) ----------
+  // ================= pohon drôtu za hornou zábranou: cievka a kladky =================
   const cievka = grp('cievka');
-  const spool = sub(cievka);
-  spool.position.set(-W - 0.9, 17.6, 1.4);
+  const SP = [-1.0, 20.7, 5.2];
+  const holder = sub(cievka);
+  holder.position.set(...SP);
+  holder.rotation.y = Math.PI / 2; // os cievky (lokálne x) smeruje k obsluhe
+  const spool = sub(holder);
   cylX(spool, 1.25, 1.25, -0.6, -0.5, 0, 0, M.black, 32);
   cylX(spool, 1.25, 1.25, 0.5, 0.6, 0, 0, M.black, 32);
   const coil = cylX(spool, 1.0, 1.0, -0.5, 0.5, 0, 0, wireMat, 32);
   cylX(spool, 0.35, 0.35, -0.75, 0.75, 0, 0, M.steelDark, 16);
-  box(cievka, -W - 0.3, -W, 16.0, 19.2, 0.2, 2.6, M.whiteGrey); // držiak
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    box(spool, 0.6, 0.66, Math.cos(a) * 0.7 - 0.12, Math.cos(a) * 0.7 + 0.12, -0.12, 0.12, P.anodized);
+  }
+  cylX(holder, 0.18, 0.18, -1.3, -0.75, 0, 0, P.chrome, 12); // os
+  box(cievka, SP[0] - 0.3, SP[0] + 0.3, SP[1] - 0.3, 22.4, SP[2] - 1.5, SP[2] - 1.2, M.ramGrey); // konzola
+  // kladky s chrómovým nábojom
+  const pulleys = [
+    [1.3, 22.0, 5.6, 0.62],
+    [1.3, 19.4, 5.6, 0.46],
+    [0.3, 18.2, 5.0, 0.32],
+  ];
+  for (const [x, y, z, r] of pulleys) {
+    cylZ(cievka, r, r, z - 0.1, z + 0.1, x, y, M.black, 28);
+    cylZ(cievka, r * 0.82, r * 0.82, z + 0.1, z + 0.12, x, y, M.darkGrey, 28);
+    cylZ(cievka, 0.12, 0.12, z - 0.3, z + 0.16, x, y, P.chrome, 12);
+  }
+  box(cievka, 0.9, 1.7, 17.8, 22.6, 4.95, 5.25, M.ramGrey);
   cable(
     cievka,
     [
-      [-W - 0.9, 18.6, 1.4],
-      [-W - 0.4, 21.4, 1.0],
-      [-W + 1.0, 22.6, 0.8],
+      [SP[0] + 0.8, SP[1] + 0.8, SP[2]],
+      [1.3, 22.62, 5.6],
+      [1.92, 22.0, 5.6],
+      [1.76, 19.4, 5.6],
+      [0.6, 18.0, 5.0],
+      [0.2, 17.0, 3.0],
     ],
     0.02,
     wireMat,
   );
 
-  // ---------- signálna anténa so zeleným svetlom ----------
+  // ================= stavový maják vzadu vpravo hore =================
+  const BZ = BACK + 3.0;
+  box(kryt, 8.92, 9.18, TOP, TOP + 0.25, BZ - 0.4, BZ + 0.4, M.plinth);
+  box(kryt, 8.95, 9.15, TOP + 0.25, TOP + 3.1, BZ - 0.22, BZ + 0.22, P.plastic);
   const lampMats = [M.sigRed, M.sigYellow, M.sigGreen].map((m) => m.clone());
-  cylY(kryt, 0.06, 0.06, TOP, TOP + 1.4, W - 1.0, -4.5, M.black, 10);
+  // [červená hore, žltá, zelená dole] – poradie podľa jsx (index 0 = alarm)
   const lamps = lampMats.map((m, i) =>
-    cylY(kryt, 0.13, 0.13, TOP + 1.4 + i * 0.32, TOP + 1.7 + i * 0.32, W - 1.0, -4.5, m, 16),
+    box(kryt, 8.93, 9.17, TOP + 2.35 - i * 0.62, TOP + 2.9 - i * 0.62, BZ - 0.24, BZ + 0.24, m),
   );
-  lamps.reverse(); // [červená, žltá, zelená] zhora nadol → index 0 = červená hore
   lamps.forEach((l) => (l.userData.noMerge = true));
 
-  // ---------- ovládacia konzola na esovitom ramene vpravo ----------
+  // ================= ovládací pult na lomenom stojane vpravo vpredu =================
   const panelG = grp('panel');
-  const arm = new THREE.CatmullRomCurve3(
-    [
-      [W - 0.1, 19.6, 2.6],
-      [W + 1.2, 19.8, 3.0],
-      [W + 2.1, 19.4, 5.0],
-      [W + 2.0, 18.9, 6.8],
-      [W + 2.0, 18.35, 7.3],
-    ].map((q) => new THREE.Vector3(...q)),
-  );
-  add(panelG, new THREE.TubeGeometry(arm, 48, 0.22, 14, false), M.white);
-  rbox(panelG, W - 0.15, W + 0.2, 18.8, 20.4, 1.8, 3.4, M.white, 0.08);
+  const AZ = FRONT + 1.3; // rovina stojana
+  box(panelG, W - 0.2, W + 1.0, 0.45, 1.5, FRONT - 0.6, AZ + 0.5, M.plinth); // konzola na päte sokla
+  const bar = (a, b, w, d, mat = M.white) => {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      L = Math.hypot(dx, dy);
+    const m = add(panelG, new THREE.BoxGeometry(L + w * 0.5, w, d), mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, AZ);
+    m.rotation.z = Math.atan2(dy, dx);
+    return m;
+  };
+  bar([W + 0.6, 1.0], [12.1, 1.0], 0.9, 0.9);
+  bar([12.1, 1.0], [12.8, 2.9], 0.9, 0.9);
+  rbox(panelG, 12.35, 13.25, 2.6, 10.4, AZ - 0.45, AZ + 0.45, M.white, 0.08);
+  box(panelG, 12.36, 13.24, 9.0, 9.04, AZ - 0.46, AZ + 0.46, M.whiteGrey);
+  cylY(panelG, 0.34, 0.34, 10.4, 12.0, 12.8, AZ, M.whiteGrey, 20); // otočný kĺb
+  cylY(panelG, 0.38, 0.38, 11.0, 11.25, 12.8, AZ, P.anodDark, 20);
   const con = sub(panelG);
-  con.position.set(W + 2.0, 15.7, 7.4);
-  con.rotation.y = -0.35;
-  rbox(con, -0.3, 0.3, 2.45, 2.75, -0.3, 0.3, M.white, 0.08);
-  rbox(con, -1.85, 1.85, -2.45, 2.5, -0.22, 0.16, M.panelBody, 0.12);
+  con.position.set(12.4, 16.3, FRONT + 1.8);
+  con.rotation.y = -0.15;
+  // displej na výšku v čiernom ráme, krk k odkladacej doske
+  rbox(con, -2.0, 2.0, -2.65, 2.65, -0.22, 0.16, M.panelBody, 0.12);
   const display = add(
     con,
-    new THREE.PlaneGeometry(3.0, 4.0),
+    new THREE.PlaneGeometry(3.6, 4.8),
     new THREE.MeshBasicMaterial({ color: 0x0b0f14, toneMapped: false }),
     0,
-    0.08,
+    0,
     0.17,
   );
   display.userData.noMerge = true;
-  decal(con, 1.6, 0.22, text('AC CUT HMI', '#9aa3ad', { size: 0.8 }), 0, -2.28, 0.17);
-  // odkladacia doska s tlačidlami
-  rbox(con, -2.0, 2.0, -3.45, -3.25, -0.2, 1.7, M.white, 0.08);
-  box(con, -1.6, 1.6, -3.25, -3.18, 0.3, 1.3, M.black); // klávesnica
+  box(con, 1.45, 1.85, -2.6, -2.45, 0.16, 0.19, M.red); // malé núdzové tlačidlo na ráme
+  box(con, -0.9, -0.6, -4.1, -2.6, -0.15, 0.05, M.panelBody); // krk
+  // čierna odkladacia doska s klávesnicou a tlačidlami
+  rbox(con, -4.6, 3.6, -4.42, -4.1, -0.5, 1.9, M.panelBody, 0.08);
+  box(con, -3.2, 0.4, -4.1, -4.06, 0.2, 1.4, M.black);
+  for (let i = 0; i < 12; i++)
+    for (let j = 0; j < 3; j++)
+      box(con, -3.1 + i * 0.29, -2.88 + i * 0.29, -4.06, -4.03, 0.3 + j * 0.36, 0.56 + j * 0.36, M.keyGrey);
   const btn = (x, mat, r = 0.14) => {
     const g = sub(con);
-    g.position.set(x, -3.18, 1.48);
+    g.position.set(x, -4.1, 1.2);
     cylY(g, r * 1.25, r * 1.25, -0.02, 0.02, 0, 0, M.steelDark, 18);
     cylY(g, r, r, 0, 0.07, 0, 0, mat, 18);
     hitProxy(g, r * 1.6, 0, 0.05, 0);
     return g;
   };
   const keys = {
-    start: btn(-1.5, M.btnGreen, 0.16),
-    hold: btn(-1.0, M.sigYellow, 0.15),
-    reset: btn(-0.5, M.whiteGrey, 0.13),
+    start: btn(1.0, M.btnGreen, 0.16),
+    hold: btn(1.55, M.sigYellow, 0.15),
+    reset: btn(2.05, M.whiteGrey, 0.13),
   };
   const estopG = sub(con);
-  estopG.position.set(1.45, -3.18, 1.45);
-  cylY(estopG, 0.28, 0.28, -0.02, 0.05, 0, 0, M.sigYellow, 24);
+  estopG.position.set(2.9, -4.1, 1.1);
+  cylY(estopG, 0.3, 0.3, -0.02, 0.05, 0, 0, M.sigYellow, 24);
   const estop = sub(estopG);
   cylY(estop, 0.12, 0.12, 0.05, 0.14, 0, 0, M.red, 18);
-  cylY(estop, 0.24, 0.21, 0.14, 0.27, 0, 0, M.red, 24);
+  cylY(estop, 0.25, 0.22, 0.14, 0.27, 0, 0, M.red, 24);
   hitProxy(estopG, 0.34, 0, 0.15, 0);
-  // diaľkový ovládač zavesený na boku
+  // diaľkový ovládač zavesený na ľavom konci dosky so špirálovým káblom k päte stojana
   const pend = sub(con);
-  pend.position.set(-2.35, -4.2, 0.6);
-  rbox(pend, -0.28, 0.28, -0.75, 0.75, -0.14, 0.14, M.panelBody, 0.1);
-  box(pend, -0.2, 0.2, 0.2, 0.6, 0.14, 0.16, M.blueKey);
+  pend.position.set(-4.85, -4.6, 1.5);
+  rbox(pend, -0.32, 0.32, -0.7, 0.55, -0.16, 0.16, M.panelBody, 0.1);
+  box(pend, -0.22, 0.22, 0.12, 0.42, 0.16, 0.18, M.whiteGrey);
   for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 2; j++) cylZ(pend, 0.06, 0.06, 0.14, 0.19, -0.1 + j * 0.2, -0.05 - i * 0.22, M.keyGrey, 10);
-  cable(
-    con,
-    [
-      [-2.35, -3.45, 0.6],
-      [-2.1, -3.2, 0.9],
-      [-1.9, -3.32, 0.6],
-    ],
-    0.03,
-    M.black,
-  );
+    for (let j = 0; j < 2; j++) cylZ(pend, 0.06, 0.06, 0.16, 0.21, -0.11 + j * 0.22, -0.08 - i * 0.2, M.keyGrey, 10);
+  box(con, -4.95, -4.6, -4.45, -4.1, 1.35, 1.65, M.black); // háčik
+  {
+    const pts = [],
+      a = new THREE.Vector3(-4.85, -5.3, 1.5).applyEuler(con.rotation).add(con.position),
+      b = new THREE.Vector3(W + 0.6, 1.2, AZ);
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40,
+        sag = Math.sin(t * Math.PI) * 0.6;
+      pts.push([a.x + (b.x - a.x) * t + 0.4 * sag, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t + sag]);
+    }
+    cable(panelG, pts, 0.035, M.black);
+  }
   // hlavný vypínač na pravom stĺpe
   const mainSw = sub(kryt);
-  mainSw.position.set(8.7, 11.6, FRONT - 0.08);
+  mainSw.position.set(8.05, 12.0, PZ1 + 0.03);
   box(mainSw, -0.36, 0.36, -0.36, 0.36, -0.02, 0.03, M.sigYellow);
   const mainKnob = sub(mainSw);
   cylZ(mainKnob, 0.22, 0.22, 0.03, 0.11, 0, 0, M.black, 24);
   box(mainKnob, -0.05, 0.05, -0.27, 0.27, 0.11, 0.24, M.red);
   hitProxy(mainSw, 0.4, 0, 0, 0.1);
 
-  // ---------- obrobok (geometriu dodá simulátor) ----------
+  // ================= obrobok (geometriu dodá simulátor) =================
   const partG = grp('obrobok');
   partG.position.set(0, TY, ZC);
 
-  // ---------- pohyb ----------
+  // ================= pohyb =================
   const top = new THREE.Vector3(),
     bot = new THREE.Vector3(),
     dir = new THREE.Vector3(),
@@ -433,8 +664,7 @@ export function buildAgie({ kit, det, M, grp }) {
   // X, Y, Z (mm stroja), U, V (mm posun horného vodiča)
   const setAxes = (X, Y, Z, U = 0, V = 0, threaded = true) => {
     const [x, , z] = m2w(X, Y);
-    ax.position.set(x, 0, z - ZC);
-    ax.position.z = z;
+    ax.position.set(x, 0, z);
     zq.position.set(0, TY + Z / 100, 0);
     uv.position.set(U / 100, 0, -V / 100);
     bot.set(x, TY - 0.01, z);

@@ -7,6 +7,36 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 3. 12. 2026
 
+- Dokumentácia: popisy častí Agie (kapotáž, spúšťacie dvere, konzola na lomenom stojane) a INTEGREX (čierny sokel
+  s chrómovou lištou, krídla ohnuté až na strechu) v aplikácii, `docs/machines/README.md` a
+  `docs/precision-machines.md` zodpovedajú novým modelom; README dopĺňa Agie Charmilles v štruktúre projektu
+  (detailné PBR modely a `precisionDetail.js`) a v zozname ochranných známok.
+- Agie Charmilles CUT F 600 prerobený podľa produktových fotografií: čierny korpus so zaoblenými zvislými hranami,
+  vetracími panelmi a servisnými dverami, biela predná sekcia so stĺpmi so zaoblenými rohmi, spúšťacie dvere nádrže
+  s oknom v modrých zátvorkách (klesnú za čierny pás so strieborným štítkom až na úroveň stola), čierna perforovaná
+  zábrana s viditeľnou cievkou a kladkami pohonu drôtu, biela hlava so žltým znakom nad korpusom, biely sokel s nízkym
+  lichobežníkovým výrezom na ráme s nivelačnými pätkami, tenký stavový maják vzadu vpravo a ovládací pult na lomenom
+  stojane od päty stroja s čiernou odkladacou doskou a diaľkovým ovládačom. Test stavby modelu bez DOM.
+- Detailné 3D modely ZEISS PRISMO a MAZAK INTEGREX e-500H-S na úrovni Hermle / Röders. PRISMO: žulový stôl
+  s jemnou kryštalickou textúrou a mriežkou závitových vložiek M8 (raster 100 mm), antivibračné pätky, sokel so
+  servisnými krytmi a žalúziami, vzduchové ložiská nôh a priečky, sklenené optické pravítka X/Y/Z, mechy osí X a Y
+  sledujúce polohu, energetická reťaz osi X v žľabe za priečkou, protiváha Z, hlava VAST XT z rotačného profilu s
+  bajonetom výmeny snímača, predĺženie a rubínová guľôčka, magnetický stojan kalibračnej gule, zásobník snímačov,
+  úpravná jednotka vzduchu, ovládací pult s joystickmi v gumových manžetách a skriňa C99m. INTEGREX: dutá skriňa
+  zásobníka nástrojov s osvetlením, oknom a 20 držiakmi s nástrojmi, rámy, tesnenia a madlá posuvných dverí,
+  teleskopické kryty osi W a mech osi Y synchronizované s osami, detailné skľučovadlá (základné a mäkké čeľuste,
+  T-drážky, skrutky), labyrintové tesnenia vretien, hlava B s chladiacim prstencom a dýzami, VNMG / CNMG doštičky a
+  frézy s drážkami, šnekový dopravník triesky, LED osvetlenie priestoru, hadice Loc-Line, signálny stĺp, zadná strana
+  s rozvádzačom, klimatizáciou, hydraulikou, chladiacou nádržou a dopravníkom, panel Mazatrol s klávesnicou a MPG.
+  Spoločné pomôcky v `precision/precisionDetail.js` (PBR materiály, textúry, obtáčané nálepky, energetická reťaz,
+  teleskopický kryt); kinematika, animácie a export bez zmeny, nový test stavby modelov bez DOM.
+- INTEGREX podľa fotografií: krídla čelných dverí sa hore ohýbajú veľkým polomerom (200 mm) až na strechu a pri
+  otvorení uvoľnia aj štrbinu v streche na zakladanie žeriavom; pevné plochy za krídlami majú sústredný oblúk, horné
+  vedenie krídiel je na streche. Ľavý kryt má rovnako zaoblenú hornú hranu s oranžovou linkou. Panel SmoothAi dostal
+  chrómové madlo na pravom boku a oranžové akcenty rámu displeja.
+- INTEGREX v zatvorenom stave podľa fotografií: čierny lesklý sokel po výšku prahu dverí po celej dĺžke, čierny rám
+  okolo dverí, lesklé krídla s prechodom z oranžovej do čiernej, zvislý oranžový pás v strede a vyššie úzke okná,
+  leštená lišta na zaoblenej hrane ľavého krytu. Farby nových materiálov sú prevedené rovnako ako v ostatných modeloch.
 - Nový moderný stroj: drôtová elektroerózia Agie Charmilles CUT F 600 (X/Y/Z 600 × 400 × 350 mm, U/V ±50 mm, kužeľ
   ±30°/50 mm, obrobok do 1 030 × 800 × 350 mm a 1 000 kg, drôt Ø0,05 – 0,30 mm, generátor IPG do 300 mm²/min, Ra 0,14 µm)
   podľa fotografií – biela predná časť s čiernou zadnou skriňou, výklopné dvere nádrže s perforovaným oknom, štítok,

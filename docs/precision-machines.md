@@ -246,7 +246,8 @@ mm, os B −30° až +210° (240°, delenie 0,0001°), hlavné aj druhé vreteno
 frézovacie vreteno 10 000 min⁻¹ / 37 kW (zabudovaný motor), zásobník 40 nástrojov (voliteľne 80/120), riadenie
 MAZATROL SmoothAi. Rýchloposuv v modeli 40 m/min (W 30 m/min), výmena nástroja 7 s.
 
-Tvar podľa fotografie: biela kapotáž na tmavom sokli, dvojité posuvné dvere (štyri krídla) s oranžovo-čiernym prechodom
+Tvar podľa fotografie: biela kapotáž na čiernom sokli s chrómovou lištou, dvojité posuvné dvere (štyri lesklé krídla ohnuté veľkým
+polomerom až na strechu so štrbinou pre žeriav) s oranžovo-čiernym prechodom
 a bielym rámom okna, široký pracovný priestor s nerezovými stenami a šikmými krytmi, hlavné vreteno vľavo, druhé
 vreteno na osi W vpravo, frézovacia hlava na zvislom ramene (os X zvisle, Y naprieč, Z pozdĺž lôžka), vľavo biely kryt
 so znakom Mazak, hlavným vypínačom a signálnym stĺpikom, vpravo skriňa zásobníka nástrojov; ovládací panel SmoothAi na
@@ -342,13 +343,16 @@ hladina dielektrika 0 – 380 mm; deionizovaná voda 1 130 l, 2 filtre, živica 
 0,20/0,25), cievka 8/25 kg, stlačený vzduch 6,5 – 8 bar; generátor IPG, rezný výkon do 300 mm²/min, najlepšia drsnosť
 Ra 0,14 µm; Spark Track, ISPS, iWire (navliekanie aj v reznej škáre), Dynamic Corner Control, meranie Renishaw.
 
-Tvar podľa fotografií: biela predná časť s čiernou zadnou skriňou (generátor a dielektrická jednotka s filtrami
-a nádobou živice), biele výklopné dvere nádrže s tmavým perforovaným oknom lemovaným modrou, čierny pás so štítkom
-„AGIE CHARMILLES CUT F 600 / UNITED MACHINING SOLUTIONS“, nad ním čierne perforované okno pracovného priestoru, hore biela
-skriňa pohonu drôtu so žltým znakom, biely sokel s čiernym oblúkovým výklenkom, signálna anténa so zeleným svetlom
-a ovládacia konzola na bielom esovitom ramene vpravo (dotykový displej na výšku, odkladacia doska s klávesnicou,
-tlačidlá START / STOP / RESET, núdzový STOP a zavesený diaľkový ovládač). Výška stola (940 mm), hĺbka prednej časti,
-tvar ramien a poloha cievky sú odhad.
+Tvar podľa produktových fotografií: čierny antracitový korpus so zaoblenými zvislými hranami, perforovanými vetracími
+panelmi a servisnými dverami; pred ním biela predná sekcia – dva biele stĺpy so zaoblenými hornými rohmi, medzi nimi
+spúšťacie dvere nádrže s tmavým perforovaným oknom lemovaným modrými zátvorkami (pri otvorení klesnú za pevný čierny
+pás so strieborným štítkom „AGIE CHARMILLES CUT F 600 / UNITED MACHINING SOLUTIONS“ až na úroveň stola), nad nimi čierna
+perforovaná zábrana, cez ktorú presvitá cievka a kladky pohonu drôtu, a biela hlava so žltým kruhovým znakom vyčnievajúca
+nad korpus. Biely sokel s nízkym tmavým lichobežníkovým výrezom stojí na tmavom ráme s nivelačnými pätkami, vzadu vpravo
+hore je tenký stavový maják a vpravo vpredu ovládací pult na bielom lomenom stojane od päty stroja (dotykový displej,
+čierna odkladacia doska s klávesnicou, tlačidlá START / STOP / RESET, núdzový STOP a diaľkový ovládač so špirálovým
+káblom). Rozmery sú odvodené z čelného záberu (šírka korpusu 2,16 m); výška stola (940 mm), hĺbka korpusu a vnútorné
+usporiadanie pohonu drôtu sú odhad.
 
 Proces (`src/machines/precision/agieProcess.js`): ISO program sa rozloží na operácie; kompenzácia drôtu sa dopočíta až
 pri vykonaní, aby platili aktuálne korekcie. Offset = polomer drôtu + výbojová medzera rezu + prídavok pre nasledujúce

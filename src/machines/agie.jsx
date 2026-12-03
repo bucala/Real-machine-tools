@@ -50,8 +50,8 @@ const agieParts = () =>
       'Enclosure and base',
       'Biela predná časť so štítkom a oknami',
       'White front with nameplate and windows',
-      'Biely sokel s čiernym oblúkovým výklenkom nesie nádrž a osi. Nad nádržou je čierny pás so štítkom a čierne perforované okno, cez ktoré vidieť hornú hlavu; hore je skriňa pohonu drôtu so žltým znakom. Signálna anténa ukazuje stav (zelená rez, žltá zastavenie, červená alarm).',
-      'The white base with a black arched recess carries the tank and the axes. Above the tank is a black nameplate strip and a black perforated window showing the upper head; on top sits the wire-drive housing with a yellow logo. The signal antenna shows the state (green cutting, yellow stop, red alarm).',
+      'Čierny korpus so zaoblenými hranami a biela predná časť: dva biele stĺpy, čierny pás so štítkom, nad dverami čierna perforovaná zábrana, cez ktorú vidieť cievku a kladky pohonu drôtu, a biela hlava so žltým znakom. Biely sokel s nízkym tmavým výrezom stojí na ráme s nivelačnými pätkami. Tenký maják vzadu vpravo ukazuje stav (zelená rez, žltá zastavenie, červená alarm).',
+      'A black body with rounded edges and a white front: two white pillars, a black nameplate strip, above the door a black perforated guard showing the wire spool and pulleys, and a white head with a yellow logo. The white base with a low dark cut-out stands on a frame with levelling feet. A slim beacon at the rear right shows the state (green cutting, yellow stop, red alarm).',
     ],
     [
       'nadrz',
@@ -64,12 +64,12 @@ const agieParts = () =>
     ],
     [
       'dvere',
-      'Výklopné dvere nádrže',
-      'Tilting tank door',
+      'Spúšťacie dvere nádrže',
+      'Drop-down tank door',
       'Predná stena nádrže s oknom',
       'Front tank wall with a window',
-      'Dvere sú zároveň prednou stenou nádrže: otvoria sa len pri vypustenej nádrži a sú blokované – pri otvorení počas chodu sa generátor aj osi zastavia.',
-      'The door is also the front wall of the tank: it opens only with the tank drained and it is interlocked – opening it during a run stops the generator and the axes.',
+      'Dvere s oknom lemovaným modrou sú zároveň prednou stenou nádrže: pri otvorení klesnú za čierny pás až na úroveň stola. Otvoria sa len pri vypustenej nádrži a sú blokované – pri otvorení počas chodu sa generátor aj osi zastavia.',
+      'The door with its blue-trimmed window is also the front wall of the tank: when opened it drops behind the black strip down to the table level. It opens only with the tank drained and it is interlocked – opening it during a run stops the generator and the axes.',
     ],
     [
       'osi',
@@ -102,10 +102,10 @@ const agieParts = () =>
       'panel',
       'Ovládacia konzola AC CUT HMI',
       'AC CUT HMI console',
-      'Dotykový displej na výšku na esovitom ramene',
-      'Portrait touch screen on an S-shaped arm',
-      'Konzola na bielom ramene vpravo: dotykový displej s programom, technológiou a grafikou dráhy, pod ním odkladacia doska s klávesnicou, tlačidlami START / STOP / RESET a núdzovým STOP a zavesený diaľkový ovládač. Dvojklikom na displej sa otvorí na celú obrazovku.',
-      'The console on the white arm at the right: a touch screen with the program, technology and path graphics, below it a tray with a keyboard, START / STOP / RESET keys and the emergency STOP, and a hanging remote pendant. Double-click the display to open it full screen.',
+      'Dotykový displej na lomenom stojane',
+      'Touch screen on an angled pedestal',
+      'Konzola na bielom lomenom stojane vpravo vpredu, ktorý vychádza od päty stroja: dotykový displej s programom, technológiou a grafikou dráhy, pod ním odkladacia doska s klávesnicou, tlačidlami START / STOP / RESET a núdzovým STOP a zavesený diaľkový ovládač. Dvojklikom na displej sa otvorí na celú obrazovku.',
+      'The console on the white angled pedestal at the front right, rising from the machine base: a touch screen with the program, technology and path graphics, below it a tray with a keyboard, START / STOP / RESET keys and the emergency STOP, and a hanging remote pendant. Double-click the display to open it full screen.',
     ],
     [
       'obrobok',
@@ -1536,13 +1536,13 @@ function buildAgieScene(x) {
   // ---------- pohľady a popisy ----------
   const FR = AG.FRONT;
   Object.assign(anchors, {
-    kryt: () => v3(-6.6, 23.4, FR),
+    kryt: () => v3(0, 24.9, FR - 0.4),
     zadna: () => v3(AG.W, 12, -16),
     nadrz: () => v3(4.5, AG.TY + 1.5, FR),
     dvere: () => v3(-4, 12.5, FR + 0.3),
     osi: () => model.wireTop.clone().add(v3(0, 1.5, 0)),
-    cievka: () => v3(-AG.W - 0.9, 17.6, 1.4),
-    panel: () => v3(AG.W + 2.0, 15.7, 7.6),
+    cievka: () => v3(-1.0, 20.7, 5.8),
+    panel: () => v3(12.4, 16.3, FR + 2.0),
     obrobok: () => v3(0, AG.TY + 0.5, AG.ZC + 0.4),
   });
   Object.assign(views, {
@@ -1559,7 +1559,7 @@ function buildAgieScene(x) {
       const b = model.wireBot;
       return [[b.x + 1.3, b.y + 2.4, b.z + 2.2], [b.x, b.y + 0.35, b.z], true];
     },
-    panel: () => [[AG.W - 1.5, 15.0, 15.5], [AG.W + 2.0, 14.6, 7.4], true],
+    panel: () => [[10.6, 15.0, 19.5], [12.4, 15.2, FR + 1.8], true],
     zhora: () => [[0, 52, 6], [0, 10, 0], true],
   });
   const inspect = {
