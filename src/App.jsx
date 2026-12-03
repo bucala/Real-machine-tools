@@ -493,24 +493,22 @@ const MACHINES = [
       ],
     }),
   },
-  // priečna obrážačka: v menu skrytá, simulátor zostáva dostupný cez #obrazacka
   {
     id: 'obrazacka',
-    hidden: true,
     Art: ShaperArt,
     Comp: ShaperSimulator,
     t: () => ({
       meta: L('Obrážačka', 'Shaper'),
-      name: L('Priečna obrážačka', 'Shaping machine'),
-      model: 'TOS',
+      name: L('Vodorovná obrážačka', 'Horizontal shaper'),
+      model: 'Strigon GH400',
       desc: L(
-        'Historický stroj školských dielní: kulisa poháňa smykadlo tam a späť s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu, stôl sa posúva západkou.',
-        'A classic of school workshops: the slotted link drives the ram back and forth with a quick return, the tool in the clapper box cuts only on the cutting stroke, the table is fed by a ratchet.',
+        'Šeping pre dielne a údržbu: kulisa poháňa rúrkové smykadlo s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu. Skriňový stôl sa posúva motoricky krížovým joystickom – priečne aj zvisle, posuvom aj rýchloposuvom.',
+        'A shaper for workshops and maintenance: the slotted link drives the tubular ram with a quick return, the tool in the clapper box cuts only on the cutting stroke. The box table is moved by motor with a cross joystick – across and up and down, at feed or rapid.',
       ),
       specs: [
-        L('Zdvih 20 – 500 mm', 'Stroke 20 – 500 mm'),
-        L('10 – 56 zdvihov/min', '10 – 56 strokes/min'),
-        L('Posuv 0,2 – 4 mm/zdvih', 'Feed 0.2 – 4 mm/stroke'),
+        L('Zdvih 30 – 420 mm', 'Stroke 30 – 420 mm'),
+        L('14 – 160 dvojzdvihov/min (8 stupňov)', '14 – 160 double strokes/min (8 steps)'),
+        L('Posuv 0 – 2 mm, rýchloposuvy', 'Feed 0 – 2 mm, rapid traverse'),
       ],
     }),
   },

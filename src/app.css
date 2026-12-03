@@ -732,6 +732,14 @@ body {
   line-height: 1.45;
   margin-top: 10px;
 }
+.seg-wide .seg {
+  display: flex;
+}
+.seg-wide .seg button {
+  flex: 1;
+  padding-left: 0;
+  padding-right: 0;
+}
 .seg {
   display: inline-flex;
   border: 1px solid var(--border);

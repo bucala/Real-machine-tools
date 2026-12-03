@@ -4,14 +4,14 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **34 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **35 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
 - **[🔩 Sústruženie](#sustruzenie)** – [Sústruh](#sustruh), [Sústruh](#sv), [Karuselový sústruh](#karusel)
 - **[⚙️ Frézovanie a vŕtanie](#frezovanie)** – [Fréza](#freza), [Univerzálna frézka](#fgu), [Nástrojárska frézka](#fnk), [Odvalovacia frézka](#odvalovacka), [Vŕtačka](#vrtacka), [Radiálna vŕtačka](#radialka), [Horizontálka](#horizontalka)
 - **[💎 Brúsenie](#brusenie)** – [Brúska](#bruska), [Brúska na guľato](#gulato), [Bezhrotová brúska](#bezhrot), [Nástrojárska brúska](#bn), [Brúska nožov](#dvojkotuc)
-- **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
+- **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
 - **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
@@ -548,15 +548,16 @@ Ostrenie sústružníckych nožov čelom kotúča: hrubý a jemný kotúč, nakl
 
 ## 🪚 Obrážanie a delenie materiálu
 
-_Zvislé obrážačky na drážky a tvary, pásové píly na delenie tyčí a profilov._
+_Vodorovná a zvislé obrážačky na roviny, drážky a tvary, pásové píly na delenie tyčí a profilov._
 
 <table>
 <tr>
 <td align="center" width="33%"><a href="#hov"><img src="../img/machines/hov.jpg" alt="Zvislá obrážačka" width="260"><br><sub><b>Zvislá obrážačka</b><br>TOS HOV 25</sub></a></td>
+<td align="center" width="33%"><a href="#obrazacka"><img src="../img/machines/obrazacka.jpg" alt="Vodorovná obrážačka" width="260"><br><sub><b>Vodorovná obrážačka</b><br>Strigon GH400</sub></a></td>
 <td align="center" width="33%"><a href="#zobrazacka"><img src="../img/machines/zobrazacka.jpg" alt="Zvislá obrážačka" width="260"><br><sub><b>Zvislá obrážačka</b><br>TOS ST 350</sub></a></td>
-<td align="center" width="33%"><a href="#pila"><img src="../img/machines/pila.jpg" alt="Píla" width="260"><br><sub><b>Píla</b><br>TOS PPN</sub></a></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="#pila"><img src="../img/machines/pila.jpg" alt="Píla" width="260"><br><sub><b>Píla</b><br>TOS PPN</sub></a></td>
 <td align="center" width="33%"><a href="#pasovka"><img src="../img/machines/pasovka.jpg" alt="Pásová píla" width="260"><br><sub><b>Pásová píla</b><br>Pilous ARG 200 PLUS</sub></a></td>
 </tr>
 </table>
@@ -585,6 +586,38 @@ Oblúkový stojan so smykadlom vpredu, krížový a otočný stôl Ø500: viac d
 - **Krížový a otočný stôl Ø500** – Priečny a pozdĺžny suport s ručnými kolesami a samočinným posuvom po každom zdvihu; otočný stôl so šnekom (1 otáčka kolesa = 4°), stupnicou a zaistením.
 - **Náboj Ø120 / Ø40 × 60** – Náboj leží na podložke a drží ho dve upínky.
 - **Elektrická skriňa** – Hlavný vypínač, štart a stop.
+
+</details>
+
+<sub>[↑ 🪚 Obrážanie a delenie materiálu](#obrazanie) · [↑ Obsah](#obsah)</sub>
+
+<a id="obrazacka"></a>
+
+### Vodorovná obrážačka – Strigon GH400
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#obrazacka"><img src="../img/machines/obrazacka.jpg" alt="Vodorovná obrážačka (šeping)" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | Vodorovná obrážačka (šeping) |
+| **Predloha** | Strigon GH400 |
+| **Parametre** | Zdvih 30 – 420 mm · 14 – 160 dvojzdvihov/min (8 stupňov) · Posuv 0 – 2 mm, rýchloposuvy 1300 / 356 mm/min |
+| **Simulátor** | [▶ Otvoriť `#obrazacka`](https://real-machine-tools.marcel-bucala.workers.dev/#obrazacka) |
+
+Obrážanie rovín, drážok a osadení: kulisa poháňa rúrkové smykadlo s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu. Skriňový stôl 400 × 300 × 335 mm posúvajú motory nezávislé od hlavného motora, ovládané krížovým joystickom – priečne posuvom na dvojzdvih alebo rýchloposuvom, zvisle rýchloposuvom.
+
+<details>
+<summary><b>Časti stroja (9)</b> – opis každej časti</summary>
+
+- **Podstavec** – Liatinový podstavec nesie stojan a vpredu vedenie pätky opierky stola. Vzadu je hlavný motor 2,2 kW. Celý stroj váži 1150 kg.
+- **Stojan** – V stojane je prevodovka s ôsmimi stupňami (14 – 160 dvojzdvihov za minútu) a kulisový mechanizmus. Stupeň sa volí čiernym voličom navrchu zaoblenej skrine na strane obsluhy. Hore sú vedenia smykadla, vpredu zvislé vedenia priečnika.
+- **Kulisový mechanizmus** – Veľké ozubené koleso má čap v radiálnej drážke. Čap posúva kameň v kulise, ktorá sa kýve okolo spodného čapu a hore ťahá smykadlo. Vzdialenosť čapu od stredu určuje dĺžku zdvihu; spätný chod je rýchlejší ako pracovný.
+- **Smykadlo** – Rúrkové smykadlo sa pohybuje tam a späť po vedeniach stojana. Poloha zdvihu sa nastavuje štvorhranom navrchu smykadla a zaisťuje pákou a hviezdicovými maticami na bočnej lište.
+- **Nožová hlava** – Otočná doska (natočenie hlavy 120°) a suport noža s jemným zvislým prísuvom 80 mm (1 otáčka = 4 mm). Nôž do prierezu 20 × 32 mm je v sklopnej doske, pri spätnom zdvihu sa nadvihne.
+- **Skriňový stôl s priečnikom** – Stôl 400 × 300 × 335 mm s T-drážkami navrchu aj na bokoch, šírka obrážania do 500 mm. Joystick vľavo / vpravo: posuv 0 – 2 mm na dvojzdvih alebo rýchloposuv 1300 mm/min; hore / dole: rýchloposuv 356 mm/min. Ručne kľukami; zospodu teleskopická opierka.
+- **Strojný zverák** – Obrobok leží na rovnobežných podložkách tak, aby vyčnieval nad čeľuste. Nôž nesmie zasiahnuť čeľuste.
+- **Obrobok** – Oceľový hranol. Nôž odoberá materiál len pri pracovnom zdvihu; obrobená plocha je svetlá.
+- **Elektrický rozvádzač** – Otočný hlavný vypínač GANZ, tlačidlá Štart a Stop a núdzový STOP. Pod rozvádzačom je krížový joystick posuvov stola.
 
 </details>
 

@@ -272,20 +272,22 @@ function ShaperArt() {
       aria-hidden="true"
     >
       <g fillOpacity=".16">
-        <rect x="40" y="56" width="120" height="96" rx="3" />
-        <rect x="30" y="152" width="230" height="8" />
-        <rect x="40" y="40" width="170" height="16" rx="2" />
-        <rect x="162" y="96" width="70" height="20" />
+        <rect x="50" y="58" width="110" height="94" rx="3" />
+        <rect x="26" y="152" width="250" height="8" />
+        <rect x="40" y="38" width="160" height="20" rx="10" />
+        <rect x="168" y="96" width="62" height="56" rx="2" />
+        <rect x="160" y="88" width="10" height="20" />
       </g>
-      <rect x="196" y="56" width="14" height="22" fillOpacity=".4" />
-      <path d="M203 78v8" fill="none" strokeWidth="3" />
-      <circle cx="95" cy="108" r="26" fill="none" />
-      <circle cx="95" cy="108" r="4" />
-      <path d="M95 148L112 58" fill="none" strokeWidth="5" />
-      <circle cx="108" cy="90" r="4" fillOpacity=".7" />
-      <rect x="176" y="84" width="44" height="12" fillOpacity=".5" />
-      <rect x="216" y="116" width="10" height="36" fillOpacity=".3" />
-      <path d="M156 102h6M156 110h6" fill="none" strokeWidth="1.5" />
+      <circle cx="74" cy="104" r="20" fill="none" />
+      <circle cx="140" cy="96" r="7" fillOpacity=".7" />
+      <path d="M50 44h150" fill="none" strokeWidth="1.5" />
+      <rect x="196" y="40" width="14" height="30" fillOpacity=".4" />
+      <rect x="198" y="70" width="12" height="10" fillOpacity=".55" />
+      <path d="M204 80v8" fill="none" strokeWidth="3" />
+      <rect x="182" y="86" width="40" height="10" fillOpacity=".5" />
+      <path d="M176 108h48M176 120h48M176 132h48" fill="none" strokeWidth="1.5" />
+      <path d="M150 112l8 -8" fill="none" strokeWidth="2.5" />
+      <circle cx="159" cy="103" r="3" />
       <path d="M20 160h280" fill="none" />
     </svg>
   );

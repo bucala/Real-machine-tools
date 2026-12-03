@@ -5,6 +5,17 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md) a
 [docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md).
 
+## 3. 12. 2026
+
+- Vodorovná obrážačka (šeping) Strigon GH400 je späť v menu (kategória Obrážanie a delenie) s novým modelom podľa
+  fotografií: sivomodrý lak, rúrkové smykadlo s bočnou lištou a hviezdicovými maticami, štvorhran polohy zdvihu navrchu
+  smykadla, nožová hlava s otočnou doskou, zaoblená skriňa prevodovky s čiernym voličom 8 stupňov (14 – 160
+  dvojzdvihov/min), rozvádzač s otočným vypínačom GANZ, skriňový stôl 400 × 300 × 335 mm s T-drážkami na zvisle
+  prestaviteľnom priečniku a teleskopická opierka. Zdvih 30 – 420 mm, jemný prísuv hlavy 80 mm. Západkový posuv nahradil
+  krížový joystick motorických posuvov: vľavo / vpravo posuv stola 0 – 2 mm na dvojzdvih (pri bežiacom smykadle) alebo
+  rýchloposuv 1300 mm/min, hore / dole zvislý rýchloposuv 356 mm/min; nová kľuka zvislého posuvu stola. Dokumentácia
+  strojov a README doplnené (35 strojov).
+
 ## 2. 12. 2026
 
 - Nový moderný stroj: multifunkčný sústružnícko-frézovací stroj MAZAK INTEGREX e-500H-S 3000U (Ø820 × 3 048 mm, os Y

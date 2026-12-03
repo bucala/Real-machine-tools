@@ -21,7 +21,18 @@ export const isForward = (phi, r, K = SH_K) => Math.cos(phi) > -r / K.d;
 export const fwdShare = (r, K = SH_K) => (Math.PI + 2 * Math.asin(Math.min(1, r / K.d))) / (2 * Math.PI);
 // priemerná rezná rýchlosť (m/min) pri zdvihu S (mm) a n zdvihoch za minútu
 export const cutSpeed = (S, n, r, K = SH_K) => (S * n) / 1000 / fwdShare(r, K);
-export const SHAPER_SPEEDS = [10, 14, 20, 28, 40, 56]; // zdvihy za minútu (6 stupňov prevodovky)
+// Strigon GH400: 8 stupňov 14 – 160 dvojzdvihov za minútu
+export const SHAPER_SPEEDS = [14, 20, 28, 40, 56, 80, 112, 160];
+// rozsahy stroja (mm, mm/min): zdvih, jemný prísuv hlavy, posuv na dvojzdvih, priečny a zvislý pohyb stola, rýchloposuvy
+export const SHAPER = {
+  S: [30, 420],
+  d: [0, 80],
+  feed: [0, 2],
+  tz: [-250, 250],
+  ty: [-120, 40],
+  rapidZ: 1300,
+  rapidY: 356,
+};
 
 // nože: w = šírka plôšky (mm), slope = sklon bokov (mm výšky na mm do strany), max = najväčší záber na zdvih (mm)
 export const SHAPER_TOOLS = {

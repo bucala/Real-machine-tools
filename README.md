@@ -14,7 +14,7 @@
 ![PWA offline](https://img.shields.io/badge/PWA-offline-5a0fc8?logo=pwa&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**SK / EN** · počítač aj dotykové zariadenia · 34 strojov v 7 kategóriách
+**SK / EN** · počítač aj dotykové zariadenia · 35 strojov v 7 kategóriách
 
 <img src="docs/img/machines/menu.jpg" alt="Výber strojov v aplikácii" width="860">
 
@@ -59,8 +59,8 @@ Kliknutím na kategóriu otvoríš [dokumentáciu strojov](docs/machines/README.
 <tr>
 <td width="33%" valign="top">
 <a href="docs/machines/README.md#obrazanie"><img src="docs/img/machines/pasovka.jpg" alt="Obrážanie a delenie"></a>
-<b><a href="docs/machines/README.md#obrazanie">🪚 Obrážanie a delenie</a></b> · 4 stroje<br>
-<sub>Zvislé obrážačky na drážky a tvary, pásové píly na delenie tyčí a profilov.</sub>
+<b><a href="docs/machines/README.md#obrazanie">🪚 Obrážanie a delenie</a></b> · 5 strojov<br>
+<sub>Vodorovná a zvislé obrážačky na roviny, drážky a tvary, pásové píly na delenie tyčí a profilov.</sub>
 </td>
 <td width="33%" valign="top">
 <a href="docs/machines/README.md#tvarnenie"><img src="docs/img/machines/lis.jpg" alt="Tvárnenie a kovanie"></a>
