@@ -348,12 +348,14 @@ panelmi a servisnými dverami; pred ním biela predná sekcia – dva biele stĺ
 spúšťacie dvere nádrže s tmavým perforovaným oknom lemovaným modrými zátvorkami (pri otvorení klesnú za pevný čierny
 pás so strieborným štítkom „AGIE CHARMILLES CUT F 600 / UNITED MACHINING SOLUTIONS“ až na úroveň stola). Pracovný
 priestor nad dverami má tvar podľa katalógov AgieCharmilles CUT E 350/600 a CUT P 350/550/800 Pro, farby ostávajú
-čierno-biele s modrými lemami namiesto oranžových: dve čierne perforované presklené priehradky po stranách (rám, čelo
-a vnútorný bok, horný a spodný lem, výstražný trojuholník), medzi nimi otvorený stred, v ktorom sa pohybuje os Z (šírka
-otvoru pokrýva dráhu osi X), a nad ním biela hlava so zaskleným oknom – za sklom je komora pohonu drôtu s cievkou
-a kladkami –, žltým kruhovým znakom a modrým spodným lemom, vyčnievajúca nad korpus. Na pravom stĺpe hore sú dva
-manometre (vzduch navliekania, tlak výplachu). Biely sokel s nízkym tmavým lichobežníkovým výrezom stojí na tmavom ráme s nivelačnými pätkami, vzadu vpravo
-hore je tenký stavový maják a vpravo vpredu ovládací pult na bielom lomenom stojane od päty stroja (dotykový displej,
+čierno-biele s modrými lemami namiesto oranžových: priestor je zhora otvorený (nakladanie žeriavom, „top load“ –
+nad ním nie je strecha korpusu), po bokoch ho uzatvára pevné tmavé perforované presklenie s modrým spodným lemom
+a spredu pohyblivé tmavé presklené čelo s výstražným trojuholníkom. Čelo je horná časť dvojdielnych spúšťacích dverí:
+pri otvorení sa najprv zasunie za biele dvere s oknom a potom obe klesnú za čierny pás až na úroveň stola. Nad čelom
+sedí na tenkom nadpraží biela hlava – most od zadnej skrine ponad otvorený priestor – so zaskleným oknom, za ktorým je
+komora pohonu drôtu s cievkou a kladkami, so žltým kruhovým znakom a modrým spodným lemom. Na pravom stĺpe hore sú dva
+manometre (vzduch navliekania, tlak výplachu). Biely sokel s nízkym tmavým lichobežníkovým výrezom stojí na tmavom
+ráme s nivelačnými pätkami, vzadu vpravo hore je tenký stavový maják a vpravo vpredu ovládací pult na bielom lomenom stojane od päty stroja (dotykový displej,
 čierna odkladacia doska s klávesnicou, tlačidlá START / STOP / RESET, núdzový STOP a diaľkový ovládač so špirálovým
 káblom). Rozmery sú odvodené z čelného záberu (šírka korpusu 2,16 m); výška stola (940 mm), hĺbka korpusu a vnútorné
 usporiadanie pohonu drôtu sú odhad.
