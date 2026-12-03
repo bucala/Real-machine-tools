@@ -50,8 +50,8 @@ const agieParts = () =>
       'Enclosure and base',
       'Biela predná časť so štítkom a oknami',
       'White front with nameplate and windows',
-      'Čierny korpus so zaoblenými hranami a biela predná časť: dva biele stĺpy, čierny pás so štítkom, nad dverami čierna perforovaná zábrana, cez ktorú vidieť cievku a kladky pohonu drôtu, a biela hlava so žltým znakom. Biely sokel s nízkym tmavým výrezom stojí na ráme s nivelačnými pätkami. Tenký maják vzadu vpravo ukazuje stav (zelená rez, žltá zastavenie, červená alarm).',
-      'A black body with rounded edges and a white front: two white pillars, a black nameplate strip, above the door a black perforated guard showing the wire spool and pulleys, and a white head with a yellow logo. The white base with a low dark cut-out stands on a frame with levelling feet. A slim beacon at the rear right shows the state (green cutting, yellow stop, red alarm).',
+      'Čierny korpus so zaoblenými hranami a biela predná časť: dva biele stĺpy, čierny pás so štítkom, nad dverami dve čierne perforované presklené priehradky s modrými lemami, medzi nimi otvorený stred s osou Z a nad ním biela hlava so zaskleným oknom, za ktorým je pohon drôtu, a so žltým znakom; na pravom stĺpe sú dva manometre. Biely sokel s nízkym tmavým výrezom stojí na ráme s nivelačnými pätkami. Tenký maják vzadu vpravo ukazuje stav (zelená rez, žltá zastavenie, červená alarm).',
+      'A black body with rounded edges and a white front: two white pillars, a black nameplate strip, above the door two black perforated glazed compartments with blue trims, between them an open centre with the Z axis and above it a white head with a glazed window showing the wire drive and a yellow logo; two pressure gauges sit on the right pillar. The white base with a low dark cut-out stands on a frame with levelling feet. A slim beacon at the rear right shows the state (green cutting, yellow stop, red alarm).',
     ],
     [
       'nadrz',
@@ -86,8 +86,8 @@ const agieParts = () =>
       'Wire spool',
       'Mosadzný drôt Ø0,05 – 0,30 mm',
       'Brass wire Ø0.05 – 0.30 mm',
-      'Cievka 8 alebo 25 kg; štandardný drôt Ø0,20 a 0,25 mm. Navliekanie iWire potrebuje stlačený vzduch 6,5 – 8 bar a po pretrhnutí drôt navlečie priamo v reznej škáre.',
-      'An 8 or 25 kg spool; standard wire Ø0.20 and 0.25 mm. iWire threading needs 6.5 – 8 bar of compressed air and after a break it re-threads the wire directly in the kerf.',
+      'Cievka a kladky sú v zasklenej komore bielej hlavy. Cievka 8 alebo 25 kg; štandardný drôt Ø0,20 a 0,25 mm. Navliekanie iWire potrebuje stlačený vzduch 6,5 – 8 bar a po pretrhnutí drôt navlečie priamo v reznej škáre.',
+      'The spool and pulleys sit in the glazed chamber of the white head. An 8 or 25 kg spool; standard wire Ø0.20 and 0.25 mm. iWire threading needs 6.5 – 8 bar of compressed air and after a break it re-threads the wire directly in the kerf.',
     ],
     [
       'zadna',
@@ -1541,7 +1541,7 @@ function buildAgieScene(x) {
     nadrz: () => v3(4.5, AG.TY + 1.5, FR),
     dvere: () => v3(-4, 12.5, FR + 0.3),
     osi: () => model.wireTop.clone().add(v3(0, 1.5, 0)),
-    cievka: () => v3(-1.0, 20.7, 5.8),
+    cievka: () => v3(-1.0, 22.2, FR - 0.6),
     panel: () => v3(12.4, 16.3, FR + 2.0),
     obrobok: () => v3(0, AG.TY + 0.5, AG.ZC + 0.4),
   });
