@@ -20,6 +20,10 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
   s rozvádzačom, klimatizáciou, hydraulikou, chladiacou nádržou a dopravníkom, panel Mazatrol s klávesnicou a MPG.
   Spoločné pomôcky v `precision/precisionDetail.js` (PBR materiály, textúry, obtáčané nálepky, energetická reťaz,
   teleskopický kryt); kinematika, animácie a export bez zmeny, nový test stavby modelov bez DOM.
+- INTEGREX podľa fotografií: krídla čelných dverí sa hore ohýbajú veľkým polomerom (200 mm) až na strechu a pri
+  otvorení uvoľnia aj štrbinu v streche na zakladanie žeriavom; pevné plochy za krídlami majú sústredný oblúk, horné
+  vedenie krídiel je na streche. Ľavý kryt má rovnako zaoblenú hornú hranu s oranžovou linkou. Panel SmoothAi dostal
+  chrómové madlo na pravom boku a oranžové akcenty rámu displeja.
 - Nový moderný stroj: drôtová elektroerózia Agie Charmilles CUT F 600 (X/Y/Z 600 × 400 × 350 mm, U/V ±50 mm, kužeľ
   ±30°/50 mm, obrobok do 1 030 × 800 × 350 mm a 1 000 kg, drôt Ø0,05 – 0,30 mm, generátor IPG do 300 mm²/min, Ra 0,14 µm)
   podľa fotografií – biela predná časť s čiernou zadnou skriňou, výklopné dvere nádrže s perforovaným oknom, štítok,

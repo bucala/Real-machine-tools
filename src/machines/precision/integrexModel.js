@@ -52,6 +52,56 @@ export function buildIntegrex({ kit, det, M, grp }) {
     return g;
   };
   const seam = M.whiteGrey;
+  // Profily v rovine (z, y) vytiahnuté pozdĺž x. Súradnica tvaru sx = −z (dozadu kladná),
+  // rotateY(π/2) ju vráti na z a smer extrúzie na +x.
+  const alongX = (shape, x0, x1, mat, p, seg = 28) => {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0, bevelEnabled: false, curveSegments: seg });
+    geo.rotateY(Math.PI / 2);
+    return add(p, geo, mat, x0, 0, 0);
+  };
+  // Ohnutý plech: zvislá časť od y0 po os oblúka (zc, yc), oblúk s vnútorným polomerom r
+  // dozadu na strechu a vodorovná časť dĺžky d. Hrúbka t, predná plocha na z = zc + r + t.
+  const bentSheet = (p, x0, x1, y0, zc, yc, r, t, d, mat) => {
+    const c = -zc,
+      sh = new THREE.Shape();
+    sh.moveTo(c - r - t, y0);
+    sh.lineTo(c - r, y0);
+    sh.lineTo(c - r, yc);
+    sh.absarc(c, yc, r, Math.PI, Math.PI / 2, true);
+    sh.lineTo(c + d, yc + r);
+    sh.lineTo(c + d, yc + r + t);
+    sh.lineTo(c, yc + r + t);
+    sh.absarc(c, yc, r + t, Math.PI / 2, Math.PI, false);
+    sh.closePath();
+    return alongX(sh, x0, x1, mat, p);
+  };
+  // Pás na oblúku (lišta, tesnenie): uhly od čela (0) nahor (π/2)
+  const arcBand = (p, x0, x1, zc, yc, r0, r1, a0, a1, mat) => {
+    const c = -zc,
+      sh = new THREE.Shape();
+    sh.absarc(c, yc, r1, Math.PI - a0, Math.PI - a1, true);
+    sh.absarc(c, yc, r0, Math.PI - a1, Math.PI - a0, false);
+    sh.closePath();
+    return alongX(sh, x0, x1, mat, p, 12);
+  };
+  // Blok so zaoblenou hornou prednou hranou s veľkým polomerom
+  const roundTop = (p, x0, x1, y0, y1, z0, z1, R, mat) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-z1, y0);
+    sh.lineTo(-z0, y0);
+    sh.lineTo(-z0, y1);
+    sh.lineTo(-z1 + R, y1);
+    sh.absarc(-z1 + R, y1 - R, R, Math.PI / 2, Math.PI, false);
+    sh.closePath();
+    return alongX(sh, x0, x1, mat, p);
+  };
+  // Čelo kapotáže nad otvorom: krídla dverí sa veľkým polomerom ohýbajú až na strechu.
+  // Spoločná os oblúkov (sústredné krídla na dvoch koľajach a pevné plochy za nimi).
+  const DR = 2.0, // vnútorný polomer predných krídiel (200 mm)
+    DD = 3.0, // dĺžka časti krídla na streche
+    DZC = FRONT - 0.12 - DR, // os oblúka (z)
+    DYC = TOP + 0.22 - DR, // os oblúka (y) – zadné krídla ležia tesne nad strechou
+    ROOF_Z = DZC - DD - 0.3; // koniec pevnej strechy nad otvorom (štrbina pre žeriav)
   const steelPanels = canvasTex(512, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, '#d7dbde');
@@ -89,7 +139,8 @@ export function buildIntegrex({ kit, det, M, grp }) {
       cylY(kryt, 0.14, 0.14, 0.1, 0.34, x, z, P.chrome, 6);
     }
   // ľavý koncový kryt so znakom Mazak, servisnými dvierkami a odvetraním
-  rbox(kryt, L0, -23.6, 1.25, TOP - 1.6, BACK, FRONT + 0.2, M.white, 0.25);
+  roundTop(kryt, L0, -23.6, 1.25, TOP, BACK, FRONT + 0.2, 2.2, M.white);
+  arcBand(kryt, L0 + 0.02, -23.62, FRONT + 0.2 - 2.2, TOP - 2.2, 2.2, 2.215, 1.05, 1.2, M.orangeTrim);
   decal(kryt, 3.4, 1.1, text('Mazak', MAZAK_ORANGE, { size: 0.82, italic: true }), -27.7, 19.2, FRONT + 0.22);
   decal(kryt, 3.0, 0.42, text('SmoothAi', '#5b5f63', { size: 0.7, italic: true }), -27.9, 18.3, FRONT + 0.22);
   seamRect(kit, kryt, -29.9, -24.2, 2.0, 16.6, FRONT + 0.2, seam, 0.04);
@@ -108,14 +159,18 @@ export function buildIntegrex({ kit, det, M, grp }) {
   box(kryt, -23.6, 15.6, 1.25, 1.75, FRONT - 0.62, FRONT - 0.55, M.plinth);
   box(kryt, OP0 - 0.4, OP1 + 0.4, OPY0 - 0.25, OPY0, FRONT - 0.62, FRONT + 0.05, P.brushed); // nerezový prah
   // horný nosník nad dverami, strecha a vodiaca lišta dverí s kladkami
-  rbox(kryt, -23.6, 15.6, OPY1, TOP, FRONT - 0.9, FRONT - 0.2, M.white, 0.12);
-  box(kryt, -23.6, 15.6, TOP - 0.2, TOP, BACK, FRONT - 0.9, M.white);
-  box(kryt, OP0 + 1.0, OP1 - 1.0, OPY1 - 0.4, OPY1 - 0.2, FRONT - 0.95, FRONT - 0.88, M.darkGrey);
-  box(kryt, -23.6, 15.6, OPY1 - 0.05, OPY1 + 0.08, FRONT - 0.2, FRONT - 0.1, P.anodDark); // horná koľajnica dverí
+  box(kryt, -23.6, 15.6, TOP - 0.2, TOP, BACK, ROOF_Z, M.white);
+  box(kryt, -23.6, 15.6, TOP - 0.02, TOP + 0.42, ROOF_Z - 0.02, ROOF_Z + 0.22, M.whiteGrey); // horné vedenie krídiel
+  box(kryt, -23.6, 15.6, TOP + 0.42, TOP + 0.46, ROOF_Z + 0.02, ROOF_Z + 0.18, P.rubber);
   box(kryt, -23.6, 15.6, OPY0 - 0.04, OPY0 + 0.06, FRONT - 0.48, FRONT - 0.4, P.rail); // spodná vodiaca lišta
   // pevné plochy po stranách otvoru (za otvorenými krídlami)
-  box(kryt, -23.6, OP0, OPY0, OPY1, FRONT - 0.75, FRONT - 0.6, M.white);
-  box(kryt, OP1, 15.6, OPY0, OPY1, FRONT - 0.75, FRONT - 0.6, M.white);
+  for (const [x0, x1] of [
+    [-23.6, OP0],
+    [OP1, 15.6],
+  ]) {
+    const r = FRONT - 0.57 - DZC;
+    bentSheet(kryt, x0, x1, OPY0, DZC, DYC, r, 0.15, DZC - ROOF_Z, M.white);
+  }
   // jednotka odsávania emulznej hmly na streche s potrubím
   rbox(kryt, -9.5, -5.5, TOP, TOP + 1.9, -6.5, -2.5, M.whiteGrey, 0.15);
   cylY(kryt, 1.1, 1.1, TOP + 1.9, TOP + 2.0, -7.5, -4.5, M.darkGrey, 32);
@@ -221,7 +276,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
     auger.name = 'chip-auger';
   }
   // strop: LED svietidlá pracovného priestoru
-  for (let i = 0; i < 3; i++) lamp(kryt, -14 + i * 8.4, -8.6 + i * 8.4, OPY1 - 0.45, -3.2, -1.2);
+  for (let i = 0; i < 3; i++) lamp(kryt, -14 + i * 8.4, -8.6 + i * 8.4, TOP - 0.2, -3.2, -1.2);
   // flexibilné chladiace hadice (Loc-Line) pri hlavnom vretene
   for (const [z, bend] of [
     [-2.6, 0.5],
@@ -280,7 +335,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
   for (const x of [23.5, 25.1]) cylZ(kryt, 0.25, 0.25, BACK - 3.0, BACK - 2.8, x, 1.0, M.black, 16);
   // signálny stĺpik: pätka, tri segmenty a biela čiapka
   const sig = sub(kryt);
-  sig.position.set(-29.2, TOP - 1.6, 3.6);
+  sig.position.set(-29.2, TOP, 3.6);
   cylY(sig, 0.22, 0.26, 0, 0.12, 0, 0, P.anodDark, 18);
   cylY(sig, 0.1, 0.1, 0.12, 0.6, 0, 0, P.chrome, 12);
   const lamps = [M.sigRed, M.sigYellow, M.sigGreen].map((m, i) => {
@@ -303,10 +358,13 @@ export function buildIntegrex({ kit, det, M, grp }) {
     });
   const dvere = grp('dvere');
   const leafW = (OP1 - OP0) / 4;
-  const leafH = OPY1 - OPY0 - 0.3;
+  const leafY0 = OPY0 + 0.15,
+    leafH = DYC - leafY0; // zvislá časť krídla po začiatok oblúka
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x8a2608, roughness: 0.72, metalness: 0 });
   const frameM = P.anodized;
-  const leaf = (label) => {
+  const leaf = (label, zL) => {
     const g = sub(dvere);
+    const r = zL - DZC; // vnútorný polomer oblúka tohto krídla (sústredné koľaje)
     const s = new THREE.Shape();
     s.moveTo(0, 0);
     s.lineTo(leafW, 0);
@@ -336,8 +394,14 @@ export function buildIntegrex({ kit, det, M, grp }) {
     add(g, geo, mat, -leafW / 2, 0, 0);
     // hliníkový obvodový rám krídla
     const hw = leafW / 2;
-    box(g, -hw, hw, leafH - 0.12, leafH, 0.12, 0.2, frameM);
     box(g, -hw, hw, 0, 0.12, 0.12, 0.2, frameM);
+    // horná časť krídla: oblúk s veľkým polomerom a vodorovná časť na streche
+    bentSheet(g, -hw, hw, leafH, -r, leafH, r, 0.12, DD, capMat);
+    arcBand(g, -hw, -hw + 0.1, -r, leafH, r + 0.12, r + 0.18, 0, Math.PI / 2, frameM);
+    arcBand(g, hw - 0.1, hw, -r, leafH, r + 0.12, r + 0.18, 0, Math.PI / 2, frameM);
+    box(g, -hw, -hw + 0.1, leafH + r + 0.12, leafH + r + 0.18, -r - DD, -r, frameM);
+    box(g, hw - 0.1, hw, leafH + r + 0.12, leafH + r + 0.18, -r - DD, -r, frameM);
+    box(g, -hw, hw, leafH + r - 0.04, leafH + r + 0.16, -r - DD, -r - DD + 0.1, P.seal); // zadná hrana so stieračom
     box(g, -hw, -hw + 0.1, 0.12, leafH - 0.12, 0.12, 0.18, frameM);
     box(g, hw - 0.1, hw, 0.12, leafH - 0.12, 0.12, 0.18, frameM);
     // biely rám okna, bezpečnostné sklo s tmavým potlačeným okrajom
@@ -352,20 +416,18 @@ export function buildIntegrex({ kit, det, M, grp }) {
     gl.castShadow = false;
     box(g, -hw, -hw + 0.08, 0.2, leafH - 0.2, 0.12, 0.16, M.darkGrey); // tesnenie hrany
     box(g, -hw + 0.02, -hw + 0.06, 0.25, leafH - 0.25, -0.02, 0.0, P.rubber); // stierač na vnútornej strane
-    // kladky v hornej koľajnici
-    for (const x of [-hw * 0.6, hw * 0.6]) cylZ(g, 0.12, 0.12, 0.02, 0.1, x, leafH + 0.05, P.hardened, 16);
     if (label)
       decal(g, leafW * 0.62, 0.62, text(label, '#f2f2f2', { size: 0.5, font: '600' }), 0, leafH * 0.74, 0.13, 0, 512);
     return g;
   };
   // [krídlo, zatvorená poloha x (stred), otvorená poloha x, z]
   const leaves = [
-    [leaf(null), OP0 + leafW * 0.5, -23.6 + leafW * 0.5 + 0.05, FRONT - 0.32],
-    [leaf(null), OP0 + leafW * 1.5, -23.6 + leafW * 0.5 + 0.05, FRONT - 0.12],
-    [leaf(null), OP0 + leafW * 2.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.12],
-    [leaf('INTEGREX e-500H-S'), OP0 + leafW * 3.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.32],
-  ];
-  leaves.forEach(([g, xc, , z]) => g.position.set(xc, OPY0 + 0.15, z));
+    [OP0 + leafW * 0.5, -23.6 + leafW * 0.5 + 0.05, FRONT - 0.32],
+    [OP0 + leafW * 1.5, -23.6 + leafW * 0.5 + 0.05, FRONT - 0.12],
+    [OP0 + leafW * 2.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.12],
+    [OP0 + leafW * 3.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.32, 'INTEGREX e-500H-S'],
+  ].map(([xc, xo, z, label]) => [leaf(label || null, z), xc, xo, z]);
+  leaves.forEach(([g, xc, , z]) => g.position.set(xc, leafY0, z));
   // zvislé rukoväte (chróm) s držiakmi na vnútorných krídlach
   [leaves[1][0], leaves[2][0]].forEach((g, i) => {
     const hx = (i ? -1 : 1) * (leafW / 2 - 0.35);
@@ -724,6 +786,20 @@ export function buildIntegrex({ kit, det, M, grp }) {
   );
   cam.userData.noMerge = true;
   box(head, -0.3, 0.3, 7.4, 7.6, -0.2, -0.05, P.anodDark);
+  // oranžové akcenty na ráme displeja (zvislé linky a zalomené rohy) a chrómové madlo na pravom boku
+  for (const sx of [-1, 1]) {
+    box(head, sx * 1.76 - 0.025, sx * 1.76 + 0.025, 2.9, 6.1, 0.27, 0.278, M.orangeTrim);
+    for (const [y, dy] of [
+      [6.1, 1],
+      [2.9, -1],
+    ]) {
+      const b = box(head, -0.025, 0.025, 0, 0.36, 0.27, 0.278, M.orangeTrim);
+      b.position.set(sx * 1.7, y + dy * 0.1, 0.274);
+      b.rotation.z = sx * dy * 0.9;
+    }
+  }
+  cylY(head, 0.075, 0.075, 1.6, 6.6, 2.3, -0.1, P.chrome, 16);
+  for (const y of [1.7, 6.5]) box(head, 1.98, 2.3, y - 0.07, y + 0.07, -0.16, -0.04, P.chrome);
   // tlačidlá pod displejom
   const btn = (x, y, mat, r = 0.16) => {
     const g = sub(head);
