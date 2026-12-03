@@ -1483,6 +1483,7 @@ function buildIntegrexScene(x) {
     model.toolMount.rotation.y = st.toolRot % (Math.PI * 2);
     // druhé vreteno a obrobok
     model.sp2Car.position.x = IM.X0 + S.pos.w / 100;
+    model.sync(); // teleskopické kryty osi W a mech osi Y
     const P = S.part;
     for (let i = 0; i < 2; i++) {
       const sp = S.sp[i];
