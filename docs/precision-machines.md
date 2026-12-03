@@ -251,8 +251,17 @@ polomerom až na strechu so štrbinou pre žeriav) s oranžovo-čiernym prechodo
 a bielym rámom okna, široký pracovný priestor s nerezovými stenami a šikmými krytmi, hlavné vreteno vľavo, druhé
 vreteno na osi W vpravo, frézovacia hlava na zvislom ramene (os X zvisle, Y naprieč, Z pozdĺž lôžka), vľavo biely kryt
 so znakom Mazak, hlavným vypínačom a signálnym stĺpikom, vpravo skriňa zásobníka nástrojov; ovládací panel SmoothAi na
-stojane pred dverami (dotykový displej na výšku, CYCLE START, FEED HOLD, RESET, dvere, override, núdzový STOP). Výška
-osi vretien (1 150 mm), hĺbka krytov a tvar hlavy sú odhad z fotografie.
+stojane pred dverami (čierne teleso s chrómovým zaobleným rámom, horný široký displej zabudovaný v telese, oranžový pás
+MAZATROL SmoothAi, dotykový displej na výšku, klávesnica s oranžovými a červenými popismi, CYCLE START, FEED HOLD, RESET,
+dvere, tri prepínače korekcií, kľúčový spínač, núdzový STOP, zavesený ručný ovládač s kolieskom a vzadu kryt
+s odvetraním a montážnou doskou ramena). Zadná stena pracovného priestoru je podľa fotografie sendvič: čierna nosná
+vrstva, brúsené nerezové panely so škárami a nitovanými krycími lištami, čierny obvodový rám, biely pás s LED svetlom
+a čierne horné vedenie stĺpa; dole prekrývajúce sa šikmé nerezové kryty. Zadná strana a ľavý bok sú čierne (podľa
+fotografie zadnej časti a náčrtu): rozvádzač s dvojkrídlovými dverami, kľučkami so zámkom, pántmi, okienkom do
+prístrojov, klimatizáciou a výstražnými nálepkami, káblový žľab do stroja, dvojkrídlové servisné dvere do priestoru stĺpa,
+ventilátor, výrobný štítok, mazací a pneumatický agregát, hydraulika, nádrž emulzie so stavoznakom a článkový dopravník
+triesok s vozíkom. Výška osi vretien (1 150 mm), hĺbka krytov, tvar hlavy a rozloženie zadných skríň sú odhad
+z fotografií.
 
 Proces: obrobok je valcové pole polomerov R(θ, s) (96 uhlov × 1 mm). Sústruženie odoberá materiál pod špičkou noža
 (polomer zaoblenia rε, skutočná chyba nástroja + korekcia opotrebenia), čelo sa sleduje presne (faceA/faceB). Frézovanie

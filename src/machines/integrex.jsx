@@ -41,8 +41,8 @@ const integrexParts = () =>
       'Enclosure and bed',
       'Uzavretý pracovný priestor s nerezovými stenami',
       'Enclosed work area with stainless walls',
-      'Biela kapotáž na čiernom sokli s chrómovou lištou uzatvára lôžko dlhé pre obrábanie do 3 048 mm (verzia 3000U). Vnútorné nerezové steny a šikmé kryty odvádzajú triesky a emulziu do zberača a dopravníka vzadu vpravo; signálny stĺpik vľavo hore ukazuje stav (zelená beh, žltá zastavenie, červená alarm).',
-      'The white enclosure on a black base with a chrome edge trim covers a bed long enough for machining up to 3,048 mm (3000U version). Stainless inner walls and sloped covers carry chips and coolant to the trough and the conveyor at the rear right; the signal tower at the top left shows the state (green run, yellow stop, red alarm).',
+      'Biela kapotáž na čiernom sokli s chrómovou lištou uzatvára lôžko dlhé pre obrábanie do 3 048 mm (verzia 3000U). Zadná stena pracovného priestoru je sendvič z brúsených nerezových panelov s nitovanými krycími lištami v čiernom ráme, s bielym pásom s LED svetlom a čiernym horným vedením stĺpa; šikmé nerezové kryty odvádzajú triesky a emulziu k šneku. Vzadu je stroj čierny: rozvádzač s dvojkrídlovými dverami, zámkami, okienkom a klimatizáciou, káblový žľab, servisné dvere, mazací agregát, hydraulika, nádrž emulzie a článkový dopravník triesok s vozíkom. Signálny stĺpik vľavo hore ukazuje stav (zelená beh, žltá zastavenie, červená alarm).',
+      'The white enclosure on a black base with a chrome edge trim covers a bed long enough for machining up to 3,048 mm (3000U version). The rear wall of the work area is a sandwich of brushed stainless panels with riveted cover strips in a black frame, with a white band carrying an LED light and a black top guide for the column; sloped stainless covers carry chips and coolant to the auger. The rear of the machine is black: an electrical cabinet with double doors, locks, a window and a cooling unit, a cable duct, service doors, a lubrication unit, hydraulics, a coolant tank and a hinged-belt chip conveyor with a cart. The signal tower at the top left shows the state (green run, yellow stop, red alarm).',
     ],
     [
       'dvere',
@@ -95,8 +95,8 @@ const integrexParts = () =>
       'SmoothAi control panel',
       'MAZATROL SmoothAi s dotykovým displejom',
       'MAZATROL SmoothAi with touch screen',
-      'Panel na otočnom stojane pred dverami: dotykový displej (polohy, program, zaťaženie vretien, korekcie nástrojov), CYCLE START, FEED HOLD, RESET, tlačidlo dverí a núdzový STOP. Dvojklik na displej otvorí SmoothAi na celú obrazovku.',
-      'Panel on a swivel stand in front of the doors: touch screen (positions, program, spindle loads, tool offsets), CYCLE START, FEED HOLD, RESET, door key and emergency STOP. Double-click the display to open SmoothAi full screen.',
+      'Čierny panel s chrómovým zaobleným rámom na otočnom stojane pred dverami: horný široký displej (vyťaženie, zaťaženie vretien, životnosť nástrojov, výroba), oranžový pás MAZATROL SmoothAi, dotykový displej na výšku (polohy, program, zaťaženie vretien, korekcie nástrojov), klávesnica s oranžovými popismi, CYCLE START, FEED HOLD, RESET, tlačidlo dverí, núdzový STOP, prepínače korekcií posuvu, vretena a rýchloposuvu, kľúčový spínač a zavesený ručný ovládač s kolieskom na špirálovom kábli. Dvojklik na displej otvorí SmoothAi na celú obrazovku.',
+      'Black panel with a rounded chrome frame on a swivel stand in front of the doors: a wide upper display (utilisation, spindle loads, tool life, production), the orange MAZATROL SmoothAi band, a portrait touch screen (positions, program, spindle loads, tool offsets), a keypad with orange legends, CYCLE START, FEED HOLD, RESET, door key, emergency STOP, feed, spindle and rapid override switches, a key switch and a hand-held pendant with a handwheel on a coiled cable. Double-click the display to open SmoothAi full screen.',
     ],
     [
       'obrobok',

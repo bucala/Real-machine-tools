@@ -204,9 +204,9 @@ export function HammerArt() {
         <rect x="132" y="128" width="56" height="32" />
       </g>
       <rect x="138" y="70" width="44" height="30" rx="2" fillOpacity=".45" />
-      <rect x="140" y="116" width="40" height="12" fill="#ff8a1f" fillOpacity=".7" stroke="none" />
+      <rect x="140" y="116" width="40" height="12" fillOpacity=".7" stroke="none" />
       <rect x="250" y="120" width="44" height="40" rx="3" fillOpacity=".2" />
-      <path d="M258 120c6-14 22-14 28 0" fill="#ff8a1f" fillOpacity=".5" stroke="none" />
+      <path d="M258 120c6-14 22-14 28 0" fillOpacity=".5" stroke="none" />
     </Svg>
   );
 }
