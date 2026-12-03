@@ -111,7 +111,7 @@ for (const route of ['', 'moderne', ...MACHINES]) {
 //     a každý viditeľný ovládač na obrazovke je z predvoleného pohľadu klikateľný (zakružovačka mala panel otočený
 //     k stojanu, nožnice hlavný vypínač v stolíku)
 for (const route of MACHINES.filter(
-  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada', 'prismo', 'integrex'].includes(m),
+  (m) => !['hermle', 'roeders', 'shuangli', 'oscarmax', 'bystronic', 'amada', 'prismo', 'integrex', 'agie'].includes(m),
 )) {
   const { page, ctx, problems } = await open(route, { debug: true });
   try {

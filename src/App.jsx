@@ -39,6 +39,7 @@ import {
   HammerArt,
   HovArt,
   IntegrexArt,
+  WireEdmArt,
   LaserArt,
   KaruselArt,
   SvArt,
@@ -78,6 +79,7 @@ const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const IntegrexSimulator = lazy(() => import('./machines/integrex'));
+const AgieSimulator = lazy(() => import('./machines/agie'));
 const SvSimulator = lazy(() => import('./machines/lathe').then((m) => ({ default: m.SvSimulator })));
 const BandSawSimulator = lazy(() => import('./machines/saw'));
 const WeldingSimulator = lazy(() => import('./machines/weld'));
@@ -493,24 +495,22 @@ const MACHINES = [
       ],
     }),
   },
-  // priečna obrážačka: v menu skrytá, simulátor zostáva dostupný cez #obrazacka
   {
     id: 'obrazacka',
-    hidden: true,
     Art: ShaperArt,
     Comp: ShaperSimulator,
     t: () => ({
       meta: L('Obrážačka', 'Shaper'),
-      name: L('Priečna obrážačka', 'Shaping machine'),
-      model: 'TOS',
+      name: L('Vodorovná obrážačka', 'Horizontal shaper'),
+      model: 'Strigon GH400',
       desc: L(
-        'Historický stroj školských dielní: kulisa poháňa smykadlo tam a späť s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu, stôl sa posúva západkou.',
-        'A classic of school workshops: the slotted link drives the ram back and forth with a quick return, the tool in the clapper box cuts only on the cutting stroke, the table is fed by a ratchet.',
+        'Šeping pre dielne a údržbu: kulisa poháňa rúrkové smykadlo s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu. Skriňový stôl sa posúva motoricky krížovým joystickom – priečne aj zvisle, posuvom aj rýchloposuvom.',
+        'A shaper for workshops and maintenance: the slotted link drives the tubular ram with a quick return, the tool in the clapper box cuts only on the cutting stroke. The box table is moved by motor with a cross joystick – across and up and down, at feed or rapid.',
       ),
       specs: [
-        L('Zdvih 20 – 500 mm', 'Stroke 20 – 500 mm'),
-        L('10 – 56 zdvihov/min', '10 – 56 strokes/min'),
-        L('Posuv 0,2 – 4 mm/zdvih', 'Feed 0.2 – 4 mm/stroke'),
+        L('Zdvih 30 – 420 mm', 'Stroke 30 – 420 mm'),
+        L('14 – 160 dvojzdvihov/min (8 stupňov)', '14 – 160 double strokes/min (8 steps)'),
+        L('Posuv 0 – 2 mm, rýchloposuvy', 'Feed 0 – 2 mm, rapid traverse'),
       ],
     }),
   },
@@ -712,6 +712,25 @@ const MODERN = [
         'A shaped copper electrode sinks cavities in steel without rotation. Moving column, dielectric tank, flushing and 60 A generator. Multiple operations, actual cavity geometry and paused-process export.',
       ),
       specs: ['500 / 400 / 450 mm', '850 × 450 mm · 2 300 kg', '60 A · 10 kVA · 850 l'],
+    }),
+  },
+  {
+    id: 'agie',
+    Art: WireEdmArt,
+    Comp: AgieSimulator,
+    t: () => ({
+      meta: L('Drôtová elektroerózia', 'Wire-cut EDM'),
+      name: 'Agie Charmilles CUT F 600',
+      model: 'CUT F 600 · AC CUT HMI',
+      desc: L(
+        'Mosadzný drôt reže kalenú oceľ v deionizovanej vode: napustenie nádrže, navlečenie drôtu v štartovacom otvore, ISO program s kompenzáciou drôtu, hlavný a dokončovacie rezy, kužeľ osami U/V, pretrhnutie drôtu, vybratie odpadu, korekcia offsetu, meranie otvoru a protokol.',
+        'Brass wire cuts hardened steel in deionised water: tank filling, wire threading in the start hole, an ISO program with wire compensation, main and trim cuts, U/V taper, wire breaks, slug removal, offset correction, opening measurement and a report.',
+      ),
+      specs: [
+        L('X/Y/Z 600 × 400 × 350 mm · U/V ±50 mm', 'X/Y/Z 600 × 400 × 350 mm · U/V ±50 mm'),
+        L('Kužeľ ±30° / 50 mm · drôt Ø0,05 – 0,30', 'Taper ±30° / 50 mm · wire Ø0.05 – 0.30'),
+        L('Do 300 mm²/min · Ra 0,14 µm · 4 240 kg', 'Up to 300 mm²/min · Ra 0.14 µm · 4,240 kg'),
+      ],
     }),
   },
   {

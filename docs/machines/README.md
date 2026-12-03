@@ -4,17 +4,17 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **34 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **36 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
 - **[🔩 Sústruženie](#sustruzenie)** – [Sústruh](#sustruh), [Sústruh](#sv), [Karuselový sústruh](#karusel)
 - **[⚙️ Frézovanie a vŕtanie](#frezovanie)** – [Fréza](#freza), [Univerzálna frézka](#fgu), [Nástrojárska frézka](#fnk), [Odvalovacia frézka](#odvalovacka), [Vŕtačka](#vrtacka), [Radiálna vŕtačka](#radialka), [Horizontálka](#horizontalka)
 - **[💎 Brúsenie](#brusenie)** – [Brúska](#bruska), [Brúska na guľato](#gulato), [Bezhrotová brúska](#bezhrot), [Nástrojárska brúska](#bn), [Brúska nožov](#dvojkotuc)
-- **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
+- **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
 
 <a id="sustruzenie"></a>
 
@@ -548,15 +548,16 @@ Ostrenie sústružníckych nožov čelom kotúča: hrubý a jemný kotúč, nakl
 
 ## 🪚 Obrážanie a delenie materiálu
 
-_Zvislé obrážačky na drážky a tvary, pásové píly na delenie tyčí a profilov._
+_Vodorovná a zvislé obrážačky na roviny, drážky a tvary, pásové píly na delenie tyčí a profilov._
 
 <table>
 <tr>
 <td align="center" width="33%"><a href="#hov"><img src="../img/machines/hov.jpg" alt="Zvislá obrážačka" width="260"><br><sub><b>Zvislá obrážačka</b><br>TOS HOV 25</sub></a></td>
+<td align="center" width="33%"><a href="#obrazacka"><img src="../img/machines/obrazacka.jpg" alt="Vodorovná obrážačka" width="260"><br><sub><b>Vodorovná obrážačka</b><br>Strigon GH400</sub></a></td>
 <td align="center" width="33%"><a href="#zobrazacka"><img src="../img/machines/zobrazacka.jpg" alt="Zvislá obrážačka" width="260"><br><sub><b>Zvislá obrážačka</b><br>TOS ST 350</sub></a></td>
-<td align="center" width="33%"><a href="#pila"><img src="../img/machines/pila.jpg" alt="Píla" width="260"><br><sub><b>Píla</b><br>TOS PPN</sub></a></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="#pila"><img src="../img/machines/pila.jpg" alt="Píla" width="260"><br><sub><b>Píla</b><br>TOS PPN</sub></a></td>
 <td align="center" width="33%"><a href="#pasovka"><img src="../img/machines/pasovka.jpg" alt="Pásová píla" width="260"><br><sub><b>Pásová píla</b><br>Pilous ARG 200 PLUS</sub></a></td>
 </tr>
 </table>
@@ -585,6 +586,38 @@ Oblúkový stojan so smykadlom vpredu, krížový a otočný stôl Ø500: viac d
 - **Krížový a otočný stôl Ø500** – Priečny a pozdĺžny suport s ručnými kolesami a samočinným posuvom po každom zdvihu; otočný stôl so šnekom (1 otáčka kolesa = 4°), stupnicou a zaistením.
 - **Náboj Ø120 / Ø40 × 60** – Náboj leží na podložke a drží ho dve upínky.
 - **Elektrická skriňa** – Hlavný vypínač, štart a stop.
+
+</details>
+
+<sub>[↑ 🪚 Obrážanie a delenie materiálu](#obrazanie) · [↑ Obsah](#obsah)</sub>
+
+<a id="obrazacka"></a>
+
+### Vodorovná obrážačka – Strigon GH400
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#obrazacka"><img src="../img/machines/obrazacka.jpg" alt="Vodorovná obrážačka (šeping)" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | Vodorovná obrážačka (šeping) |
+| **Predloha** | Strigon GH400 |
+| **Parametre** | Zdvih 30 – 420 mm · 14 – 160 dvojzdvihov/min (8 stupňov) · Posuv 0 – 2 mm, rýchloposuvy 1300 / 356 mm/min |
+| **Simulátor** | [▶ Otvoriť `#obrazacka`](https://real-machine-tools.marcel-bucala.workers.dev/#obrazacka) |
+
+Obrážanie rovín, drážok a osadení: kulisa poháňa rúrkové smykadlo s rýchlym spätným chodom, nôž v sklopnej doske reže len pri pracovnom zdvihu. Skriňový stôl 400 × 300 × 335 mm posúvajú motory nezávislé od hlavného motora, ovládané krížovým joystickom – priečne posuvom na dvojzdvih alebo rýchloposuvom, zvisle rýchloposuvom.
+
+<details>
+<summary><b>Časti stroja (9)</b> – opis každej časti</summary>
+
+- **Podstavec** – Liatinový podstavec nesie stojan a vpredu vedenie pätky opierky stola. Vzadu je hlavný motor 2,2 kW. Celý stroj váži 1150 kg.
+- **Stojan** – V stojane je prevodovka s ôsmimi stupňami (14 – 160 dvojzdvihov za minútu) a kulisový mechanizmus. Stupeň sa volí čiernym voličom navrchu zaoblenej skrine na strane obsluhy. Hore sú vedenia smykadla, vpredu zvislé vedenia priečnika.
+- **Kulisový mechanizmus** – Veľké ozubené koleso má čap v radiálnej drážke. Čap posúva kameň v kulise, ktorá sa kýve okolo spodného čapu a hore ťahá smykadlo. Vzdialenosť čapu od stredu určuje dĺžku zdvihu; spätný chod je rýchlejší ako pracovný.
+- **Smykadlo** – Rúrkové smykadlo sa pohybuje tam a späť po vedeniach stojana. Poloha zdvihu sa nastavuje štvorhranom navrchu smykadla a zaisťuje pákou a hviezdicovými maticami na bočnej lište.
+- **Nožová hlava** – Otočná doska (natočenie hlavy 120°) a suport noža s jemným zvislým prísuvom 80 mm (1 otáčka = 4 mm). Nôž do prierezu 20 × 32 mm je v sklopnej doske, pri spätnom zdvihu sa nadvihne.
+- **Skriňový stôl s priečnikom** – Stôl 400 × 300 × 335 mm s T-drážkami navrchu aj na bokoch, šírka obrážania do 500 mm. Joystick vľavo / vpravo: posuv 0 – 2 mm na dvojzdvih alebo rýchloposuv 1300 mm/min; hore / dole: rýchloposuv 356 mm/min. Ručne kľukami; zospodu teleskopická opierka.
+- **Strojný zverák** – Obrobok leží na rovnobežných podložkách tak, aby vyčnieval nad čeľuste. Nôž nesmie zasiahnuť čeľuste.
+- **Obrobok** – Oceľový hranol. Nôž odoberá materiál len pri pracovnom zdvihu; obrobená plocha je svetlá.
+- **Elektrický rozvádzač** – Otočný hlavný vypínač GANZ, tlačidlá Štart a Stop a núdzový STOP. Pod rozvádzačom je krížový joystick posuvov stola.
 
 </details>
 
@@ -966,7 +999,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
+_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
 
 <table>
 <tr>
@@ -981,6 +1014,7 @@ _5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stro
 </tr>
 <tr>
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#agie"><img src="../img/machines/agie.jpg" alt="Drôtová elektroerózia" width="260"><br><sub><b>Drôtová elektroerózia</b><br></sub></a></td>
 </tr>
 </table>
 
@@ -1072,6 +1106,37 @@ Tvarová medená elektróda hĺbi dutiny v oceli bez otáčania. Pohyblivý stĺ
 - **Ochrana pracovného priestoru** – Model UV snímača, hasiaceho zariadenia a trysiek. Simulácia kontroluje dvere, hladinu a výplach.
 - **Mobilný panel EX** – PC monitor, klávesnica a fyzické tlačidlá. V ručnom režime dvojklik na displej otvorí HMI.
 - **Hĺbená dutina** – Tvar elektródy a výbojová medzera určujú geometriu dutiny. Export zachová aj prerušené hĺbenie.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="agie"></a>
+
+### Drôtová elektroerózia – Agie Charmilles CUT F 600
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#agie"><img src="../img/machines/agie.jpg" alt="Agie Charmilles CUT F 600" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | Agie Charmilles CUT F 600 |
+| **Parametre** | X/Y/Z 600 × 400 × 350 mm · U/V ±50 mm · Kužeľ ±30° / 50 mm · drôt Ø0,05 – 0,30 · Do 300 mm²/min · Ra 0,14 µm · 4 240 kg |
+| **Simulátor** | [▶ Otvoriť `#agie`](https://real-machine-tools.marcel-bucala.workers.dev/#agie) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Mosadzný drôt reže kalenú oceľ v deionizovanej vode: napustenie nádrže, navlečenie drôtu v štartovacom otvore, ISO program s kompenzáciou drôtu, hlavný a dokončovacie rezy, kužeľ osami U/V, pretrhnutie drôtu, vybratie odpadu, korekcia offsetu, meranie otvoru a protokol.
+
+<details>
+<summary><b>Časti stroja (8)</b> – opis každej časti</summary>
+
+- **Biela predná časť so štítkom a oknami** – Biely sokel s čiernym oblúkovým výklenkom nesie nádrž a osi. Nad nádržou je čierny pás so štítkom a čierne perforované okno, cez ktoré vidieť hornú hlavu; hore je skriňa pohonu drôtu so žltým znakom. Signálna anténa ukazuje stav (zelená rez, žltá zastavenie, červená alarm).
+- **Ponorné rezanie v deionizovanej vode** – Obrobok do 1 030 × 800 × 350 mm a 1 000 kg leží na nerezovom upínacom ráme. Pred rezom sa nádrž napustí (M80) – hladina 0 až 380 mm musí byť aspoň 10 mm nad obrobkom; pred otvorením dverí sa vypustí (M81). Dielektrikum 1 130 l sa filtruje dvoma filtrami a deionizuje živicou 20 l.
+- **Predná stena nádrže s oknom** – Dvere sú zároveň prednou stenou nádrže: otvoria sa len pri vypustenej nádrži a sú blokované – pri otvorení počas chodu sa generátor aj osi zastavia.
+- **X/Y 600 × 400 mm, Z 350 mm, U/V ±50 mm** – Horná a dolná hlava sa pohybujú spolu v X/Y. Os Z nastavuje hornú trysku tesne nad obrobok (ideálne 0,1 mm) – väčšia medzera zhorší výplach, spomalí rez a zvýši riziko pretrhnutia drôtu. Osi U/V posúvajú horný vodič pre kužeľ do ±30° pri výške 50 mm. Rozlíšenie 0,1 µm, rýchlosť 0 – 3 m/min.
+- **Mosadzný drôt Ø0,05 – 0,30 mm** – Cievka 8 alebo 25 kg; štandardný drôt Ø0,20 a 0,25 mm. Navliekanie iWire potrebuje stlačený vzduch 6,5 – 8 bar a po pretrhnutí drôt navlečie priamo v reznej škáre.
+- **Generátor IPG, filtre, živica** – V čiernej zadnej skrini je generátor IPG (rezný výkon do 300 mm²/min, najlepšia drsnosť Ra 0,14 µm), regulácia Spark Track a ISPS, nádrž dielektrika, čerpadlá, filtre a nádoba s ionomeničovou živicou.
+- **Dotykový displej na výšku na esovitom ramene** – Konzola na bielom ramene vpravo: dotykový displej s programom, technológiou a grafikou dráhy, pod ním odkladacia doska s klávesnicou, tlačidlami START / STOP / RESET a núdzovým STOP a zavesený diaľkový ovládač. Dvojklikom na displej sa otvorí na celú obrazovku.
+- **Nástrojová oceľ 1.2379, 60 HRC – doska 100 × 80 × 40 mm, štartovací otvor Ø5** – Z kalenej dosky sa vyreže otvor strižnice 40 × 24 mm s polomermi R4. Drôt začína v štartovacom otvore Ø5, po hlavnom reze sa odstrihne a odpad sa vyberie; dokončovacie rezy spresnia rozmer a zlepšia drsnosť.
 
 </details>
 

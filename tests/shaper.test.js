@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { hfInfo } from '../src/core/hfMath';
 import {
+  SHAPER,
+  SHAPER_SPEEDS,
   SHAPER_TOOLS,
   SH_K,
   crankR,
@@ -43,6 +45,33 @@ describe('kulisový mechanizmus', () => {
     const r = crankR(2);
     expect(cutSpeed(200, 28, r)).toBeGreaterThan(cutSpeed(200, 14, r));
     expect(cutSpeed(200, 28, r)).toBeCloseTo((200 * 28) / 1000 / fwdShare(r), 9);
+  });
+});
+
+describe('Strigon GH400 – parametre', () => {
+  it('8 stupňov 14 – 160 dvojzdvihov/min, zdvih 30 – 420 mm, posuv 0 – 2 mm', () => {
+    expect(SHAPER_SPEEDS.length).toBe(8);
+    expect(SHAPER_SPEEDS[0]).toBe(14);
+    expect(SHAPER_SPEEDS[7]).toBe(160);
+    for (let i = 1; i < 8; i++) expect(SHAPER_SPEEDS[i]).toBeGreaterThan(SHAPER_SPEEDS[i - 1]);
+    expect(SHAPER.S).toEqual([30, 420]);
+    expect(SHAPER.feed).toEqual([0, 2]);
+    expect(SHAPER.d[1]).toBe(80);
+    expect(SHAPER.tz[1] - SHAPER.tz[0]).toBe(500);
+    expect(SHAPER.rapidZ).toBe(1300);
+    expect(SHAPER.rapidY).toBe(356);
+  });
+  it('najdlhší zdvih 420 mm kulisa zvládne (čap ostáva vnútri kolesa)', () => {
+    const r = crankR(SHAPER.S[1] / 100);
+    expect(r).toBeLessThan(SH_K.d);
+    let lo = Infinity,
+      hi = -Infinity;
+    for (let k = 0; k < 3600; k++) {
+      const { x } = ramPos((k / 3600) * 2 * Math.PI, r);
+      lo = Math.min(lo, x);
+      hi = Math.max(hi, x);
+    }
+    expect(hi - lo).toBeCloseTo(4.2, 3);
   });
 });
 
