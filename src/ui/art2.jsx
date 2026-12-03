@@ -287,3 +287,25 @@ export function IntegrexArt() {
     </Svg>
   );
 }
+
+export function WireEdmArt() {
+  return (
+    <Svg>
+      <rect x="40" y="70" width="190" height="82" rx="5" fillOpacity=".12" />
+      <rect x="40" y="148" width="190" height="10" fill="#1b1d20" fillOpacity=".85" stroke="none" />
+      <path d="M100 158v-18a35 35 0 0 1 70 0v18" fill="#1b1d20" fillOpacity=".6" stroke="none" />
+      <rect x="40" y="22" width="190" height="26" rx="4" fillOpacity=".12" />
+      <rect x="54" y="28" width="34" height="14" fill="#f3c300" stroke="none" />
+      <rect x="40" y="48" width="190" height="7" fill="#1b1d20" stroke="none" />
+      <rect x="62" y="90" width="146" height="40" rx="3" fill="#1f5fbf" fillOpacity=".2" stroke="#1f5fbf" />
+      <rect x="110" y="56" width="18" height="34" rx="2" fillOpacity=".5" />
+      <path d="M119 90v34" stroke="#d8b04a" strokeWidth="2" />
+      <rect x="96" y="118" width="46" height="10" fill="#9ea4aa" stroke="none" />
+      <path d="M230 40c18 0 22 14 22 30v18" strokeWidth="4" />
+      <rect x="240" y="86" width="26" height="36" rx="3" fill="#1b1d20" fillOpacity=".85" />
+      <rect x="244" y="90" width="18" height="26" fill="#eef1f4" stroke="none" />
+      <path d="M220 22V8" strokeWidth="2" />
+      <circle cx="220" cy="7" r="3" fill="#2fa34f" stroke="none" />
+    </Svg>
+  );
+}

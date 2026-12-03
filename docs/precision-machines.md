@@ -333,6 +333,53 @@ Rezné podmienky (rýchlosť, plyn, tlak, ohnisko) sú orientačné hodnoty simu
 hrany: príliš rýchly rez neprereže plech alebo nechá otrep, príliš pomalý prepáli hranu, kyslík na nereze / hliníku
 zoxiduje hranu. Výrezy otvorov po prerezaní vypadnú, diely ostanú v tabuli až do vybratia.
 
+## Agie Charmilles CUT F 600
+
+Drôtová elektroerózia (WEDM) GF Machining Solutions. Údaje podľa katalógového listu a stránky produktu dodaných
+k stroju: rozmery stroja 2 160 × 3 400 × 2 600 mm, hmotnosť 4 240 kg, osi X/Y/Z 600 × 400 × 350 mm, U/V ±50 mm,
+kužeľ ±30° pri výške 50 mm, rozlíšenie 0,1 µm, rýchlosť osí 0 – 3 m/min; obrobok max. 1 030 × 800 × 350 mm a 1 000 kg,
+hladina dielektrika 0 – 380 mm; deionizovaná voda 1 130 l, 2 filtre, živica 20 l; drôt Ø0,05 – 0,30 mm (štandard
+0,20/0,25), cievka 8/25 kg, stlačený vzduch 6,5 – 8 bar; generátor IPG, rezný výkon do 300 mm²/min, najlepšia drsnosť
+Ra 0,14 µm; Spark Track, ISPS, iWire (navliekanie aj v reznej škáre), Dynamic Corner Control, meranie Renishaw.
+
+Tvar podľa fotografií: biela predná časť s čiernou zadnou skriňou (generátor a dielektrická jednotka s filtrami
+a nádobou živice), biele výklopné dvere nádrže s tmavým perforovaným oknom lemovaným modrou, čierny pás so štítkom
+„AGIE CHARMILLES CUT F 600 / UNITED MACHINING SOLUTIONS“, nad ním čierne perforované okno pracovného priestoru, hore biela
+skriňa pohonu drôtu so žltým znakom, biely sokel s čiernym oblúkovým výklenkom, signálna anténa so zeleným svetlom
+a ovládacia konzola na bielom esovitom ramene vpravo (dotykový displej na výšku, odkladacia doska s klávesnicou,
+tlačidlá START / STOP / RESET, núdzový STOP a zavesený diaľkový ovládač). Výška stola (940 mm), hĺbka prednej časti,
+tvar ramien a poloha cievky sú odhad.
+
+Proces (`src/machines/precision/agieProcess.js`): ISO program sa rozloží na operácie; kompenzácia drôtu sa dopočíta až
+pri vykonaní, aby platili aktuálne korekcie. Offset = polomer drôtu + výbojová medzera rezu + prídavok pre nasledujúce
+rezy (podľa najvyššieho E v programe). Medzery E1 – E4 0,035 / 0,018 / 0,010 / 0,007 mm (drôt 0,25), rezný výkon E1
+35 – 300 mm²/min podľa drôtu, E2 – E4 620 / 900 / 1 250 mm²/min; posuv = výkon / výška obrobku (40 mm → 6,25 mm/min).
+Hrana materiálu po prechode = offset − polomer − skutočná medzera; nová dávka drôtu má medzeru o 4 µm väčšiu, takže
+otvor strižnice bez korekcie vyjde o ~0,008 mm väčší. Drsnosť, súdkovitosť steny a chyba rohov (DCC ich zmenšuje na
+štvrtinu) určuje posledný rez, ktorý odobral materiál. Výška trysky nad obrobkom znižuje výplach (pomalší rez, nad 1 mm
+riziko pretrhnutia drôtu). Kužeľ G51/G52 posúva horný vodič o U/V = tg α · (Z + 20 mm); uvoľnenie strižnice je pri
+vodiči na strane odpadu.
+
+Program: G90/G91, G92, G0/G1/G2/G3 (I J), G40/G41/G42, G50/G51/G52 A, Z (samostatný blok), E1 – E4, M20 (navlečenie
+22 s), M60 (odstrihnutie 4 s), M80/M81 (napustenie/vypustenie nádrže), M0/M1, M30. Vzorové programy: O6001 strižnica
+40 × 24 R4 jedným rezom, O6002 tromi rezmi (E1, M60, M81, M0 – vybratie odpadu, M80, M20, E2, E3), O6003 s kužeľom
+G51 A1.5. Alarmy: dvere nádrže počas chodu, nízka hladina, rez bez drôtu, navlečenie mimo otvoru, pretrhnutie drôtu,
+odpad v otvore pri dokončovacom reze, tryska do obrobku, G0 s drôtom cez materiál, koncové spínače, U/V nad ±50 mm,
+nízky tlak vzduchu, syntax a núdzový STOP.
+
+Úlohy: strižnica jedným rezom (±0,02, vybratý odpad), presná strižnica tromi rezmi s korekciou E3 (±0,005, Ra ≤ 0,45,
+rohy ±0,005 s DCC) a strižnica s uvoľnením 1,5° (uhol ±0,05°, rozmer hore ±0,01, Ra ≤ 1,0).
+
+HMI: dvojklik na displej konzoly alebo tlačidlo AC CUT HMI otvorí obrazovku na výšku – osi X, Y, Z, U, V, technológia
+(drôt, rez, offset, výkon, posuv, tryska, iskrenie), dielektrikum (hladina, vodivosť), cievka, dráha drôtu zhora
+s reznou škárou a výpis programu; vedľa replika tlačidiel (CYCLE START, STOP, RESET, dvere, napustiť, vypustiť,
+navliecť, odstrihnúť, odpad, POWER, korekcia posledného rezu ±0,001 mm, núdzový STOP). Lišta má Priestor, Split a zvuk.
+
+Obmedzenia: výučbový model, nie riadenie AC CUT HMI ani technologická databáza GF. Generátor, Spark Track, ISPS a výplach
+sú zjednodušené na rýchlosť, medzeru a riziko pretrhnutia; ostré rohy kontúry sa pri kompenzácii spájajú priamkou,
+bočný tlak drôtu, prehnutie a teplota sa nesimulujú. Testy: `tests/agie.test.js` (programy, offset, jeden a tri rezy
+s korekciou, kužeľ, alarmy).
+
 ## HMI terminály a pracovný priestor
 
 Röders používa červený terminál so strieborným rámom, PC klávesnicou, otočnými korekciami, myšou a samostatným ručným panelom. Obraz RMS6 má červený titulok, modré bloky menu a živé NC riadky a súradnice. OSCARMAX má čierny širokouhlý monitor, bielu klávesnicovú policu, myš, predné tlačidlá, podstavec monitora a spodné madlo. Jeho svetlé zeleno-sivé PC rozhranie zobrazuje skutočné polohy, dutiny, elektródu, generátor, NC blok a výsledok. Nečitateľné položky fotografií sú výučbovou rekonštrukciou, nejde o firmvér výrobcov.

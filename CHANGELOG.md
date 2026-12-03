@@ -7,6 +7,15 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 3. 12. 2026
 
+- Nový moderný stroj: drôtová elektroerózia Agie Charmilles CUT F 600 (X/Y/Z 600 × 400 × 350 mm, U/V ±50 mm, kužeľ
+  ±30°/50 mm, obrobok do 1 030 × 800 × 350 mm a 1 000 kg, drôt Ø0,05 – 0,30 mm, generátor IPG do 300 mm²/min, Ra 0,14 µm)
+  podľa fotografií – biela predná časť s čiernou zadnou skriňou, výklopné dvere nádrže s perforovaným oknom, štítok,
+  skriňa pohonu drôtu, signálna anténa a konzola s dotykovým displejom na esovitom ramene. Zjednodušený ISO program:
+  nádrž M80/M81, navlečenie M20 a odstrihnutie M60, kompenzácia drôtu G41/G42 s technologickým offsetom, hlavný rez E1
+  a dokončovacie rezy E2 – E4, kužeľ G51/G52 osami U/V, výška trysky Z; vybratie odpadu pri M0, pretrhnutie drôtu a
+  navlečenie v škáre, alarmy, korekcia offsetu, Dynamic Corner Control, meranie otvoru s protokolom HTML. AC CUT HMI na
+  celú obrazovku, Priestor a Split; úlohy strižnica jedným rezom, presná strižnica tromi rezmi a uvoľnenie 1,5°.
+  Dokumentácia a README doplnené (36 strojov).
 - Vodorovná obrážačka (šeping) Strigon GH400 je späť v menu (kategória Obrážanie a delenie) s novým modelom podľa
   fotografií: sivomodrý lak, rúrkové smykadlo s bočnou lištou a hviezdicovými maticami, štvorhran polohy zdvihu navrchu
   smykadla, nožová hlava s otočnou doskou, zaoblená skriňa prevodovky s čiernym voličom 8 stupňov (14 – 160

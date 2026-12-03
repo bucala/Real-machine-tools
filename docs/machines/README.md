@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **35 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **36 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **35 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
 
 <a id="sustruzenie"></a>
 
@@ -999,7 +999,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
+_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
 
 <table>
 <tr>
@@ -1014,6 +1014,7 @@ _5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stro
 </tr>
 <tr>
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#agie"><img src="../img/machines/agie.jpg" alt="Drôtová elektroerózia" width="260"><br><sub><b>Drôtová elektroerózia</b><br></sub></a></td>
 </tr>
 </table>
 
@@ -1105,6 +1106,37 @@ Tvarová medená elektróda hĺbi dutiny v oceli bez otáčania. Pohyblivý stĺ
 - **Ochrana pracovného priestoru** – Model UV snímača, hasiaceho zariadenia a trysiek. Simulácia kontroluje dvere, hladinu a výplach.
 - **Mobilný panel EX** – PC monitor, klávesnica a fyzické tlačidlá. V ručnom režime dvojklik na displej otvorí HMI.
 - **Hĺbená dutina** – Tvar elektródy a výbojová medzera určujú geometriu dutiny. Export zachová aj prerušené hĺbenie.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="agie"></a>
+
+### Drôtová elektroerózia – Agie Charmilles CUT F 600
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#agie"><img src="../img/machines/agie.jpg" alt="Agie Charmilles CUT F 600" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | Agie Charmilles CUT F 600 |
+| **Parametre** | X/Y/Z 600 × 400 × 350 mm · U/V ±50 mm · Kužeľ ±30° / 50 mm · drôt Ø0,05 – 0,30 · Do 300 mm²/min · Ra 0,14 µm · 4 240 kg |
+| **Simulátor** | [▶ Otvoriť `#agie`](https://real-machine-tools.marcel-bucala.workers.dev/#agie) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Mosadzný drôt reže kalenú oceľ v deionizovanej vode: napustenie nádrže, navlečenie drôtu v štartovacom otvore, ISO program s kompenzáciou drôtu, hlavný a dokončovacie rezy, kužeľ osami U/V, pretrhnutie drôtu, vybratie odpadu, korekcia offsetu, meranie otvoru a protokol.
+
+<details>
+<summary><b>Časti stroja (8)</b> – opis každej časti</summary>
+
+- **Biela predná časť so štítkom a oknami** – Biely sokel s čiernym oblúkovým výklenkom nesie nádrž a osi. Nad nádržou je čierny pás so štítkom a čierne perforované okno, cez ktoré vidieť hornú hlavu; hore je skriňa pohonu drôtu so žltým znakom. Signálna anténa ukazuje stav (zelená rez, žltá zastavenie, červená alarm).
+- **Ponorné rezanie v deionizovanej vode** – Obrobok do 1 030 × 800 × 350 mm a 1 000 kg leží na nerezovom upínacom ráme. Pred rezom sa nádrž napustí (M80) – hladina 0 až 380 mm musí byť aspoň 10 mm nad obrobkom; pred otvorením dverí sa vypustí (M81). Dielektrikum 1 130 l sa filtruje dvoma filtrami a deionizuje živicou 20 l.
+- **Predná stena nádrže s oknom** – Dvere sú zároveň prednou stenou nádrže: otvoria sa len pri vypustenej nádrži a sú blokované – pri otvorení počas chodu sa generátor aj osi zastavia.
+- **X/Y 600 × 400 mm, Z 350 mm, U/V ±50 mm** – Horná a dolná hlava sa pohybujú spolu v X/Y. Os Z nastavuje hornú trysku tesne nad obrobok (ideálne 0,1 mm) – väčšia medzera zhorší výplach, spomalí rez a zvýši riziko pretrhnutia drôtu. Osi U/V posúvajú horný vodič pre kužeľ do ±30° pri výške 50 mm. Rozlíšenie 0,1 µm, rýchlosť 0 – 3 m/min.
+- **Mosadzný drôt Ø0,05 – 0,30 mm** – Cievka 8 alebo 25 kg; štandardný drôt Ø0,20 a 0,25 mm. Navliekanie iWire potrebuje stlačený vzduch 6,5 – 8 bar a po pretrhnutí drôt navlečie priamo v reznej škáre.
+- **Generátor IPG, filtre, živica** – V čiernej zadnej skrini je generátor IPG (rezný výkon do 300 mm²/min, najlepšia drsnosť Ra 0,14 µm), regulácia Spark Track a ISPS, nádrž dielektrika, čerpadlá, filtre a nádoba s ionomeničovou živicou.
+- **Dotykový displej na výšku na esovitom ramene** – Konzola na bielom ramene vpravo: dotykový displej s programom, technológiou a grafikou dráhy, pod ním odkladacia doska s klávesnicou, tlačidlami START / STOP / RESET a núdzovým STOP a zavesený diaľkový ovládač. Dvojklikom na displej sa otvorí na celú obrazovku.
+- **Nástrojová oceľ 1.2379, 60 HRC – doska 100 × 80 × 40 mm, štartovací otvor Ø5** – Z kalenej dosky sa vyreže otvor strižnice 40 × 24 mm s polomermi R4. Drôt začína v štartovacom otvore Ø5, po hlavnom reze sa odstrihne a odpad sa vyberie; dokončovacie rezy spresnia rozmer a zlepšia drsnosť.
 
 </details>
 

@@ -1742,6 +1742,22 @@ html[data-mode='modern-menu'] {
     max-height: 42dvh;
   }
 }
+/* Agie Charmilles AC CUT HMI: rovnaké rozloženie ako SmoothAi, modrý a žltý akcent. */
+.agie-hmi .itx-bezel {
+  border-top-color: #1f5fbf;
+}
+.agie-hmi .itx-bezel b i {
+  color: #f3c300;
+}
+.agie-hmi .itx-key.on {
+  outline-color: #1f5fbf;
+}
+.agie-hmi .itx-lcd {
+  color: #cfe3ff;
+}
+.agie-hmi .itx-keys {
+  grid-template-columns: 1fr 1fr;
+}
 /* Amada AMNC 3i: tablet podľa modelu v jednom paneli; pri split-screen zaberá stĺpec HMI. */
 .hmi-fullscreen.amada-hmi:not(.work-split) {
   grid-template-rows: 48px minmax(0, 1fr);
