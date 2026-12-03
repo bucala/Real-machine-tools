@@ -7,6 +7,11 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 3. 12. 2026
 
+- Agie Charmilles CUT F 600: pracovný priestor prerobený podľa katalógov CUT E 350/600 a CUT P Pro a náčrtov
+  (farby ostávajú čierno-biele s modrými lemami): zhora otvorený priestor bez strechy korpusu, pevné tmavé presklenie
+  po bokoch, dvojdielne spúšťacie dvere – horné presklené čelo s čiernou hornou lištou a modrým lemom sa zasunie za biele dvere a obe klesnú k stolu –,
+  biela hlava ako most od zadnej skrine so zaskleným oknom, za ktorým je cievka a kladky pohonu drôtu, výstražný
+  trojuholník a dva manometre na pravom stĺpe.
 - Dokumentácia: popisy častí Agie (kapotáž, spúšťacie dvere, konzola na lomenom stojane) a INTEGREX (čierny sokel
   s chrómovou lištou, krídla ohnuté až na strechu) v aplikácii, `docs/machines/README.md` a
   `docs/precision-machines.md` zodpovedajú novým modelom; README dopĺňa Agie Charmilles v štruktúre projektu

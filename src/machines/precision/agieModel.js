@@ -2,9 +2,13 @@
 // Podľa produktových fotografií: čierny antracitový korpus (generátor IPG, dielektrická jednotka) so
 // zaoblenými zvislými hranami a perforovanými vetracími panelmi, pred ním biela predná sekcia – dva
 // biele stĺpy so zaoblenými hornými rohmi, medzi nimi spúšťacie dvere nádrže s tmavým perforovaným
-// oknom lemovaným modrými zátvorkami, čierny pás so strieborným štítkom CUT F 600, nad dverami čierna
-// perforovaná zábrana pracovného priestoru, cez ktorú presvitá pohon drôtu (cievka a kladky), a biela
-// hlava so žltým kruhovým znakom vyčnievajúca nad korpus. Biely sokel s nízkym tmavým lichobežníkovým
+// oknom lemovaným modrými zátvorkami, čierny pás so strieborným štítkom CUT F 600. Pracovný priestor nad
+// dverami podľa katalógov CUT E 350/600 a CUT P Pro (tvar; farby ostávajú čierno-biele s modrými lemami
+// namiesto oranžových): zhora otvorený (nakladanie žeriavom, nad ním nie je strecha korpusu), po bokoch pevné
+// tmavé perforované presklenie, spredu pohyblivé presklené čelo – horná časť dvojdielnych spúšťacích dverí,
+// ktorá sa pri otvorení zasunie za biele dvere a s nimi klesne k stolu. Nad čelom biela hlava ako most od
+// zadnej skrine so zaskleným oknom pohonu drôtu (cievka, kladky), žltým znakom a modrým spodným lemom; na
+// pravom stĺpe dva manometre. Biely sokel s nízkym tmavým lichobežníkovým
 // výrezom stojí na tmavom ráme s nivelačnými pätkami; vzadu vpravo hore je tenký stavový maják a vpravo
 // vpredu stojí ovládací pult s dotykovým displejom na bielom lomenom stojane vychádzajúcom od päty stroja.
 import * as THREE from 'three';
@@ -216,11 +220,13 @@ export function buildAgie({ kit, det, M, grp }) {
   const zadna = grp('zadna');
   const ZB = FRONT - 2.2; // čelo čierneho korpusu za bielou prednou sekciou
   const RB = 1.2; // polomer zvislých hrán
+  const GY0 = 17.0, // spodok presklenia pracovného priestoru (vrch spúšťacích dverí)
+    GY1 = 22.8; // horná hrana presklenia (zhora je priestor otvorený)
   rbox(zadna, -W, W, 1.6, TOP, BACK, -4, body, 0.3);
-  alongY(frontRounded(-W, -6.5, -4.05, ZB, RB, 0), 1.6, 22.8, body, zadna);
-  alongY(frontRounded(6.5, W, -4.05, ZB, 0, RB), 1.6, 22.8, body, zadna);
-  alongY(frontRounded(-W, W, -4.05, ZB, RB, RB), 22.8, TOP, body, zadna);
-  box(zadna, -W + 0.4, W - 0.4, TOP, TOP + 0.04, BACK + 0.4, ZB - 0.4, M.plinth); // strecha – tmavší pás
+  // bočné piliere len po pevné bočné presklenie; nad pracovným priestorom nie je strecha (zhora otvorený)
+  alongY(frontRounded(-W, -6.5, -4.05, ZB, RB, 0), 1.6, GY0, body, zadna);
+  alongY(frontRounded(6.5, W, -4.05, ZB, 0, RB), 1.6, GY0, body, zadna);
+  box(zadna, -W + 0.4, W - 0.4, TOP, TOP + 0.04, BACK + 0.4, -4.4, M.plinth); // strecha zadnej skrine – tmavší pás
   // bočné steny: perforované vetracie panely, servisné dvere so zámkami
   for (const sx of [-1, 1]) {
     const sd = sub(zadna);
@@ -320,30 +326,102 @@ export function buildAgie({ kit, det, M, grp }) {
       PZ1 - 0.01,
     );
   }
-  // horná čierna perforovaná zábrana pracovného priestoru (pevná, priehľadná)
-  const upper = add(kryt, new THREE.PlaneGeometry(13.0, 5.8), perfMat(1), 0, 19.9, FRONT - 0.7);
-  upper.userData.noMerge = true;
-  const upperC = add(kryt, new THREE.PlaneGeometry(5.4, 5.3), perfMat(1.3), 0, 20.15, FRONT - 0.5);
-  upperC.userData.noMerge = true;
-  box(kryt, -2.72, 2.72, 17.42, 17.52, FRONT - 0.56, FRONT - 0.44, M.black); // rám stredného panela
-  for (const x of [-2.72, 2.67]) box(kryt, x, x + 0.05, 17.42, 22.8, FRONT - 0.56, FRONT - 0.44, M.black);
-  box(kryt, -6.5, 6.5, 22.6, 22.8, PZ0, PZ1 - 0.2, M.plinth); // nadpražie
-  // biela hlava pohonu drôtu so žltým znakom, vyčnieva nad korpus
-  rbox(kryt, -2.7, 2.7, 22.8, TOP + 0.35, -3.5, FRONT - 0.45, M.white, 0.14);
-  const hw = add(
+  // ---- pracovný priestor podľa katalógov CUT E / CUT P Pro: zhora otvorený, po bokoch pevné tmavé
+  // perforované presklenie, čelo (horná časť spúšťacích dverí) je pohyblivé; nad ním biela hlava ----
+  const accent = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0x1c3f9e).convertSRGBToLinear(),
+    roughness: 0.3,
+    metalness: 0.35,
+  });
+  // tónované sklo za perforáciou
+  const tint = new THREE.MeshStandardMaterial({
+    color: 0x0d1014,
+    transparent: true,
+    opacity: 0.22,
+    roughness: 0.08,
+    metalness: 0.6,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  // perforovaný presklený panel v rovine (u, y) skupiny p; čelom k +z lokálne
+  const glazed = (p, u0, u1, y0, y1, rx = 1) => {
+    const w = u1 - u0,
+      h = y1 - y0,
+      um = (u0 + u1) / 2,
+      ym = (y0 + y1) / 2;
+    const m = add(p, new THREE.PlaneGeometry(w, h), perfMat(rx), um, ym, 0.01);
+    m.userData.noMerge = true;
+    m.castShadow = false;
+    const g = add(p, new THREE.PlaneGeometry(w, h), tint, um, ym, -0.03);
+    g.userData.noMerge = true;
+    g.castShadow = false;
+    // čierny rám
+    box(p, u0, u1, y0, y0 + 0.12, -0.06, 0.05, M.black);
+    box(p, u0, u1, y1 - 0.12, y1, -0.06, 0.05, M.black);
+    box(p, u0, u0 + 0.12, y0, y1, -0.06, 0.05, M.black);
+    box(p, u1 - 0.12, u1, y0, y1, -0.06, 0.05, M.black);
+  };
+  // pevné bočné presklenie (ľavý a pravý bok pracovného priestoru, za bielymi stĺpmi)
+  for (const sx of [-1, 1]) {
+    const sd = sub(kryt);
+    sd.position.set(sx * W, 0, 0);
+    sd.rotation.y = sx * (Math.PI / 2);
+    const zz = (z) => -sx * z; // svet z → lokálne u
+    const u0 = Math.min(zz(-4.05), zz(ZB - RB)),
+      u1 = Math.max(zz(-4.05), zz(ZB - RB));
+    glazed(sd, u0, u1, GY0, GY1, 0.9);
+    // modrý spodný lem a čierna horná hrana bočnej steny
+    box(sd, u0, u1, GY0 - 0.1, GY0 + 0.02, -0.02, 0.08, accent);
+    // zaoblený roh piliera nahradí zvislý čierny stĺpik a krátke čelné presklenie k bielemu stĺpu
+    box(kryt, sx * W - 0.12, sx * W + 0.12, GY0, GY1, ZB - RB - 0.1, ZB, M.black);
+    const fr = sub(kryt);
+    fr.position.set(0, 0, ZB);
+    glazed(fr, sx > 0 ? 9.6 : -W, sx > 0 ? W : -9.6, GY0, GY1, 0.6);
+    box(kryt, sx > 0 ? 6.5 : -W, sx > 0 ? W : -6.5, GY0 - 0.05, GY0, -4.05, ZB, M.plinth); // dno bočnej časti
+    box(kryt, sx > 0 ? 9.55 : -W + 0.05, sx > 0 ? W - 0.05 : -9.55, GY1 - 0.12, GY1, -4.05, ZB, M.black); // horná hrana
+  }
+  // biela hlava pohonu drôtu: most od zadnej skrine ponad otvorený priestor, okno ukazuje cievku a kladky
+  const HZ1 = FRONT - 0.2,
+    HZK = HZ1 - 1.7, // zadná stena komory pohonu drôtu
+    HY0 = GY1, // spodok hlavy
+    HY1 = TOP + 1.5, // vrch hlavy (vyčnieva nad zadnú skriňu)
+    WY0 = 23.25,
+    WY1 = 25.75; // okno
+  rbox(kryt, -2.7, 2.7, HY0, HY1, -4.5, HZK, M.white, 0.14);
+  for (const [x0, x1] of [
+    [-2.7, -2.15],
+    [2.15, 2.7],
+  ])
+    rbox(kryt, x0, x1, HY0, HY1, HZK - 0.2, HZ1, M.white, 0.1);
+  box(kryt, -2.2, 2.2, WY1 + 0.05, HY1 - 0.05, HZK - 0.2, HZ1, M.white);
+  box(kryt, -2.2, 2.2, HY0 + 0.05, WY0 - 0.05, HZK - 0.2, HZ1, M.white);
+  box(kryt, -2.15, 2.15, WY0 - 0.05, WY1 + 0.05, HZK, HZK + 0.05, M.darkGrey); // zadná stena komory
+  const hglass = add(
     kryt,
-    new THREE.PlaneGeometry(3.4, 1.05),
-    new THREE.MeshStandardMaterial({ color: 0x0c0e11, roughness: 0.25, metalness: 0.4 }),
+    new THREE.PlaneGeometry(4.3, WY1 - WY0 + 0.1),
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2430,
+      transparent: true,
+      opacity: 0.2,
+      roughness: 0.05,
+      metalness: 0.7,
+      depthWrite: false,
+    }),
     0,
-    23.4,
-    FRONT - 0.44,
+    (WY0 + WY1) / 2,
+    HZ1 + 0.012,
   );
-  hw.userData.noMerge = true;
-  box(kryt, -1.75, 1.75, 23.92, 23.98, FRONT - 0.45, FRONT - 0.4, M.whiteGrey);
+  hglass.userData.noMerge = true;
+  hglass.castShadow = false;
+  hglass.renderOrder = 4;
+  box(kryt, -2.2, 2.2, WY1, WY1 + 0.1, HZ1 - 0.02, HZ1 + 0.03, M.black);
+  box(kryt, -2.2, 2.2, WY0 - 0.1, WY0, HZ1 - 0.02, HZ1 + 0.03, M.black);
+  for (const x of [-2.2, 2.1]) box(kryt, x, x + 0.1, WY0 - 0.1, WY1 + 0.1, HZ1 - 0.02, HZ1 + 0.03, M.black);
+  box(kryt, -2.72, 2.72, HY0 + 0.02, HY0 + 0.2, HZ1 - 0.12, HZ1 + 0.05, accent); // modrý spodný lem hlavy
   decal(
     kryt,
-    1.0,
-    1.0,
+    0.8,
+    0.8,
     (g, w, h) => {
       g.strokeStyle = '#f2c200';
       g.lineWidth = w * 0.06;
@@ -358,11 +436,18 @@ export function buildAgie({ kit, det, M, grp }) {
       g.stroke();
     },
     0,
-    24.85,
-    FRONT - 0.43,
+    (WY1 + HY1) / 2,
+    HZ1 + 0.02,
     0,
     256,
   );
+  // dva manometre (vzduch navliekania, tlak výplachu) na pravom stĺpe hore
+  for (const x of [7.45, 8.55]) {
+    cylZ(kryt, 0.36, 0.36, PZ1, PZ1 + 0.1, x, 21.2, P.chrome, 28);
+    cylZ(kryt, 0.3, 0.3, PZ1 + 0.1, PZ1 + 0.11, x, 21.2, M.whiteGrey, 28);
+    box(kryt, x - 0.02, x + 0.02, 21.2, 21.45, PZ1 + 0.11, PZ1 + 0.12, M.red);
+    box(kryt, x - 0.22, x + 0.22, 20.55, 20.7, PZ1, PZ1 + 0.05, M.darkGrey); // štítok
+  }
   // skrutky na stĺpoch
   for (const x of [-6.75, 6.75])
     for (const y of [11.0, 16.5, 21.5]) cylZ(kryt, 0.06, 0.06, PZ1, PZ1 + 0.04, x, y, P.screw, 6);
@@ -371,13 +456,13 @@ export function buildAgie({ kit, det, M, grp }) {
   const nadrz = grp('nadrz');
   const [tx0, tx1, tz0, tz1] = TANK;
   box(nadrz, tx0, tx1, TF - 0.15, TF, tz0, tz1, M.darkGrey);
-  box(nadrz, -6.5, 6.5, PLY, TF + 0.1, tz1, FRONT - 0.68, M.steelInt); // predná hrana nádrže pod dverami
-  const back = add(nadrz, new THREE.PlaneGeometry(tx1 - tx0, 22.6 - TF), steelWall, 0, (TF + 22.6) / 2, tz0 + 0.02);
+  box(nadrz, -6.5, 6.5, PLY, TF + 0.1, tz1, FRONT - 0.95, M.steelInt); // predná hrana nádrže pod dverami
+  const back = add(nadrz, new THREE.PlaneGeometry(tx1 - tx0, GY0 - TF), steelWall, 0, (TF + GY0) / 2, tz0 + 0.02);
   back.userData.noMerge = true;
-  box(nadrz, tx0 - 0.15, tx0, TF, 22.6, tz0, tz1, M.steelInt);
-  box(nadrz, tx1, tx1 + 0.15, TF, 22.6, tz0, tz1, M.steelInt);
-  box(nadrz, tx0, tx1, 22.4, 22.6, tz0, FRONT - 0.7, M.darkGrey); // strop priestoru
-  box(nadrz, tx0 + 0.3, tx1 - 0.3, 22.35, 22.4, tz0 + 1, tz0 + 1.6, M.lampLight || M.whiteGrey); // LED svetlo
+  box(nadrz, tx0 - 0.15, tx0, TF, GY0, tz0, tz1, M.steelInt);
+  box(nadrz, tx1, tx1 + 0.15, TF, GY0, tz0, tz1, M.steelInt);
+  // LED svetlo pod hlavou (strop nie je – priestor je zhora otvorený)
+  box(nadrz, -2.4, 2.4, GY1 - 0.08, GY1, FRONT - 1.6, FRONT - 1.0, M.lampLight || M.whiteGrey);
   // upínací rám a mostík pre dosku
   const fr = sub(nadrz);
   fr.position.set(0, 0, ZC);
@@ -475,8 +560,51 @@ export function buildAgie({ kit, det, M, grp }) {
   const handle = sub(door);
   handle.position.set(4.55, 0.55, 0.15);
   hitProxy(handle, 0.7, 0, 0, 0);
+  // horné tmavé presklené čelo: pri otvorení sa najprv zasunie za biele dvere, potom klesnú spolu k stolu
+  const UP0 = GY0, // spodok čela v zatvorenej polohe
+    UP_IN = UP0 - (DOOR[0] + 0.3); // posun čela za biele dvere
+  const front = sub(dvere);
+  front.position.set(0, UP0, FRONT - 0.8);
+  const UH = 22.48 - GY0;
+  glazed(front, -6.45, 6.45, 0, UH, 1);
+  box(front, -6.45, 6.45, -0.02, 0.1, 0.0, 0.08, accent); // modrý spodný lem (v katalógu oranžový)
+  // čierna horná lišta s modrým lemom patrí k čelu a klesá s ním (pri zasunutí ostáva za bielymi dverami)
+  box(front, -6.5, 6.5, UH, GY1 - UP0, -0.2, 0.12, M.black);
+  box(front, -6.5, 6.5, UH + 0.03, UH + 0.14, 0.12, 0.14, accent);
+  for (const x of [-2.15, 2.15]) box(front, x - 0.04, x + 0.04, 0.12, UH - 0.12, 0.0, 0.05, M.black); // delenie
+  decal(
+    front,
+    0.7,
+    0.62,
+    (g, w, h) => {
+      g.fillStyle = '#f2c200';
+      g.strokeStyle = '#111';
+      g.lineWidth = w * 0.06;
+      g.beginPath();
+      g.moveTo(w / 2, h * 0.06);
+      g.lineTo(w * 0.96, h * 0.94);
+      g.lineTo(w * 0.04, h * 0.94);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(w * 0.54, h * 0.32);
+      g.lineTo(w * 0.42, h * 0.62);
+      g.lineTo(w * 0.56, h * 0.6);
+      g.lineTo(w * 0.46, h * 0.86);
+      g.stroke();
+    },
+    4.3,
+    0.75,
+    0.07,
+    0,
+    128,
+  );
   const setDoor = (u) => {
-    door.position.y = DOOR[0] - u * DOOR_DROP;
+    const a = Math.min(1, u * 2),
+      b = Math.max(0, u * 2 - 1);
+    door.position.y = DOOR[0] - b * DOOR_DROP;
+    front.position.y = UP0 - a * UP_IN - b * DOOR_DROP;
   };
 
   // ================= osi X/Y s hornou a dolnou hlavou =================
@@ -510,44 +638,45 @@ export function buildAgie({ kit, det, M, grp }) {
   wire.userData.noMerge = true;
   wire.castShadow = false;
 
-  // ================= pohon drôtu za hornou zábranou: cievka a kladky =================
+  // ================= pohon drôtu v zasklenej hlave: cievka a kladky =================
   const cievka = grp('cievka');
-  const SP = [-1.0, 20.7, 5.2];
+  const SP = [-1.0, 24.5, FRONT - 1.05];
   const holder = sub(cievka);
   holder.position.set(...SP);
   holder.rotation.y = Math.PI / 2; // os cievky (lokálne x) smeruje k obsluhe
   const spool = sub(holder);
-  cylX(spool, 1.25, 1.25, -0.6, -0.5, 0, 0, M.black, 32);
-  cylX(spool, 1.25, 1.25, 0.5, 0.6, 0, 0, M.black, 32);
-  const coil = cylX(spool, 1.0, 1.0, -0.5, 0.5, 0, 0, wireMat, 32);
-  cylX(spool, 0.35, 0.35, -0.75, 0.75, 0, 0, M.steelDark, 16);
+  cylX(spool, 0.95, 0.95, -0.36, -0.3, 0, 0, M.black, 32);
+  cylX(spool, 0.95, 0.95, 0.3, 0.36, 0, 0, M.black, 32);
+  const coil = cylX(spool, 0.78, 0.78, -0.3, 0.3, 0, 0, wireMat, 32);
+  cylX(spool, 0.28, 0.28, -0.45, 0.45, 0, 0, M.steelDark, 16);
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
-    box(spool, 0.6, 0.66, Math.cos(a) * 0.7 - 0.12, Math.cos(a) * 0.7 + 0.12, -0.12, 0.12, P.anodized);
+    box(spool, 0.36, 0.42, Math.cos(a) * 0.55 - 0.1, Math.cos(a) * 0.55 + 0.1, -0.1, 0.1, P.anodized);
   }
-  cylX(holder, 0.18, 0.18, -1.3, -0.75, 0, 0, P.chrome, 12); // os
-  box(cievka, SP[0] - 0.3, SP[0] + 0.3, SP[1] - 0.3, 22.4, SP[2] - 1.5, SP[2] - 1.2, M.ramGrey); // konzola
-  // kladky s chrómovým nábojom
+  cylX(holder, 0.14, 0.14, -0.7, -0.45, 0, 0, P.chrome, 12); // os
+  // kladky s chrómovým nábojom a brzda drôtu
   const pulleys = [
-    [1.3, 22.0, 5.6, 0.62],
-    [1.3, 19.4, 5.6, 0.46],
-    [0.3, 18.2, 5.0, 0.32],
+    [1.15, 25.25, SP[2] + 0.1, 0.4],
+    [1.3, 24.25, SP[2] + 0.1, 0.34],
+    [0.35, 23.6, SP[2] + 0.1, 0.24],
   ];
   for (const [x, y, z, r] of pulleys) {
-    cylZ(cievka, r, r, z - 0.1, z + 0.1, x, y, M.black, 28);
-    cylZ(cievka, r * 0.82, r * 0.82, z + 0.1, z + 0.12, x, y, M.darkGrey, 28);
-    cylZ(cievka, 0.12, 0.12, z - 0.3, z + 0.16, x, y, P.chrome, 12);
+    cylZ(cievka, r, r, z - 0.08, z + 0.08, x, y, M.whiteGrey, 28);
+    cylZ(cievka, r * 0.7, r * 0.7, z + 0.08, z + 0.1, x, y, M.darkGrey, 28);
+    cylZ(cievka, 0.1, 0.1, z - 0.3, z + 0.14, x, y, P.chrome, 12);
   }
-  box(cievka, 0.9, 1.7, 17.8, 22.6, 4.95, 5.25, M.ramGrey);
+  box(cievka, 1.85, 2.05, 23.3, 25.7, SP[2] - 0.5, SP[2] - 0.1, M.ramGrey);
+  rbox(cievka, 1.7, 2.1, 24.6, 25.0, SP[2] - 0.1, SP[2] + 0.3, M.black, 0.05);
   cable(
     cievka,
     [
-      [SP[0] + 0.8, SP[1] + 0.8, SP[2]],
-      [1.3, 22.62, 5.6],
-      [1.92, 22.0, 5.6],
-      [1.76, 19.4, 5.6],
-      [0.6, 18.0, 5.0],
-      [0.2, 17.0, 3.0],
+      [SP[0] + 0.2, SP[1] + 0.78, SP[2]],
+      [1.15, 25.66, SP[2] + 0.1],
+      [1.56, 25.25, SP[2] + 0.1],
+      [1.65, 24.25, SP[2] + 0.1],
+      [0.6, 23.6, SP[2] + 0.1],
+      [0.45, 23.0, SP[2]],
+      [0.2, 18.6, 3.0],
     ],
     0.02,
     wireMat,
