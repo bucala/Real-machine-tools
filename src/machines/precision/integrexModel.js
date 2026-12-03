@@ -52,6 +52,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
     return g;
   };
   const seam = M.whiteGrey;
+  const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear(); // rovnako ako std() v kit.js
   // Profily v rovine (z, y) vytiahnuté pozdĺž x. Súradnica tvaru sx = −z (dozadu kladná),
   // rotateY(π/2) ju vráti na z a smer extrúzie na +x.
   const alongX = (shape, x0, x1, mat, p, seg = 28) => {
@@ -139,11 +140,28 @@ export function buildIntegrex({ kit, det, M, grp }) {
       cylY(kryt, 0.14, 0.14, 0.1, 0.34, x, z, P.chrome, 6);
     }
   // ľavý koncový kryt so znakom Mazak, servisnými dvierkami a odvetraním
-  roundTop(kryt, L0, -23.6, 1.25, TOP, BACK, FRONT + 0.2, 2.2, M.white);
+  // čierny lesklý sokel po výšku prahu dverí, nad ním biela kapotáž so zaoblenou hranou
+  const baseBlack = new THREE.MeshStandardMaterial({ color: lin(0x17191b), roughness: 0.4, metalness: 0.2 });
+  const BB = 6.8;
+  box(kryt, L0, -23.6, 1.25, BB, BACK, FRONT + 0.2, baseBlack);
+  roundTop(kryt, L0, -23.6, BB, TOP, BACK, FRONT + 0.2, 2.2, M.white);
+  // leštená nerezová lišta na zvislej prednej hrane ľavého krytu, prechádza oblúkom na strechu
+  {
+    const zf = FRONT + 0.2,
+      pts = [];
+    for (let i = 0; i <= 6; i++) pts.push(new THREE.Vector3(L0, BB + ((TOP - 2.2 - BB) * i) / 6, zf));
+    for (let i = 1; i <= 14; i++) {
+      const a = (i / 14) * (Math.PI / 2);
+      pts.push(new THREE.Vector3(L0, TOP - 2.2 + 2.2 * Math.sin(a), zf - 2.2 + 2.2 * Math.cos(a)));
+    }
+    for (let i = 1; i <= 6; i++) pts.push(new THREE.Vector3(L0, TOP, zf - 2.2 - ((zf - 2.2 - BACK) * i) / 6));
+    const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 120, 0.2, 12);
+    add(kryt, tube, P.chrome, 0, 0, 0).name = 'left-cover-edge-trim';
+  }
   arcBand(kryt, L0 + 0.02, -23.62, FRONT + 0.2 - 2.2, TOP - 2.2, 2.2, 2.215, 1.05, 1.2, M.orangeTrim);
   decal(kryt, 3.4, 1.1, text('Mazak', MAZAK_ORANGE, { size: 0.82, italic: true }), -27.7, 19.2, FRONT + 0.22);
   decal(kryt, 3.0, 0.42, text('SmoothAi', '#5b5f63', { size: 0.7, italic: true }), -27.9, 18.3, FRONT + 0.22);
-  seamRect(kit, kryt, -29.9, -24.2, 2.0, 16.6, FRONT + 0.2, seam, 0.04);
+  seamRect(kit, kryt, -29.9, -24.2, BB + 0.4, 16.6, FRONT + 0.2, seam, 0.04);
   louvres(kit, kryt, -29.6, -28.4, 9.6, 12.2, FRONT + 0.2, 7, M.darkGrey, 0.05);
   box(kryt, -26.6, -26.45, 4.5, 9.5, FRONT + 0.18, FRONT + 0.23, M.whiteGrey);
   for (const y of [5.5, 8.5]) cylZ(kryt, 0.1, 0.1, FRONT + 0.2, FRONT + 0.26, -24.7, y, P.chrome, 16); // zámky
@@ -151,10 +169,10 @@ export function buildIntegrex({ kit, det, M, grp }) {
   const lside = sub(kryt);
   lside.position.set(L0, 0, 0);
   lside.rotation.y = -Math.PI / 2;
-  seamRect(kit, lside, -10, 5, 2.5, 18, 0, seam, 0.05);
+  seamRect(kit, lside, -10, 5, BB + 0.5, 18, 0, seam, 0.05);
   louvres(kit, lside, -6, 0, 12, 15.5, 0, 12, M.darkGrey, 0.05);
   // spodná zástera pod otvorom s pozdĺžnou drážkou a tmavým pásom
-  rbox(kryt, -23.6, 15.6, 1.25, OPY0, FRONT - 0.6, FRONT, M.white, 0.12);
+  rbox(kryt, -23.6, 15.6, 1.25, OPY0, FRONT - 0.6, FRONT, baseBlack, 0.12);
   box(kryt, OP0 + 0.5, OP1 - 0.5, 4.8, 5.05, FRONT - 0.01, FRONT + 0.03, M.darkGrey);
   box(kryt, -23.6, 15.6, 1.25, 1.75, FRONT - 0.62, FRONT - 0.55, M.plinth);
   box(kryt, OP0 - 0.4, OP1 + 0.4, OPY0 - 0.25, OPY0, FRONT - 0.62, FRONT + 0.05, P.brushed); // nerezový prah
@@ -169,7 +187,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
     [OP1, 15.6],
   ]) {
     const r = FRONT - 0.57 - DZC;
-    bentSheet(kryt, x0, x1, OPY0, DZC, DYC, r, 0.15, DZC - ROOF_Z, M.white);
+    bentSheet(kryt, x0, x1, OPY0, DZC, DYC, r, 0.15, DZC - ROOF_Z, baseBlack); // tmavý rám dverí
   }
   // jednotka odsávania emulznej hmly na streche s potrubím
   rbox(kryt, -9.5, -5.5, TOP, TOP + 1.9, -6.5, -2.5, M.whiteGrey, 0.15);
@@ -214,10 +232,11 @@ export function buildIntegrex({ kit, det, M, grp }) {
   box(kryt, 17.0, 24.4, 23.55, 23.6, 1.8, FRONT, M.darkGrey);
   lamp(kryt, 18.0, 23.4, 23.55, 4.0, 5.0);
   box(kryt, 15.9, 16.05, 2, TOP, FRONT + 0.38, FRONT + 0.46, M.whiteGrey);
-  seamRect(kit, kryt, 16.4, R1 - 0.5, 2.0, 12.8, FRONT + 0.4, seam, 0.04);
+  seamRect(kit, kryt, 16.4, R1 - 0.5, BB + 0.4, 12.8, FRONT + 0.4, seam, 0.04);
+  box(kryt, 15.62, R1 + 0.02, 1.25, BB, BACK - 0.02, FRONT + 0.42, baseBlack); // sokel skrine zásobníka
   rbox(kryt, R1 - 0.4, R1 + 2.6, 13.6, 14.2, -2.2, 3.4, M.white, 0.1); // odkladacia polica
   rbox(kryt, R1 - 0.2, R1 + 0.6, 10.4, 13.6, -1.2, 2.4, M.whiteGrey, 0.08);
-  louvres(kit, kryt, 17.0, 19.0, 3.0, 5.0, FRONT + 0.4, 6, M.darkGrey, 0.04);
+  louvres(kit, kryt, 17.0, 19.0, BB + 0.6, BB + 2.6, FRONT + 0.4, 6, M.darkGrey, 0.04);
   for (const [x0, x1, y0, y1] of [
     [17.8, 23.6, 21.5, 21.9],
     [17.8, 23.6, 14.1, 14.5],
@@ -349,10 +368,10 @@ export function buildIntegrex({ kit, det, M, grp }) {
     canvasTex(256, 512, (g, W, H) => {
       const gr = g.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, MAZAK_ORANGE);
-      gr.addColorStop(0.3, '#d9471a');
-      gr.addColorStop(0.58, '#3a1a10');
-      gr.addColorStop(0.72, '#141414');
-      gr.addColorStop(1, '#5e6266');
+      gr.addColorStop(0.18, '#d23a1c');
+      gr.addColorStop(0.42, '#3a120c');
+      gr.addColorStop(0.58, '#121314');
+      gr.addColorStop(1, '#0c0d0e');
       g.fillStyle = gr;
       g.fillRect(0, 0, W, H);
     });
@@ -360,7 +379,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
   const leafW = (OP1 - OP0) / 4;
   const leafY0 = OPY0 + 0.15,
     leafH = DYC - leafY0; // zvislá časť krídla po začiatok oblúka
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x8a2608, roughness: 0.72, metalness: 0 });
+  const capMat = new THREE.MeshStandardMaterial({ color: lin(MAZAK_ORANGE), roughness: 0.3, metalness: 0.2 });
   const frameM = P.anodized;
   const leaf = (label, zL) => {
     const g = sub(dvere);
@@ -371,10 +390,10 @@ export function buildIntegrex({ kit, det, M, grp }) {
     s.lineTo(leafW, leafH);
     s.lineTo(0, leafH);
     s.closePath();
-    const wx0 = leafW * 0.3,
-      wx1 = leafW * 0.7,
+    const wx0 = leafW * 0.34,
+      wx1 = leafW * 0.66,
       wy0 = leafH * 0.2,
-      wy1 = leafH * 0.55;
+      wy1 = leafH * 0.64;
     const hole = new THREE.Path();
     hole.moveTo(wx0, wy0);
     hole.lineTo(wx0, wy1);
@@ -388,7 +407,7 @@ export function buildIntegrex({ kit, det, M, grp }) {
     const mat = new THREE.MeshStandardMaterial({
       map: tx,
       color: tx ? 0xffffff : 0xe8501b,
-      roughness: 0.38,
+      roughness: 0.2, // lesklý lak – odráža halu ako na fotografiách
       metalness: 0.2,
     });
     add(g, geo, mat, -leafW / 2, 0, 0);
@@ -427,6 +446,15 @@ export function buildIntegrex({ kit, det, M, grp }) {
     [OP0 + leafW * 2.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.12],
     [OP0 + leafW * 3.5, 15.6 - leafW * 0.5 - 0.05, FRONT - 0.32, 'INTEGREX e-500H-S'],
   ].map(([xc, xo, z, label]) => [leaf(label || null, z), xc, xo, z]);
+  // zvislý oranžový pás na hrane, kde sa stredné krídla stretávajú (cez oblúk až na strechu)
+  {
+    const g = leaves[2][0],
+      x0 = -leafW / 2,
+      x1 = x0 + 0.16;
+    box(g, x0, x1, 0, leafH, 0.12, 0.21, M.orangeTrim);
+    arcBand(g, x0, x1, -DR, leafH, DR + 0.12, DR + 0.21, 0, Math.PI / 2, M.orangeTrim);
+    box(g, x0, x1, leafH + DR + 0.12, leafH + DR + 0.21, -DR - DD, -DR, M.orangeTrim);
+  }
   leaves.forEach(([g, xc, , z]) => g.position.set(xc, leafY0, z));
   // zvislé rukoväte (chróm) s držiakmi na vnútorných krídlach
   [leaves[1][0], leaves[2][0]].forEach((g, i) => {
