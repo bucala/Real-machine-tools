@@ -380,9 +380,6 @@ export function buildAgie({ kit, det, M, grp }) {
     box(kryt, sx > 0 ? 6.5 : -W, sx > 0 ? W : -6.5, GY0 - 0.05, GY0, -4.05, ZB, M.plinth); // dno bočnej časti
     box(kryt, sx > 0 ? 9.55 : -W + 0.05, sx > 0 ? W - 0.05 : -9.55, GY1 - 0.12, GY1, -4.05, ZB, M.black); // horná hrana
   }
-  // nadpražie – tenká horná priečka čela medzi stĺpmi (hlava sedí na ňom)
-  box(kryt, -6.5, 6.5, 22.6, GY1, FRONT - 0.95, PZ1 - 0.2, M.black);
-  box(kryt, -6.5, 6.5, 22.48, 22.6, PZ1 - 0.3, PZ1 - 0.18, accent);
   // biela hlava pohonu drôtu: most od zadnej skrine ponad otvorený priestor, okno ukazuje cievku a kladky
   const HZ1 = FRONT - 0.2,
     HZK = HZ1 - 1.7, // zadná stena komory pohonu drôtu
@@ -464,8 +461,8 @@ export function buildAgie({ kit, det, M, grp }) {
   back.userData.noMerge = true;
   box(nadrz, tx0 - 0.15, tx0, TF, GY0, tz0, tz1, M.steelInt);
   box(nadrz, tx1, tx1 + 0.15, TF, GY0, tz0, tz1, M.steelInt);
-  // LED svetlo pod nadpražím (strop nie je – priestor je zhora otvorený)
-  box(nadrz, tx0 + 0.3, tx1 - 0.3, 22.38, 22.46, FRONT - 0.9, FRONT - 0.6, M.lampLight || M.whiteGrey);
+  // LED svetlo pod hlavou (strop nie je – priestor je zhora otvorený)
+  box(nadrz, -2.4, 2.4, GY1 - 0.08, GY1, FRONT - 1.6, FRONT - 1.0, M.lampLight || M.whiteGrey);
   // upínací rám a mostík pre dosku
   const fr = sub(nadrz);
   fr.position.set(0, 0, ZC);
@@ -571,6 +568,9 @@ export function buildAgie({ kit, det, M, grp }) {
   const UH = 22.48 - GY0;
   glazed(front, -6.45, 6.45, 0, UH, 1);
   box(front, -6.45, 6.45, -0.02, 0.1, 0.0, 0.08, accent); // modrý spodný lem (v katalógu oranžový)
+  // čierna horná lišta s modrým lemom patrí k čelu a klesá s ním (pri zasunutí ostáva za bielymi dverami)
+  box(front, -6.5, 6.5, UH, GY1 - UP0, -0.2, 0.12, M.black);
+  box(front, -6.5, 6.5, UH + 0.03, UH + 0.14, 0.12, 0.14, accent);
   for (const x of [-2.15, 2.15]) box(front, x - 0.04, x + 0.04, 0.12, UH - 0.12, 0.0, 0.05, M.black); // delenie
   decal(
     front,
