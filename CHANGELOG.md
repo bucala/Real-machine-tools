@@ -7,6 +7,16 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 3. 12. 2026
 
+- MAZAK INTEGREX: zadná stena pracovného priestoru ako sendvič (čierna nosná vrstva, brúsené nerezové panely so škárami
+  a nitovanými krycími lištami, čierny obvodový rám, biely pás s LED a čierne horné vedenie stĺpa) a prekrývajúce sa
+  šikmé nerezové kryty. Zadná strana a ľavý bok sú čierne: rozvádzač s dvojkrídlovými dverami, zámkami, okienkom,
+  klimatizáciou a nálepkami, káblový žľab, servisné dvere, ventilátor, štítok, mazací agregát, nádrž emulzie a článkový
+  dopravník triesok s vozíkom.
+- MAZAK INTEGREX: panel MAZATROL SmoothAi podrobnejšie – čierne teleso s chrómovým zaobleným rámom, horný široký
+  displej zabudovaný priamo v telese (Smooth Monitor), oranžový pás s nápisom, klávesnica s popismi, väčší núdzový
+  STOP, tri prepínače korekcií so stupnicami, kľúčový spínač, USB, zavesený ručný ovládač s kolieskom na špirálovom
+  kábli a zadný kryt s odvetraním.
+- Ikony klasických strojov v menu sú jednofarebné (kladivo už nemá oranžové výplne).
 - Agie Charmilles CUT F 600: pracovný priestor prerobený podľa katalógov CUT E 350/600 a CUT P Pro a náčrtov
   (farby ostávajú čierno-biele s modrými lemami): zhora otvorený priestor bez strechy korpusu, pevné tmavé presklenie
   po bokoch, dvojdielne spúšťacie dvere – horné presklené čelo s čiernou hornou lištou a modrým lemom sa zasunie za biele dvere a obe klesnú k stolu –,
