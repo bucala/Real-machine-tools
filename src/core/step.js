@@ -21,7 +21,7 @@ async function snapshot(obj) {
   const positive = [],
     negative = [];
   obj.traverse((o) => {
-    if (!o.isMesh || !o.geometry || o.userData.excludeFromExport) return;
+    if (!o.isMesh || !o.geometry || o.userData.excludeFromExport || o.userData.mergedStatic) return;
     for (let p = o; p && p !== obj; p = p.parent) if (!p.visible) return;
     const geo = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(local, o.matrixWorld));
     (o.userData.stepSubtract ? negative : positive).push(geo);

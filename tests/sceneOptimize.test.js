@@ -86,4 +86,25 @@ describe('zlučovanie statických sietí', () => {
     expect(bolt.geometry.parameters.radialSegments).toBe(8);
     expect(drum.geometry.parameters.radialSegments).toBe(64);
   });
+
+  it('zjednodušený valec si zachová otočenie a posun zapečené v geometrii (kit.cylX / cylZ)', () => {
+    const root = new THREE.Group(),
+      m = new THREE.MeshStandardMaterial();
+    const g = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 32);
+    g.rotateZ(-Math.PI / 2); // os valca pozdĺž x
+    g.translate(1, 2, 3);
+    const pin = new THREE.Mesh(g, m),
+      odd = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 32), m);
+    odd.geometry.attributes.position.setY(0, 5); // nie afinná zmena → valec sa nemení
+    root.add(pin, odd);
+    simplifyCylinders(root, 0.1);
+    expect(pin.geometry.parameters.radialSegments).toBe(8);
+    pin.geometry.computeBoundingBox();
+    const bb = pin.geometry.boundingBox;
+    expect(bb.max.x - bb.min.x).toBeCloseTo(0.4, 5);
+    expect(bb.max.y - bb.min.y).toBeLessThan(0.11);
+    expect((bb.min.x + bb.max.x) / 2).toBeCloseTo(1, 5);
+    expect((bb.min.z + bb.max.z) / 2).toBeCloseTo(3, 2);
+    expect(odd.geometry.parameters.radialSegments).toBe(32);
+  });
 });

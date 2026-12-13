@@ -251,8 +251,51 @@ export function mergeStaticMeshes(root, { minGroup = 2, anchorOf = (o) => o.pare
   return { check, stats, groups, drainChanges };
 }
 
+// afinná transformácia, ktorou vznikla geometria g z čistého valca ref (kit.cylX/cylZ otáčajú a posúvajú
+// geometriu priamo, parametre valca však ostanú pôvodné); null, ak g nie je transformovaný ref
+export function cylinderTransform(ref, g) {
+  const a = ref.attributes.position,
+    b = g.attributes.position;
+  if (!b || a.count !== b.count) return null;
+  const P = (i) => new THREE.Vector3().fromBufferAttribute(a, i),
+    Q = (i) => new THREE.Vector3().fromBufferAttribute(b, i);
+  // štyri afinne nezávislé vrcholy
+  const idx = [0],
+    p0 = P(0);
+  for (let i = 1; i < a.count && idx.length < 4; i++) {
+    const d = P(i).sub(p0);
+    if (idx.length === 1 && d.lengthSq() > 1e-12) idx.push(i);
+    else if (idx.length === 2 && d.clone().cross(P(idx[1]).sub(p0)).lengthSq() > 1e-12) idx.push(i);
+    else if (idx.length === 3) {
+      const n = P(idx[1]).sub(p0).cross(P(idx[2]).sub(p0));
+      if (Math.abs(n.dot(d)) > 1e-9) idx.push(i);
+    }
+  }
+  if (idx.length < 4) return null;
+  const q0 = Q(0);
+  const mp = new THREE.Matrix3(),
+    mq = new THREE.Matrix3();
+  const cols = (f, o) => idx.slice(1).map((i) => f(i).sub(o));
+  const [p1, p2, p3] = cols(P, p0),
+    [q1, q2, q3] = cols(Q, q0);
+  mp.set(p1.x, p2.x, p3.x, p1.y, p2.y, p3.y, p1.z, p2.z, p3.z);
+  mq.set(q1.x, q2.x, q3.x, q1.y, q2.y, q3.y, q1.z, q2.z, q3.z);
+  if (Math.abs(mp.determinant()) < 1e-15) return null;
+  const A = mq.multiply(mp.invert()),
+    e = A.elements;
+  const t = q0.clone().sub(p0.clone().applyMatrix3(A));
+  const m = new THREE.Matrix4().set(e[0], e[3], e[6], t.x, e[1], e[4], e[7], t.y, e[2], e[5], e[8], t.z, 0, 0, 0, 1);
+  // overenie na všetkých vrcholoch
+  ref.computeBoundingSphere();
+  const tol = 1e-5 * Math.max(1, ref.boundingSphere.radius),
+    v = new THREE.Vector3();
+  for (let i = 0; i < a.count; i++) if (v.fromBufferAttribute(a, i).applyMatrix4(m).distanceTo(Q(i)) > tol) return null;
+  return m;
+}
+
 // valce s počtom segmentov podľa skutočného obvodu (najdlhšia hrana maxEdge v jednotkách scény);
-// malé skrutky a čapy nepotrebujú 64 – 96 segmentov
+// malé skrutky a čapy nepotrebujú 64 – 96 segmentov. Transformácia geometrie (otočenie, posun) sa zachová;
+// valec, ktorého vrcholy už s parametrami nesúhlasia inak než afinne, sa nemení.
 export function simplifyCylinders(root, maxEdge = 0.1) {
   root.updateMatrixWorld(true);
   const cache = new Map(),
@@ -270,22 +313,27 @@ export function simplifyCylinders(root, maxEdge = 0.1) {
     );
     if (seg >= p.radialSegments) return;
     const key = `${g.uuid}|${seg}`;
-    if (!cache.has(key))
-      cache.set(
-        key,
+    if (!cache.has(key)) {
+      const mk = (n) =>
         new THREE.CylinderGeometry(
           p.radiusTop,
           p.radiusBottom,
           p.height,
-          seg,
+          n,
           p.heightSegments,
           p.openEnded,
           p.thetaStart,
           p.thetaLength,
-        ),
-      );
-    const before = g.index ? g.index.count : g.attributes.position.count,
-      ng = cache.get(key);
+        );
+      const ref = mk(p.radialSegments),
+        m = cylinderTransform(ref, g);
+      ref.dispose();
+      const ng = m ? mk(seg).applyMatrix4(m) : null;
+      cache.set(key, ng);
+    }
+    const ng = cache.get(key);
+    if (!ng) return;
+    const before = g.index ? g.index.count : g.attributes.position.count;
     saved += (before - ng.index.count) / 3;
     o.geometry = ng;
   });
@@ -320,7 +368,17 @@ export function collectObjects(value, out = new Set(), depth = 0, seen = new Set
 // Pred každým vykreslením sa skontrolujú zmeny: pohnutý uzol sa stane kotvou, pohnutá sieť sa už nezlučuje
 // a dotknuté siete sa o chvíľu zlúčia znova (učenie počas behu – stačí niekoľko pohybov osí a dverí).
 // refs: siete, na ktoré kód odkazuje (stavba modelu…), sa nezlučujú – kód ich pravdepodobne mení.
-export function optimizeMachine({ root, scene, renderer, shadowMin = 0.25, refs = null, controls = null }) {
+// keepParts: časti (userData.part), ktorých siete sa nikdy nezlučujú – obrobky sa prestavujú a exportujú do STEP.
+export const WORKPIECE_PARTS = new Set(['obrobok', 'plech', 'profil', 'pas', 'zvarenec']);
+export function optimizeMachine({
+  root,
+  scene,
+  renderer,
+  shadowMin = 0.25,
+  refs = null,
+  controls = null,
+  keepParts = WORKPIECE_PARTS,
+}) {
   // ?noopt vypne optimalizáciu (porovnanie vzhľadu a výkonu)
   const off = (() => {
     try {
@@ -345,6 +403,7 @@ export function optimizeMachine({ root, scene, renderer, shadowMin = 0.25, refs 
   const anchorOf = (o) => {
     let p = o.parent;
     while (p && p !== root && !dynamic.has(p) && !(p.userData && p.userData.part)) p = p.parent;
+    for (let q = p; q && q !== root; q = q.parent) if (keepParts.has(q.userData?.part)) return null;
     return p || root;
   };
   const passes = [mergeStaticMeshes(root, { anchorOf, skip })];

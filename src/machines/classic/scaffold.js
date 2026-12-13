@@ -8,6 +8,7 @@ import { createMachineWorkInspect } from '../../core/machineWorkInspect';
 import { createInspector } from '../../core/inspector';
 import { baseMats, createLamp, makeKit, std } from '../../core/kit';
 import { makeDetail } from '../../core/detail';
+import { optimizeMachine } from '../../core/sceneOptimize';
 import { createStage } from '../../core/stage';
 import { createSound } from '../../core/sound';
 import { exportStep } from '../../core/step';
@@ -143,6 +144,8 @@ export function createClassicScene({
       return exportStep(m.workObj());
     };
   insp.goView('celok', true);
+  // zlúčenie statických sietí, menej vrhačov tieňa a jednoduchšie malé valce (?noopt vypne); čo sa hýbe, sa naučí za behu
+  const sceneOpt = optimizeMachine({ root, scene, renderer, refs: { m, G }, controls: ctrl });
   let raf,
     last = performance.now(),
     teleT = 0;
@@ -170,7 +173,7 @@ export function createClassicScene({
   };
   raf = requestAnimationFrame(loop);
   try {
-    if (debugKey && /[?&]debug/.test(window.location.search)) window[debugKey] = { c, st, ctx, m };
+    if (debugKey && /[?&]debug/.test(window.location.search)) window[debugKey] = { c, st, ctx, m, sceneOpt };
   } catch (err) {
     /* ignorované */
   }
