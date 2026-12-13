@@ -376,7 +376,10 @@ function PrefBar({ sound = true }) {
         value={prefs.lang}
         options={[
           ['sk', 'SK'],
+          ['cs', 'CS'],
           ['en', 'EN'],
+          ['de', 'DE'],
+          ['hu', 'HU'],
         ]}
         onChange={(v) => setPref('lang', v)}
       />

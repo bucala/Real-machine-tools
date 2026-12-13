@@ -1,6 +1,6 @@
 // Hlavné menu, výber stroja a smerovanie podľa URL (#sustruh, #freza, …).
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { L, PREFS, PrefsCtx } from './core/i18n';
+import { L, PREFS, PrefsCtx, loadLang } from './core/i18n';
 import { setSoundOn } from './core/sound';
 import {
   BandSawArt,
@@ -1259,6 +1259,8 @@ function App() {
       /* ignorované */
     }
     if (k === 'sound') setSoundOn(v);
+    // slovník sa načíta na pozadí; po načítaní sa texty prekreslia
+    if (k === 'lang') loadLang(v).then(() => setPrefs({ ...PREFS }));
   };
   useEffect(() => {
     const sync = () => {

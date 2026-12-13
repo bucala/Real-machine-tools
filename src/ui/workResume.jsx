@@ -3,7 +3,7 @@
 // Ukladá sa pri skrytí karty, zatvorení stránky, návrate do menu a každých 20 s – ale len ak sa stav od
 // otvorenia stroja zmenil, aby otvorenie a zatvorenie neprepísalo staršiu rozpracovanú prácu.
 import { useEffect, useRef, useState } from 'react';
-import { L } from '../core/i18n';
+import { L, LOCALE } from '../core/i18n';
 import { clearWork, loadWork, saveWork } from '../core/workSession';
 
 export function WorkResume({ machine, apiRef, skip = false }) {
@@ -59,7 +59,7 @@ export function WorkResume({ machine, apiRef, skip = false }) {
         {note}
       </p>
     ) : null;
-  const when = new Date(saved.savedAt).toLocaleString(L('sk-SK', 'en-GB'), {
+  const when = new Date(saved.savedAt).toLocaleString(LOCALE(), {
     day: 'numeric',
     month: 'numeric',
     hour: '2-digit',

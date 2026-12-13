@@ -1,7 +1,7 @@
 // Prezentačné okno pre projektor alebo druhý monitor: živý obraz 3D scény (canvas.captureStream) a veľké
 // údaje – stroj, úloha, odčítanie DRO a posledné hlásenie. Funguje offline v tom istom prehliadači; okno sa
 // po prepnutí stroja samo napojí na novú scénu. Laserové ukazovátko = kurzor myši v okne prezentácie.
-import { L } from '../core/i18n';
+import { L, PREFS } from '../core/i18n';
 
 let win = null,
   timer = 0;
@@ -62,7 +62,7 @@ export function openPresenter() {
       dot = d.getElementById('dot');
     if (dot.dataset.ready) return true;
     dot.dataset.ready = '1';
-    d.documentElement.lang = L('sk', 'en');
+    d.documentElement.lang = PREFS.lang;
     d.title = `${L('Prezentácia', 'Presentation')} · Real machine tools`;
     d.getElementById('hint').textContent = L(
       'Klik = celá obrazovka · myš = laserové ukazovátko · stroj sa ovláda v hlavnom okne',

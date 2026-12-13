@@ -1,6 +1,6 @@
 // Spoločné nástroje panelu: kalkulačka rezných podmienok, úlohy s kontrolou, kontrola BOZP, uloženie a export obrobku.
 import { useEffect, useRef, useState } from 'react';
-import { L, RPM } from '../core/i18n';
+import { L, RPM, LOCALE } from '../core/i18n';
 import { logNear } from '../core/util';
 import { Seg, SegRow } from './common';
 import { buildProtocol, grade, score } from './protocol';
@@ -362,7 +362,7 @@ function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup,
         pct: r.pct,
         grade: r.grade,
         secs: r.secs,
-        date: new Date().toLocaleDateString(L('sk-SK', 'en-GB')),
+        date: new Date().toLocaleDateString(LOCALE()),
         sum: r.sum,
       }),
       `osvedcenie-${machine}-${stamp}.html`,
@@ -416,7 +416,7 @@ function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup,
       secs,
       user: userName.trim(),
       url,
-      date: now2.toLocaleString(L('sk-SK', 'en-GB')),
+      date: now2.toLocaleString(LOCALE()),
     });
     download(new Blob([html], { type: 'text/html;charset=utf-8' }), `protokol-${machine}-${id}-${stampOf(now2)}.html`);
     setNote(

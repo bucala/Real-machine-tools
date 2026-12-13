@@ -14,7 +14,7 @@ const files = [];
   for (const f of readdirSync(d)) {
     const p = `${d}/${f}`;
     if (statSync(p).isDirectory()) {
-      if (f !== 'assets') walk(p);
+      if (f !== 'assets' && f !== 'lang') walk(p); // lang/ = slovníky CS / HU / DE
     } else if (/\.(jsx?|mjs)$/.test(f)) files.push(p);
   }
 })(new URL('../src', import.meta.url).pathname);
