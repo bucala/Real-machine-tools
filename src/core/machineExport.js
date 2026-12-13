@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const WORKPIECES = new Set(['obrobok', 'plech', 'profil', 'pas', 'zvarenec']);
+const WORKPIECES = new Set(['obrobok', 'plech', 'profil', 'pas', 'zvarenec']); // rovnako ako WORKPIECE_PARTS v sceneOptimize.js
 export const modelFilename = (name) =>
   (name || 'machine')
     .normalize('NFKD')

@@ -5,6 +5,17 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md) a
 [docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md).
 
+## 13. 12. 2026
+
+- Výkon: optimalizácia scény (zlučovanie statických sietí, menej vrhačov tieňa, jednoduchšie malé valce) zapojená
+  v spoločnom jadre `classic/scaffold.js`, teda pre 13 strojov – PRISMO, INTEGREX, Agie CUT F 600, Amada a klasické
+  stroje (FGU, FNK, SK 12, BN 102, BBJ 6, HOV 25, BBT 350, ARG 200, buchar). Najviac vykreslení na snímku (vrátane
+  tieňov): INTEGREX 1 886 → 392, Agie 598 → 175, Amada 588 → 219, PRISMO 551 → 203, klasické stroje približne o 45 – 60 %
+  menej. Vzhľad je zhodný s `?noopt` (rozdiel pod 0,1 % pixelov).
+- Oprava optimalizácie: zjednodušenie valcov zachová otočenie a posun zapečené v geometrii (`kit.cylX` / `cylZ`); predtým
+  by sa takéto valce otočili do zvislej polohy. Obrobky (`obrobok`, `plech`, `profil`, `pas`, `zvarenec`) sa nezlučujú
+  a export STEP vynecháva zlúčené siete, aby sa diely neexportovali dvakrát.
+
 ## 3. 12. 2026
 
 - MAZAK INTEGREX: zadná stena pracovného priestoru ako sendvič (čierna nosná vrstva, brúsené nerezové panely so škárami
