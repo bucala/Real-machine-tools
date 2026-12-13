@@ -22,6 +22,8 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 - LOD: drobné diely menšie ako 1,5 px sa nevykresľujú (`?nolod` vypne); meranie výkonu ukazuje ich počet.
 - Jazyky čeština, maďarčina a nemčina: preložené rozhranie, menu a nové funkcie; texty strojov mimo slovníka sa
   zobrazia po slovensky (CS) alebo po anglicky (HU, DE). Údržba slovníkov: `npm run i18n`.
+- README: jazyky v hlavičke, rýchly štart s dielňou, skúškou a súbormi úloh / výsledkov, prezentácia a AR / VR
+  v ovládaní, jednoduchý CAM pri Hermle a Röders, nové exporty; nový návod [docs/dielna.md](docs/dielna.md).
 - Výkon: optimalizácia scény (zlučovanie statických sietí, menej vrhačov tieňa, jednoduchšie malé valce) zapojená
   v spoločnom jadre `classic/scaffold.js`, teda pre 13 strojov – PRISMO, INTEGREX, Agie CUT F 600, Amada a klasické
   stroje (FGU, FNK, SK 12, BN 102, BBJ 6, HOV 25, BBT 350, ARG 200, buchar). Najviac vykreslení na snímku (vrátane
