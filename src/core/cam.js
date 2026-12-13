@@ -220,7 +220,7 @@ const f3 = (v) => {
   const s = (Math.round(v * 1000) / 1000).toFixed(3).replace(/\.?0+$/, '');
   return s === '-0' ? '0' : s.includes('.') ? s : `${s}.`;
 };
-// op = { side: 'out'|'in'|'on', toolD, depth, step, feed, plunge, rpm, safe, tool }
+// op = { side: 'out'|'in'|'on' (pri gcode aj 'auto' – strana je v kontúre: c.side), toolD, depth, step, feed, plunge, rpm, safe, tool }
 export function toolpath(contour, op) {
   const r = op.toolD / 2;
   let pts = contour.pts.slice();
@@ -242,7 +242,7 @@ export function toolpath(contour, op) {
 export function gcode(contours, op) {
   const lines = [
     '%',
-    `O${op.prog || 2000} (CAM ${op.side === 'in' ? 'VNUTORNA' : op.side === 'on' ? 'PO CIARE' : 'VONKAJSIA'} KONTURA)`,
+    `O${op.prog || 2000} (CAM ${op.side === 'auto' ? 'OBRYS A OTVORY' : op.side === 'in' ? 'VNUTORNA KONTURA' : op.side === 'on' ? 'PO CIARE' : 'VONKAJSIA KONTURA'})`,
     `(T${op.tool || 2} D=${f3(op.toolD)} CR=0. - flat end mill)`,
     'N10 G90 G94 G17 G21 G40 G49 G80',
     'N20 G54',
@@ -256,7 +256,7 @@ export function gcode(contours, op) {
   for (let z = step; z < depth - 1e-9; z += step) zs.push(-z);
   zs.push(-depth);
   contours.forEach((c, ci) => {
-    const tp = toolpath(c, op);
+    const tp = toolpath(c, c.side ? { ...op, side: c.side } : op); // kontúra môže mať vlastnú stranu
     warn.push(...tp.warn);
     if (tp.pts.length < 2) return;
     const s = tp.pts[0];

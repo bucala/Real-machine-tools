@@ -2982,3 +2982,34 @@ html[data-mode='modern'][data-machine='shuangli'] {
   overflow-x: auto;
   max-width: 100%;
 }
+
+/* jednoduchý CAM */
+.ws-cam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+}
+.ws-cam-f {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.ws-cam-f input,
+.ws-cam-f select {
+  width: 100%;
+}
+.ws-cam-pts {
+  width: 100%;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.ws-cam-view {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
