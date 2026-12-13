@@ -83,6 +83,7 @@ const AgieSimulator = lazy(() => import('./machines/agie'));
 const SvSimulator = lazy(() => import('./machines/lathe').then((m) => ({ default: m.SvSimulator })));
 const BandSawSimulator = lazy(() => import('./machines/saw'));
 const WeldingSimulator = lazy(() => import('./machines/weld'));
+const WorkshopPage = lazy(() => import('./ui/workshopPage'));
 const MigSimulator = lazy(() => import('./machines/weld').then((m) => ({ default: m.MigSimulator })));
 
 function SimLoading() {
@@ -1078,6 +1079,14 @@ function Menu({ onOpen }) {
           </span>
           <span className="modern-banner-cta">{L('Otvoriť →', 'Open →')}</span>
         </button>
+        <div className="flex flex-wrap gap-3 mt-4">
+          <button type="button" className="btn" onClick={() => onOpen('dielna')}>
+            {L('Výrobná linka: časy, úzke miesto, cena za kus', 'Production line: times, bottleneck, cost per piece')}
+          </button>
+          <button type="button" className="btn" onClick={() => onOpen('dielna/vysledky')}>
+            {L('Výsledky používateľov zo súborov', 'User results from files')}
+          </button>
+        </div>
         <h2 className="sec-title" style={{ fontSize: 15, marginTop: 34 }}>
           {L('Konvenčné stroje', 'Conventional machines')}
         </h2>
@@ -1322,6 +1331,15 @@ function App() {
             <m.Comp lang={prefs.lang} params={params} onBack={() => go(mm ? 'moderne' : '')} />
           </Suspense>
         </SimBoundary>
+      ) : mid === 'dielna' ? (
+        <Suspense fallback={<SimLoading />}>
+          <WorkshopPage
+            onBack={() => go('')}
+            tab={query === 'vysledky' ? 'vysledky' : 'linka'}
+            onTab={(t) => go(t === 'vysledky' ? 'dielna/vysledky' : 'dielna')}
+            machines={[...MACHINES, ...MODERN].filter((x) => !x.hidden).map((x) => ({ id: x.id, name: x.t().name }))}
+          />
+        </Suspense>
       ) : modernMenu ? (
         <ModernMenu onOpen={go} onBack={() => go('')} />
       ) : (
