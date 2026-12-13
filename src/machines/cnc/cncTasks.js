@@ -16,7 +16,7 @@ const head = (o, title) => [
 ];
 const end = ['M5 M9', 'G53 G0 Z0.', 'M30', '%'];
 export const CNC_TASK_PROGRAMS = {
-  // neúplný program: kapsa je len 30 × 20 a 2,5 mm hlboká – žiak ju má doplniť na 40 × 30 × 5
+  // neúplný program: kapsa je len 30 × 20 a 2,5 mm hlboká – používateľ ju má doplniť na 40 × 30 × 5
   kapsa: [
     ...head(2001, 'KAPSA 40 X 30 HL. 5 - DOPLN'),
     '(ZADANIE: kapsa 40 x 30 mm, hlbka 5 mm, stred v G54)',

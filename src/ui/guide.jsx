@@ -1,5 +1,5 @@
 // Sprievodca „krok za krokom“ pre začiatočníkov: jeden krok naraz, zvýraznený diel v scéne a ovládací prvok
-// v paneli; krok sa splní sám, keď to stav stroja potvrdí (done), informačný krok potvrdí žiak tlačidlom „Ďalej“.
+// v paneli; krok sa splní sám, keď to stav stroja potvrdí (done), informačný krok potvrdí používateľ tlačidlom „Ďalej“.
 // Krok: { title, text, part?: kľúč dielu, param?: popis ovládača (data-param), button?: text tlačidla,
 //         done?: (ui, tele, start) => bool – start = { ui, tele } pri začiatku kroku }
 import { useEffect, useRef, useState } from 'react';

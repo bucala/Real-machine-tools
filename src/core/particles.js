@@ -16,9 +16,12 @@ function createParticles(scene, geo, mat, n, shadow = true) {
   for (let i = 0; i < n; i++)
     list.push({ m: new THREE.Object3D(), v: new THREE.Vector3(), w: new THREE.Vector3(), life: 0, rest: false, g: 14 });
   let idx = 0;
-  const spawn = (p, v, life, g = 14, spin = 20, tag = 0) => {
+  // scale = [x, y, z] mení tvar častice (napr. dlhá stužková / lámaná trieska), inak 1
+  const spawn = (p, v, life, g = 14, spin = 20, tag = 0, scale = null) => {
     const ch = list[idx++ % n];
     ch.m.position.copy(p);
+    if (scale) ch.m.scale.set(scale[0], scale[1], scale[2]);
+    else ch.m.scale.set(1, 1, 1);
     ch.v.copy(v);
     ch.w.set(Math.random() * spin, Math.random() * spin, Math.random() * spin);
     Object.assign(ch, { life, g, rest: false, tag });

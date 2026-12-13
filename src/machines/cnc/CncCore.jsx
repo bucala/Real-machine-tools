@@ -20,6 +20,7 @@ import {
 } from '../../ui/common';
 import { MODELS } from './kin';
 import { SAMPLES } from './programs';
+import { CamPanel } from '../../ui/camPanel';
 import { MATERIALS } from './tooling';
 import { createCncScene } from './cncScene';
 import { HmiFullscreen } from '../../ui/hmiFullscreen';
@@ -1339,6 +1340,16 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 </div>
               </SectionInfo>
             </div>
+            <CamPanel
+              tools={tools}
+              blank={{ x: ui.sx, y: ui.sy, z: ui.sz }}
+              onLoad={(txt) => {
+                if (ctl.current.running) return false;
+                setProgId('');
+                setText(txt);
+                return true;
+              }}
+            />
           </div>
 
           <ViewSection

@@ -1,28 +1,18 @@
 // Spoločné nástroje panelu: kalkulačka rezných podmienok, úlohy s kontrolou, kontrola BOZP, uloženie a export obrobku.
 import { useEffect, useRef, useState } from 'react';
-import { L, RPM } from '../core/i18n';
+import { L, RPM, LOCALE } from '../core/i18n';
 import { logNear } from '../core/util';
 import { Seg, SegRow } from './common';
-import { buildProtocol, score } from './protocol';
+import { buildProtocol, grade, score } from './protocol';
+import { BadgeRow, Workshop, award, buildCertificate, readJsonFiles, saveFile } from './workshop';
+import { applyCustom, buildResult, fromB64Url, toB64Url, validateTask } from '../core/taskFile';
+import { overdue } from '../core/maintenance';
+import { MATERIALS, VC, nFromVc, vcFromN } from '../core/process';
 
 const fmt = (v, d = 1) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
 
 // ---------- rezné podmienky ----------
-// odporúčaná rezná rýchlosť vc v m/min podľa obrábaného materiálu a materiálu nástroja (orientačné hodnoty pre výučbu)
-const VC = {
-  steel: { hss: [20, 30], sk: [120, 180] },
-  brass: { hss: [50, 80], sk: [150, 250] },
-  alu: { hss: [100, 200], sk: [250, 450] },
-  wood: { hss: [600, 1500], sk: [600, 1500] },
-};
-const MAT_NAMES = () => ({
-  steel: L('oceľ', 'steel'),
-  brass: L('mosadz', 'brass'),
-  alu: L('hliník', 'aluminium'),
-  wood: L('drevo', 'wood'),
-});
-const nFromVc = (vc, d) => (1000 * vc) / (Math.PI * d);
-const vcFromN = (n, d) => (Math.PI * d * n) / 1000;
+const MAT_NAMES = MATERIALS;
 
 // D = priemer obrobku (sústruh) alebo nástroja (fréza, vŕtačka) v mm; speeds = stupne prevodovky
 function CutCalc({ D, mat, speeds, rpm, locked, onApply, what }) {
@@ -37,7 +27,7 @@ function CutCalc({ D, mat, speeds, rpm, locked, onApply, what }) {
   const vcNow = vcFromN(rpm, D),
     ok = vcNow >= lo * 0.9 && vcNow <= hi * 1.1;
   return (
-    <div className="desc" style={{ marginTop: 6 }}>
+    <div className="desc cutcalc" style={{ marginTop: 6 }}>
       <div className="flex items-center justify-between gap-2 mb-1">
         <b className="text-sm">{L('Rezné podmienky', 'Cutting data')}</b>
         <Seg
@@ -173,7 +163,7 @@ function SafetyGate({ active, ui, set, runKey, items, onConfirm, apiRef }) {
 
 // ---------- úlohy s kontrolou ----------
 // task = { id, title(), desc(), drawing?(), setup?, checks(m) → [{ label, ok, actual }] }; measure() vráti údaje stroja
-const STUDENT_KEY = 'rmt-student';
+const USER_KEY = 'rmt-student'; // meno používateľa do protokolu (pôvodný kľúč zostáva kvôli uloženým menám)
 const snapUrl = (api) =>
   new Promise((res) => {
     if (!api.snapshot) {
@@ -195,8 +185,31 @@ const snapUrl = (api) =>
       res(null);
     }
   });
-function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }) {
-  const first = params && params.uloha && tasks.find((t) => t.id === params.uloha) ? params.uloha : '';
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const stampOf = (now) =>
+  `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+// skúškový režim skryje sprievodcu a odporúčania (CSS podľa data-exam na <html>)
+const setExamFlag = (on) => {
+  try {
+    if (on) document.documentElement.dataset.exam = '1';
+    else delete document.documentElement.dataset.exam;
+  } catch (err) {
+    /* ignorované */
+  }
+};
+function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup, safety }) {
+  // vlastná úloha zadávateľa z odkazu #stroj/zadanie=… alebo zo súboru
+  const [customs, setCustoms] = useState(() => {
+    const c = params && params.zadanie ? fromB64Url(params.zadanie) : null;
+    const t = c && !validateTask(c).length && c.machine === machine ? applyCustom(builtIn, c) : null;
+    return t ? [t] : [];
+  });
+  const tasks = [...builtIn, ...customs];
+  const first = customs[0]
+    ? customs[0].id
+    : params && params.uloha && builtIn.find((t) => t.id === params.uloha)
+      ? params.uloha
+      : '';
   const [id, setId] = useState(first),
     [t0, setT0] = useState(() => (first ? Date.now() : 0)),
     [now, setNow] = useState(0);
@@ -204,17 +217,28 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
     [result, setResult] = useState(null),
     [warns, setWarns] = useState(0),
     [note, setNote] = useState('');
-  const [student, setStudent] = useState(() => {
+  const [userName, setUserName] = useState(() => {
     try {
-      return localStorage.getItem(STUDENT_KEY) || '';
+      return localStorage.getItem(USER_KEY) || '';
     } catch (err) {
       return '';
     }
   });
   const rootRef = useRef(null),
-    drawRef = useRef(null);
+    drawRef = useRef(null),
+    reports = useRef({});
   const [bozp, setBozp] = useState(!!first);
   const task = tasks.find((t) => t.id === id);
+  const custom = task && task.custom;
+  const [examSel, setExamSel] = useState(false),
+    [limitSel, setLimitSel] = useState(0),
+    [fresh, setFresh] = useState([]);
+  const exam = !!(custom ? custom.exam : examSel) && !!task;
+  const limit = custom && custom.timeLimit ? custom.timeLimit * 60 : exam && limitSel ? limitSel * 60 : 0;
+  useEffect(() => {
+    setExamFlag(exam && !result);
+    return () => setExamFlag(false);
+  }, [exam, !!result]);
   // živé meranie a čas
   useEffect(() => {
     if (!task) return undefined;
@@ -243,19 +267,107 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
     setResult(null);
     setWarns(0);
     setBozp(!!nid);
+    setFresh([]);
+    reports.current = {};
   };
   const checks = task && m ? task.checks(m) : [];
   const secs = t0 ? Math.max(0, Math.round(((result ? result.at : now) - t0) / 1000)) : 0;
+  const left = limit ? Math.max(0, limit - secs) : 0;
   const evaluate = () => {
-    setResult({ at: Date.now(), ...score(checks, warns) });
+    const sc = score(checks, warns);
+    // povinný postup a upnutie znížia hodnotenie, ak chýbajú alebo sú zlé (do 15 % každé)
+    let pct = sc.pct;
+    const R = reports.current;
+    if (custom && custom.plan) pct -= R.plan ? (15 * (100 - R.plan.pct)) / 100 : 15;
+    if (custom && custom.clamp) pct -= R.clamp && R.clamp.ok ? 0 : 15;
+    pct = Math.max(0, pct);
+    const res = { at: Date.now(), ...sc, pct, grade: grade(pct) };
+    setResult(res);
+    const tSec = Math.max(0, Math.round((res.at - t0) / 1000));
+    const ids = ['first'];
+    if (res.pct >= 99.9 && warns === 0) ids.push('flawless');
+    if (exam && res.grade <= 2) ids.push('exam');
+    if (limit && tSec <= limit / 2 && res.pct >= 90) ids.push('fast');
+    if (R.plan && R.plan.pct >= 99.9) ids.push('plan');
+    if (R.gauges && R.gauges.n && R.gauges.read === R.gauges.n && R.gauges.verdict === R.gauges.n) ids.push('metro');
+    if (R.diag && R.diag.pts >= 80) ids.push('diag');
+    if (!overdue(machine).length) ids.push('maint');
+    setFresh(award(ids));
   };
-  const onStudent = (v) => {
-    setStudent(v);
+  useEffect(() => {
+    if (limit && task && !result && left === 0 && secs > 0) evaluate();
+  }, [left === 0]);
+  const onUserName = (v) => {
+    setUserName(v);
     try {
-      localStorage.setItem(STUDENT_KEY, v);
+      localStorage.setItem(USER_KEY, v);
     } catch (err) {
       /* ignorované */
     }
+  };
+  const openCustom = (c) => {
+    const t = applyCustom(builtIn, c);
+    if (!t) return false;
+    setCustoms((cs) => [...cs.filter((x) => x.id !== t.id), t]);
+    start(t.id);
+    return true;
+  };
+  const importTask = async (files) => {
+    const [f] = await readJsonFiles(files);
+    const c = f && f.data;
+    const errs = validateTask(c);
+    if (errs.length || c.machine !== machine || !openCustom(c))
+      setNote(
+        errs[0] ||
+          L(
+            `Úloha je pre iný stroj (${c && c.machine}) alebo chýba jej vzorová úloha.`,
+            `The task is for another machine (${c && c.machine}) or its template is missing.`,
+          ),
+      );
+  };
+  const resultFile = () => {
+    const now2 = new Date();
+    const r = buildResult({
+      machine,
+      task: id,
+      title: task.title(),
+      user: userName.trim(),
+      date: now2.toISOString(),
+      mode: exam ? 'exam' : 'practice',
+      secs,
+      warns,
+      pct: result.pct,
+      grade: result.grade,
+      checks,
+      plan: reports.current.plan || null,
+      diag: reports.current.diag || null,
+      clamp: reports.current.clamp || null,
+      gauges: reports.current.gauges || null,
+    });
+    return { r, stamp: stampOf(now2) };
+  };
+  const saveResult = () => {
+    const { r, stamp } = resultFile();
+    saveFile(JSON.stringify(r, null, 2), `vysledok-${machine}-${id}-${stamp}.rmt-vysledok.json`);
+  };
+  const certificate = () => {
+    const { r, stamp } = resultFile();
+    const aside = (rootRef.current && rootRef.current.closest('aside')) || document;
+    const h = aside.querySelector('h1.app-title');
+    saveFile(
+      buildCertificate({
+        user: r.user,
+        machine: h ? h.textContent.trim() : machine,
+        task: r.title,
+        pct: r.pct,
+        grade: r.grade,
+        secs: r.secs,
+        date: new Date().toLocaleDateString(LOCALE()),
+        sum: r.sum,
+      }),
+      `osvedcenie-${machine}-${stamp}.html`,
+      'text/html',
+    );
   };
   // protokol: zadanie, výkres, nastavenie z panela (data-param), údaje stroja, merania s odchýlkami, snímka a hodnotenie
   const exportProtocol = async () => {
@@ -265,7 +377,7 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
       const e = aside.querySelector(sel);
       return e ? e.textContent.trim() : '';
     };
-    const params = Array.from(aside.querySelectorAll('[data-param]'))
+    const params2 = Array.from(aside.querySelectorAll('[data-param]'))
       .filter((e) => !root.contains(e) && e.dataset.val)
       .map((e) => {
         const sec = e.closest('.sec'),
@@ -284,8 +396,10 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
     } catch (err) {
       /* ignorované */
     }
-    const now = new Date(),
-      url = `${window.location.origin}${window.location.pathname}#${machine}/uloha=${id}`;
+    const now2 = new Date(),
+      url = custom
+        ? `${window.location.origin}${window.location.pathname}#${machine}/zadanie=${toB64Url(custom)}`
+        : `${window.location.origin}${window.location.pathname}#${machine}/uloha=${id}`;
     const html = buildProtocol({
       machine,
       title: txt('h1.app-title'),
@@ -295,17 +409,16 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
       desc: task.desc(),
       svg: sv ? sv.outerHTML : '',
       shot,
-      params,
+      params: params2,
       dro,
       checks: mm ? task.checks(mm) : checks,
       warns,
       secs,
-      student: student.trim(),
+      user: userName.trim(),
       url,
-      date: now.toLocaleString(L('sk-SK', 'en-GB')),
+      date: now2.toLocaleString(LOCALE()),
     });
-    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-    download(new Blob([html], { type: 'text/html;charset=utf-8' }), `protokol-${machine}-${id}-${stamp}.html`);
+    download(new Blob([html], { type: 'text/html;charset=utf-8' }), `protokol-${machine}-${id}-${stampOf(now2)}.html`);
     setNote(
       L(
         'Protokol sa sťahuje – otvor ho v prehliadači, dá sa vytlačiť alebo uložiť ako PDF.',
@@ -314,22 +427,78 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
     );
     setTimeout(() => setNote(''), 7000);
   };
+  const hide = exam && !result; // počas skúšky sa priebežné splnenie požiadaviek nezobrazuje
   return (
     <div className="sec" ref={rootRef}>
       <h2 className="sec-title mb-2">{L('Úlohy', 'Exercises')}</h2>
       <label className="sr-only" htmlFor={`task-${machine}`}>
         {L('Úloha', 'Exercise')}
       </label>
-      <select id={`task-${machine}`} className="sel mb-2" value={id} onChange={(e) => start(e.target.value)}>
+      <select
+        id={`task-${machine}`}
+        className="sel mb-2"
+        value={id}
+        onChange={(e) => start(e.target.value)}
+        disabled={exam && !result && !!t0}
+      >
         <option value="">{L('Voľná práca bez úlohy', 'Free work, no exercise')}</option>
         {tasks.map((t) => (
           <option key={t.id} value={t.id}>
+            {t.custom ? '★ ' : ''}
             {t.title()}
           </option>
         ))}
       </select>
+      <div className="flex gap-1 flex-wrap items-center mb-1">
+        <label className="btn ws-mini ws-file">
+          {L('Načítať úlohu zo súboru', 'Load task from file')}
+          <input type="file" accept=".json,application/json" onChange={(e) => importTask(e.target.files)} />
+        </label>
+        {!custom && (
+          <>
+            <label className="text-xs flex gap-1 items-center">
+              <input
+                type="checkbox"
+                checked={examSel}
+                onChange={(e) => setExamSel(e.target.checked)}
+                disabled={!!t0 && !result}
+              />
+              {L('Skúška', 'Exam')}
+            </label>
+            {examSel && (
+              <select
+                className="sel ws-inline"
+                value={limitSel}
+                onChange={(e) => setLimitSel(+e.target.value)}
+                aria-label={L('Časový limit', 'Time limit')}
+                disabled={!!t0 && !result}
+              >
+                <option value={0}>{L('bez limitu', 'no limit')}</option>
+                {[5, 10, 15, 20, 30, 45, 60].map((v) => (
+                  <option key={v} value={v}>
+                    {v} min
+                  </option>
+                ))}
+              </select>
+            )}
+          </>
+        )}
+      </div>
+      <BadgeRow fresh={fresh} />
       {task && (
         <>
+          {exam && (
+            <div className="msg msg-warn" role="note">
+              <span className="lamp" />
+              <span>
+                {L(
+                  'Skúškový režim: bez sprievodcu a odporúčaní, požiadavky sa vyhodnotia až po odovzdaní.',
+                  'Exam mode: no guide or recommendations, requirements are assessed only on submission.',
+                )}
+                {custom && custom.assigner ? ` ${L('Zadávateľ', 'Assigner')}: ${custom.assigner}.` : ''}
+              </span>
+            </div>
+          )}
           <div className="desc" style={{ marginTop: 4 }}>
             <div className="text-sm" style={{ lineHeight: 1.45 }}>
               {task.desc()}
@@ -350,17 +519,18 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
               <li
                 key={i}
                 className="flex justify-between gap-2"
-                style={{ color: c.ok ? 'var(--accent)' : 'var(--muted)' }}
+                style={{ color: !hide && c.ok ? 'var(--accent)' : 'var(--muted)' }}
               >
                 <span>
-                  {c.ok ? '✓' : '○'} {c.label}
+                  {hide ? '•' : c.ok ? '✓' : '○'} {c.label}
                 </span>
-                <span className="tnum">{c.actual}</span>
+                {!hide && <span className="tnum">{c.actual}</span>}
               </li>
             ))}
           </ul>
           <div className="text-xs muted mt-2 tnum">
-            {L('Čas', 'Time')} {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} ·{' '}
+            {L('Čas', 'Time')} {mmss(secs)}
+            {limit ? ` / ${mmss(limit)} · ${L('zostáva', 'left')} ${mmss(left)}` : ''} ·{' '}
             {L('varovania a kolízie', 'warnings and collisions')}: {warns}
           </div>
           {safety && (
@@ -378,13 +548,20 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
             </div>
           )}
           <div className="flex gap-2 mt-1">
-            <button type="button" className="btn active" style={{ flex: 1 }} onClick={evaluate}>
-              {L('Vyhodnotiť', 'Evaluate')}
+            <button
+              type="button"
+              className="btn active"
+              style={{ flex: 1 }}
+              onClick={evaluate}
+              disabled={exam && !!result}
+            >
+              {exam ? L('Odovzdať', 'Submit') : L('Vyhodnotiť', 'Evaluate')}
             </button>
             <button
               type="button"
               className="btn"
               onClick={exportProtocol}
+              disabled={hide}
               title={L(
                 'Stiahne protokol: zadanie, výkres, nastavenie stroja, namerané hodnoty a odchýlky, snímka a hodnotenie',
                 'Downloads a report: brief, drawing, machine settings, measured values and deviations, snapshot and assessment',
@@ -393,22 +570,17 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
               {L('Vyexportovať protokol', 'Export report')}
             </button>
           </div>
-          <label className="sr-only" htmlFor={`student-${machine}`}>
-            {L('Meno žiaka do protokolu', 'Student name for the report')}
+          <label className="sr-only" htmlFor={`user-${machine}`}>
+            {L('Meno používateľa do protokolu', 'User name for the report')}
           </label>
           <input
-            id={`student-${machine}`}
+            id={`user-${machine}`}
             className="sel mt-2"
             type="text"
-            value={student}
-            placeholder={L('Meno žiaka (do protokolu)', 'Student name (for the report)')}
-            onChange={(e) => onStudent(e.target.value)}
+            value={userName}
+            placeholder={L('Meno používateľa (do protokolu)', 'User name (for the report)')}
+            onChange={(e) => onUserName(e.target.value)}
           />
-          {note && (
-            <p className="text-xs mt-1 muted" role="status">
-              {note}
-            </p>
-          )}
           {result && (
             <div
               className={`msg ${result.grade <= 2 ? 'msg-run' : result.grade <= 3 ? 'msg-warn' : 'msg-danger'}`}
@@ -416,19 +588,56 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
             >
               <span className="lamp" />
               {L(
-                `Splnené ${result.ok} z ${result.total} požiadaviek, ${result.warns} varovaní, čas ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} – ${Math.round(result.pct)} %, známka ${result.grade}.`,
-                `${result.ok} of ${result.total} requirements met, ${result.warns} warnings, time ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} – ${Math.round(result.pct)} %, grade ${result.grade}.`,
+                `Splnené ${result.ok} z ${result.total} požiadaviek, ${result.warns} varovaní, čas ${mmss(secs)} – ${Math.round(result.pct)} %, známka ${result.grade}.`,
+                `${result.ok} of ${result.total} requirements met, ${result.warns} warnings, time ${mmss(secs)} – ${Math.round(result.pct)} %, grade ${result.grade}.`,
+              )}
+            </div>
+          )}
+          {result && (
+            <div className="flex gap-2 mt-1 flex-wrap">
+              <button
+                type="button"
+                className="btn"
+                onClick={saveResult}
+                title={L(
+                  'Súbor výsledku pre zadávateľa (s kontrolným súčtom)',
+                  'Result file for the assigner (with a checksum)',
+                )}
+              >
+                {L('Uložiť výsledok', 'Save result')}
+              </button>
+              {exam && result.grade <= 3 && (
+                <button type="button" className="btn" onClick={certificate}>
+                  {L('Osvedčenie', 'Certificate')}
+                </button>
               )}
             </div>
           )}
           {safety && <SafetyGate active={bozp} apiRef={apiRef} {...safety} />}
         </>
       )}
+      {note && (
+        <p className="text-xs mt-1 muted" role="status">
+          {note}
+        </p>
+      )}
+      <Workshop
+        machine={machine}
+        tasks={tasks}
+        apiRef={apiRef}
+        task={task}
+        checks={checks}
+        exam={exam && !result}
+        custom={custom}
+        onReport={(k, v) => {
+          reports.current[k] = v;
+        }}
+        onUseTask={openCustom}
+      />
     </div>
   );
 }
 
-// ---------- uloženie a export obrobku ----------
 function download(blob, name) {
   const url = URL.createObjectURL(blob),
     a = document.createElement('a');

@@ -119,6 +119,17 @@ function createSound(kind) {
       N.ho.connect(N.hlp);
       N.ho.start();
     }
+    if (P.cut) {
+      // chvenie: tónový piskot s rozkmitanou hlasitosťou (zvlnenie povrchu)
+      N.vg = gain();
+      N.vbp = filter('bandpass', 600, 8);
+      N.vbp.connect(N.vg);
+      N.vo = ctx.createOscillator();
+      N.vo.type = 'square';
+      N.vo.frequency.value = 600;
+      N.vo.connect(N.vbp);
+      N.vo.start();
+    }
     if (P.arc) {
       N.ag = gain();
       N.ahp = filter('highpass', 1400, 0.7);
@@ -128,8 +139,9 @@ function createSound(kind) {
     }
   };
   const to = (param, v, tc = 0.08) => param.setTargetAtTime(v, ctx.currentTime, tc);
-  // motor 0 – 1 (pomer k najvyšším otáčkam), cut 0 – 1 (intenzita rezu), on = transformátor pod napätím, arc = horí oblúk
-  const update = ({ motor = 0, cut = 0, on = false, arc = false } = {}) => {
+  // motor 0 – 1 (pomer k najvyšším otáčkam), cut 0 – 1 (intenzita rezu), on = transformátor pod napätím, arc = horí oblúk,
+  // chatter 0 – 1 (chvenie) s frekvenciou chatterHz
+  const update = ({ motor = 0, cut = 0, on = false, arc = false, chatter = 0, chatterHz = 600 } = {}) => {
     if (!PREFS.sound) return;
     build();
     if (!ctx || ctx.state !== 'running') return;
@@ -148,6 +160,11 @@ function createSound(kind) {
       const pulse = P.tooth ? 0.65 + 0.35 * Math.sin(now * TAU_ * P.tooth * Math.max(0.5, motor * 30)) : 1;
       to(N.cbp.frequency, P.cut * (0.75 + 0.5 * motor));
       to(N.cg.gain, cut * P.cutGain * pulse, 0.05);
+    }
+    if (N.vg) {
+      to(N.vo.frequency, chatterHz);
+      to(N.vbp.frequency, chatterHz);
+      to(N.vg.gain, chatter > 0 ? (0.03 + 0.08 * chatter) * (0.6 + 0.4 * Math.sin(now * TAU_ * 7)) : 0, 0.03);
     }
     if (N.hg) {
       to(N.hg.gain, on ? (arc ? 0.06 : 0.025) : 0, 0.1);

@@ -11,8 +11,10 @@ import '@fontsource/share-tech-mono/400.css';
 import './tailwind.css';
 import './app.css';
 import App from './App';
+import { PREFS, loadLang } from './core/i18n';
 
-createRoot(document.getElementById('root')).render(<App />);
+// slovník CS / HU / DE sa načíta pred prvým vykreslením (SK a EN sú priamo v kóde)
+loadLang(PREFS.lang).finally(() => createRoot(document.getElementById('root')).render(<App />));
 
 // offline režim: service worker si pri prvej návšteve uloží celú aplikáciu
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

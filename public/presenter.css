@@ -1,0 +1,94 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d100c;
+  color: #eef3ea;
+  font-family: system-ui, Arial, sans-serif;
+  overflow: hidden;
+  cursor: none;
+}
+video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d100c;
+}
+#top {
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  right: 24px;
+  text-shadow: 0 2px 8px #000;
+}
+#t {
+  font-size: 34px;
+  font-weight: 700;
+}
+#task {
+  font-size: 22px;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+#dro {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#dro:empty {
+  display: none;
+}
+#dro div {
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  font-size: 24px;
+}
+#dro span {
+  opacity: 0.75;
+}
+#msg {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  max-width: 50%;
+  background: rgba(239, 180, 83, 0.9);
+  color: #1b1407;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}
+#msg:empty {
+  display: none;
+}
+#dot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: rgba(255, 40, 40, 0.85);
+  box-shadow: 0 0 18px 6px rgba(255, 40, 40, 0.55);
+  pointer-events: none;
+  display: none;
+}
+#dot.on {
+  display: block;
+}
+#hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  opacity: 0.55;
+}

@@ -37,7 +37,7 @@ export default [
     },
   },
   {
-    files: ['tests-e2e/**/*.mjs'],
+    files: ['tests-e2e/**/*.mjs', 'scripts/**/*.mjs'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
   {

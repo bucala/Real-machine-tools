@@ -5,6 +5,8 @@ import { logNear } from '../core/util';
 import { MachineDownload } from './machineDownload';
 import { SectionInfo } from './sectionInfo';
 import { PerfOverlay } from './perfOverlay';
+import { openPresenter } from './presenter';
+import { xrSupport, startXR, xrActive } from '../core/xr';
 
 // ---------- spoločné prvky rozhrania ----------
 // telemetria pre panel: nový stav sa nastaví len pri skutočnej zmene – stojaci stroj panel neprekresľuje
@@ -228,6 +230,92 @@ function Seg({ value, options, onChange, label }) {
   );
 }
 
+// Prezentácia na projektor (druhé okno) a AR/VR náhľad (WebXR, zobrazí sa len ak to zariadenie podporuje)
+function SceneShare() {
+  const [xr, setXr] = useState({ ar: false, vr: false });
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    let alive = true;
+    xrSupport().then((s) => alive && setXr(s));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const go = async (mode) => {
+    if (xrActive()) return;
+    try {
+      const ok = await startXR(mode);
+      if (!ok) setNote(L('Scéna ešte nie je pripravená.', 'The scene is not ready yet.'));
+    } catch {
+      setNote(L('Relácia AR/VR sa nedala spustiť.', 'Could not start the AR/VR session.'));
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="scene-btn"
+        style={{ padding: '3px 8px', minHeight: 26 }}
+        title={L(
+          'Prezentácia – živý obraz stroja v novom okne pre projektor alebo druhý monitor',
+          'Presentation – live view of the machine in a new window for a projector or second screen',
+        )}
+        aria-label={L('Prezentácia v novom okne', 'Presentation in a new window')}
+        onClick={() => {
+          if (!openPresenter())
+            setNote(
+              L(
+                'Prehliadač zablokoval nové okno – povoľ vyskakovacie okná.',
+                'The browser blocked the new window – allow pop-ups.',
+              ),
+            );
+        }}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{ display: 'block' }}
+        >
+          <rect x="3" y="4" width="18" height="12" rx="1" />
+          <path d="M12 16v4M8 20h8" />
+        </svg>
+      </button>
+      {xr.ar && (
+        <button
+          type="button"
+          className="scene-btn"
+          onClick={() => go('ar')}
+          title={L('Stroj v rozšírenej realite (AR)', 'Machine in augmented reality (AR)')}
+        >
+          AR
+        </button>
+      )}
+      {xr.vr && (
+        <button
+          type="button"
+          className="scene-btn"
+          onClick={() => go('vr')}
+          title={L('Stroj vo virtuálnej realite (VR)', 'Machine in virtual reality (VR)')}
+        >
+          VR
+        </button>
+      )}
+      {note && (
+        <span className="chip" role="status" onClick={() => setNote('')}>
+          {note}
+        </span>
+      )}
+    </>
+  );
+}
+
 function SoundToggle({ className = 'btn' }) {
   const { prefs, setPref } = React.useContext(PrefsCtx);
   return (
@@ -288,7 +376,10 @@ function PrefBar({ sound = true }) {
         value={prefs.lang}
         options={[
           ['sk', 'SK'],
+          ['cs', 'CS'],
           ['en', 'EN'],
+          ['de', 'DE'],
+          ['hu', 'HU'],
         ]}
         onChange={(v) => setPref('lang', v)}
       />
@@ -541,6 +632,7 @@ function SceneView({
               i
             </button>
             <SoundToggle className="scene-btn" />
+            <SceneShare />
           </div>
           {help && (
             <SceneHelp

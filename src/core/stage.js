@@ -19,6 +19,53 @@ const activeStage = {
   },
 };
 
+// ---------- LOD: drobné diely menšie ako ~3 px sa nevykresľujú ----------
+// Frustum.intersectsObject používa renderer aj tiene na orezanie objektov mimo záberu. Pre objekty označené
+// userData.lodR (polomer v scéne) sa navyše vynechajú tie, ktorých obraz je menší ako LOD.minPx. Mení sa len
+// vykresľovanie, nie viditeľnosť objektu (stav stroja zostáva nedotknutý). ?nolod vypne.
+const LOD = { on: true, cam: new THREE.Vector3(), k: 1, minPx: 1.5, culled: 0 };
+try {
+  if (/[?&]nolod\b/.test(window.location.search)) LOD.on = false;
+} catch (err) {
+  /* ignorované */
+}
+const _lodV = new THREE.Vector3();
+const _origIntersects = THREE.Frustum.prototype.intersectsObject;
+THREE.Frustum.prototype.intersectsObject = function (o) {
+  if (!_origIntersects.call(this, o)) return false;
+  const r = o.userData && o.userData.lodR;
+  if (LOD.on && r) {
+    _lodV.setFromMatrixPosition(o.matrixWorld);
+    const rw = r * o.matrixWorld.getMaxScaleOnAxis();
+    if ((rw / Math.max(1e-3, _lodV.distanceTo(LOD.cam))) * LOD.k < LOD.minPx) {
+      LOD.culled++;
+      return false;
+    }
+  }
+  return true;
+};
+const LOD_MAX_R = 0.06; // 6 mm v mierke 1 : 100
+// označí malé statické siete (nie obrobok, nie zlúčené statické siete, nie inštancie)
+function tagLod(scene) {
+  let n = 0;
+  const sc = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.mergedStatic || o.frustumCulled === false) return;
+    for (let q = o; q; q = q.parent)
+      if (q.userData && /^(obrobok|plech|profil|pas|zvarenec)$/.test(q.userData.part || '')) return;
+    const g = o.geometry;
+    if (!g) return;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    o.matrixWorld.decompose(_lodV, new THREE.Quaternion(), sc);
+    const r = g.boundingSphere.radius * Math.max(sc.x, sc.y, sc.z);
+    if (r > 0 && r < LOD_MAX_R) {
+      o.userData.lodR = g.boundingSphere.radius; // lokálny polomer – mierka sa berie pri kreslení
+      n++;
+    }
+  });
+  return n;
+}
+
 // ---------- ovládanie kamery ----------
 function createOrbit(camera, dom, onUser, enabled, { maxDistance = 50, maxTargetY = 16 } = {}) {
   dom.style.touchAction = 'none';
@@ -191,6 +238,7 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.userData.stageFloor = true;
   scene.add(floor);
   let grid = null;
   const applyTheme = () => {
@@ -206,6 +254,7 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     }
     grid = new THREE.GridHelper(gridSize, gridSize, col('--grid-1', '#8b9386'), col('--grid-2', '#a6ac9f'));
     grid.position.y = 0.005;
+    grid.userData.stageFloor = true;
     scene.add(grid);
     forceNext = true;
   };
@@ -300,6 +349,9 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     return a;
   };
   const rawRender = renderer.render.bind(renderer);
+  const born = performance.now();
+  let lodTagged = false,
+    lodCount = 0;
   scene.matrixWorldAutoUpdate = false; // matice sa aktualizujú tu, raz za snímok
   renderer.shadowMap.autoUpdate = false;
   renderer.render = (s, c) => {
@@ -309,6 +361,11 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     }
     scene.updateMatrixWorld();
     c.updateMatrixWorld();
+    // VR / AR: kreslí sa každý snímok (hlava sa hýbe), bez šetrenia
+    if (renderer.xr.isPresenting) {
+      rawRender(s, c);
+      return;
+    }
     const now = performance.now(),
       ss = sceneSig(),
       cs = camSig(c);
@@ -321,9 +378,22 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     lastCam = cs;
     lastDraw = now;
     forceNext = false;
+    if (!lodTagged && now - born > 1500) {
+      lodTagged = true;
+      lodCount = tagLod(scene);
+    }
+    LOD.cam.setFromMatrixPosition(c.matrixWorld);
+    LOD.k = renderer.domElement.height / 2 / Math.tan(((c.fov || 38) * Math.PI) / 360);
+    LOD.culled = 0;
     rawRender(s, c);
     drawCount++;
-    last = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, at: now };
+    last = {
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      at: now,
+      lod: LOD.on ? LOD.culled : -1,
+      lodTagged: lodCount,
+    };
     adapt(active && prevActive ? gap : -1);
     prevActive = active;
   };
@@ -405,7 +475,16 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
   } catch (err) {
     /* ignorované */
   }
-  activeStage.current = { renderer, scene, camera, dom: renderer.domElement, stats };
+  // AR / VR (core/xr.js) a prezentačné okno (ui/presenter.js) pracujú s aktívnou scénou
+  const renderNow = () => {
+    scene.updateMatrixWorld();
+    rawRender(scene, camera);
+  };
+  const retagLod = () => {
+    lodCount = tagLod(scene);
+    forceNext = true;
+  };
+  activeStage.current = { renderer, scene, camera, dom: renderer.domElement, stats, renderNow, retagLod };
   return { renderer, scene, camera, dispose, stats, snapshot };
 }
 

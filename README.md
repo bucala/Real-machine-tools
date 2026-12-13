@@ -14,7 +14,7 @@
 ![PWA offline](https://img.shields.io/badge/PWA-offline-5a0fc8?logo=pwa&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**SK / EN** · počítač aj dotykové zariadenia · 36 strojov v 7 kategóriách
+**SK / CS / EN / DE / HU** · počítač aj dotykové zariadenia · 36 strojov v 7 kategóriách
 
 <img src="docs/img/machines/menu.jpg" alt="Výber strojov v aplikácii" width="860">
 
@@ -31,6 +31,8 @@
 | 🔪 **Skutočný proces** | Úber materiálu, vŕtanie, brúsenie, ohýbanie, strihanie, kovanie, zváranie, elektroerózia, rezanie laserom a súradnicové meranie. |
 | 🖥️ **Živé HMI** | Moderné stroje majú dotykové HMI na celú obrazovku, pohľad do pracovného priestoru a split-screen. |
 | 🎓 **Výučba** | Úlohy s výkresom, sprievodca krok za krokom, meranie, hodnotenie, BOZP a protokol na tlač. |
+| 🛠️ **Dielňa** | Opotrebenie nástroja, chvenie a triesky, technologický postup, upnutie a vynulovanie, meradlá, údržba, diagnostika porúch, skúška s osvedčením a odznakmi, úlohy a výsledky v súboroch, výrobná linka a jednoduchý CAM. |
+| 🌐 **Jazyky a prezentácia** | SK, CS, EN, DE, HU; prezentačné okno pre projektor, AR / VR cez WebXR. |
 | 📦 **Exporty** | Model stroja (OBJ / STL / STEP), obrobok (STL / STEP), snímky a protokoly. |
 | 📴 **Offline** | Inštalácia ako PWA; otvorené stroje fungujú aj bez pripojenia. |
 
@@ -88,8 +90,13 @@ Kliknutím na kategóriu otvoríš [dokumentáciu strojov](docs/machines/README.
 2. Ťahaním otáčaj pohľad, kolieskom približuj; **Názvy častí** zobrazia popisy v scéne.
 3. Prepni na **Ručné ovládanie** (kláves **M**) a obsluhuj stroj kolesami, pákami a tlačidlami.
 4. Vyber **úlohu**, nechaj sa viesť sprievodcom a na konci exportuj protokol alebo obrobok.
+5. V časti **Dielňa** pod úlohou priprav technologický postup, upni a vynuluj diel, zmeraj ho meradlami alebo hľadaj
+   skrytú poruchu; prepínač **Skúška** spustí úlohu s časovým limitom bez nápovied.
 
-Učiteľ môže poslať odkaz priamo na stroj alebo úlohu, napr. [`#hermle/uloha=kapsa`](https://real-machine-tools.marcel-bucala.workers.dev/#hermle/uloha=kapsa).
+Zadávateľ môže poslať odkaz priamo na stroj alebo úlohu, napr. [`#hermle/uloha=kapsa`](https://real-machine-tools.marcel-bucala.workers.dev/#hermle/uloha=kapsa),
+alebo pripraviť vlastnú úlohu v **editore úloh** (súbor `.rmt.json` alebo odkaz `#stroj/zadanie=…`). Používateľ uloží
+výsledok ako súbor `.rmt-vysledok.json`; zadávateľ ho načíta v prehľade výsledkov (`#dielna/vysledky`). Nič sa
+neposiela na server – podrobnosti v [docs/dielna.md](docs/dielna.md).
 
 <details>
 <summary><b>🎮 Ovládanie</b></summary>
@@ -102,8 +109,10 @@ Učiteľ môže poslať odkaz priamo na stroj alebo úlohu, napr. [`#hermle/uloh
 | Pohľady | Celok, pracovný priestor, nástroj, panel a ďalšie podľa stroja. |
 | Pozrieť obrobok | Vyberie obrobok zo stroja na prehliadku (otáčanie, priblíženie) a vráti ho späť. |
 | Ikony **i** | Návody, podporované kódy, technické údaje a obmedzenia sekcie. |
+| Ikona monitora | **Prezentácia** – živý obraz stroja v novom okne pre projektor; klik = celá obrazovka, myš = laserové ukazovátko. |
+| **AR / VR** | Zobrazia sa len na zariadení s WebXR; stroj v skutočnej veľkosti pred používateľom. |
 
-Zvuk sa zapína ikonou reproduktora. Vzhľad (tri témy) a jazyk sa prepínajú v menu. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
+Zvuk sa zapína ikonou reproduktora. Vzhľad (tri témy) a jazyk (SK, CS, EN, DE, HU) sa prepínajú v menu. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
 
 </details>
 
@@ -118,7 +127,7 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 
 | Stroj | HMI a proces |
 | --- | --- |
-| Hermle, Röders | NC editor (ISO/Fanuc, Heidenhain Klartext), 3+2 a 5-osé pohyby, voxelový úber, nástroje, kolízie. Výmena dát s CAM: [PowerMill](docs/cam/powermill-exchange.md). |
+| Hermle, Röders | NC editor (ISO/Fanuc, Heidenhain Klartext), 3+2 a 5-osé pohyby, voxelový úber, nástroje, kolízie. Jednoduchý CAM priamo v paneli (DXF alebo body → ISO program); výmena dát s CAM: [PowerMill](docs/cam/powermill-exchange.md). |
 | OSCARMAX EX 500 | Hĺbenie Cu a grafitovými elektródami, operácie alebo G-kód, výplach, iskrenie, hrubovanie E1 a dokončenie E2. |
 | Agie Charmilles CUT F 600 | AC CUT HMI na výšku: ISO program s kompenzáciou drôtu, rezy E1 – E4, kužeľ U/V, nádrž, navliekanie iWire, dráha drôtu s reznou škárou, korekcia offsetu; replika tlačidiel. |
 | Amada BREVIS 1212 AJ | Dotykové AMNC 3i (PROGRAM, CONDITION, MANUAL, SETUP, MAINT), rezné podmienky, rezacia paleta, kaskádové dvere a pedál. |
@@ -137,6 +146,8 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 | **Obrobok: STL / STEP** | Aktuálny stav vrátane prerušeného úberu alebo čiastočného ohybu. |
 | **PNG** | Snímka scény na strojoch s príslušným tlačidlom. |
 | **HTML / JSON** | Protokoly, knižnice nástrojov a elektród, nastavenia a diagnostika. |
+| **Úlohy a výsledky** | `.rmt.json` (úloha od zadávateľa), `.rmt-vysledok.json` (výsledok s kontrolným súčtom), CSV prehľad výsledkov, osvedčenie zo skúšky (HTML na tlač). |
+| **Dielňa** | `.rmt-linka.json` a CSV výrobnej linky, `O2000.nc` z jednoduchého CAM. |
 
 CAD rozmery sú v milimetroch; STEP je plošková geometria bez parametrickej histórie.
 
@@ -148,6 +159,7 @@ CAD rozmery sú v milimetroch; STEP je plošková geometria bez parametrickej hi
 | --- | --- |
 | 📘 [**Dokumentácia strojov**](docs/machines/README.md) | Všetky stroje s obrázkami, parametrami, opisom a zoznamom častí. |
 | 📐 [Podklady presných modelov](docs/precision-machines.md) | Rozmery, fotografie, rekonštrukcie a obmedzenia moderných strojov. |
+| 🛠️ [Dielňa](docs/dielna.md) | Úlohy, skúška, meranie, diagnostika, CAM, výrobná linka, súbory úloh a výsledkov, jazyky. |
 | 🔁 [Výmena dát s PowerMill](docs/cam/powermill-exchange.md) | Postup CAM → NC program pre Hermle a Röders. |
 | 📝 [História zmien](CHANGELOG.md) | Zmeny po dňoch. |
 | 🔍 Audity | [Aplikácia](docs/AUDIT.md) · [Moderné stroje (11/2026)](docs/AUDIT-2026-11.md) · [Klasické stroje (11/2026)](docs/AUDIT-2026-11-klasicke-stroje.md) |
@@ -210,7 +222,7 @@ npm run test:e2e
 
 V CI beží test v prehliadači **len na vyžiadanie** (~25 min): **Actions → CI → Run workflow** so zaškrtnutou voľbou „Spustiť aj test v prehliadači“, alebo štítok `e2e` na pull requeste.
 
-Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https://real-machine-tools.marcel-bucala.workers.dev/?perf#hermle)) zobrazí FPS a 12-sekundový test. Diagnostika: `?debug`, `?hq` (bez znižovania kvality), `?noopt` (bez zlučovania sietí).
+Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https://real-machine-tools.marcel-bucala.workers.dev/?perf#hermle)) zobrazí FPS a 12-sekundový test. Diagnostika: `?debug`, `?hq` (bez znižovania kvality), `?noopt` (bez zlučovania sietí), `?nolod` (bez vynechávania drobných dielov).
 
 </details>
 
@@ -224,7 +236,8 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
 | [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
-| [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy a protokoly. |
+| [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
+| [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |
 | [`public/`](public) | Commitovaný produkčný výstup Vite. |
