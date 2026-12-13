@@ -4,25 +4,12 @@ import { L, RPM } from '../core/i18n';
 import { logNear } from '../core/util';
 import { Seg, SegRow } from './common';
 import { buildProtocol, score } from './protocol';
+import { MATERIALS, VC, nFromVc, vcFromN } from '../core/process';
 
 const fmt = (v, d = 1) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
 
 // ---------- rezné podmienky ----------
-// odporúčaná rezná rýchlosť vc v m/min podľa obrábaného materiálu a materiálu nástroja (orientačné hodnoty pre výučbu)
-const VC = {
-  steel: { hss: [20, 30], sk: [120, 180] },
-  brass: { hss: [50, 80], sk: [150, 250] },
-  alu: { hss: [100, 200], sk: [250, 450] },
-  wood: { hss: [600, 1500], sk: [600, 1500] },
-};
-const MAT_NAMES = () => ({
-  steel: L('oceľ', 'steel'),
-  brass: L('mosadz', 'brass'),
-  alu: L('hliník', 'aluminium'),
-  wood: L('drevo', 'wood'),
-});
-const nFromVc = (vc, d) => (1000 * vc) / (Math.PI * d);
-const vcFromN = (n, d) => (Math.PI * d * n) / 1000;
+const MAT_NAMES = MATERIALS;
 
 // D = priemer obrobku (sústruh) alebo nástroja (fréza, vŕtačka) v mm; speeds = stupne prevodovky
 function CutCalc({ D, mat, speeds, rpm, locked, onApply, what }) {
@@ -173,7 +160,7 @@ function SafetyGate({ active, ui, set, runKey, items, onConfirm, apiRef }) {
 
 // ---------- úlohy s kontrolou ----------
 // task = { id, title(), desc(), drawing?(), setup?, checks(m) → [{ label, ok, actual }] }; measure() vráti údaje stroja
-const STUDENT_KEY = 'rmt-student';
+const USER_KEY = 'rmt-student'; // meno používateľa do protokolu (pôvodný kľúč zostáva kvôli uloženým menám)
 const snapUrl = (api) =>
   new Promise((res) => {
     if (!api.snapshot) {
@@ -204,9 +191,9 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
     [result, setResult] = useState(null),
     [warns, setWarns] = useState(0),
     [note, setNote] = useState('');
-  const [student, setStudent] = useState(() => {
+  const [userName, setUserName] = useState(() => {
     try {
-      return localStorage.getItem(STUDENT_KEY) || '';
+      return localStorage.getItem(USER_KEY) || '';
     } catch (err) {
       return '';
     }
@@ -249,10 +236,10 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
   const evaluate = () => {
     setResult({ at: Date.now(), ...score(checks, warns) });
   };
-  const onStudent = (v) => {
-    setStudent(v);
+  const onUserName = (v) => {
+    setUserName(v);
     try {
-      localStorage.setItem(STUDENT_KEY, v);
+      localStorage.setItem(USER_KEY, v);
     } catch (err) {
       /* ignorované */
     }
@@ -300,7 +287,7 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
       checks: mm ? task.checks(mm) : checks,
       warns,
       secs,
-      student: student.trim(),
+      user: userName.trim(),
       url,
       date: now.toLocaleString(L('sk-SK', 'en-GB')),
     });
@@ -393,16 +380,16 @@ function TaskSection({ machine, tasks, apiRef, params, status, onSetup, safety }
               {L('Vyexportovať protokol', 'Export report')}
             </button>
           </div>
-          <label className="sr-only" htmlFor={`student-${machine}`}>
-            {L('Meno žiaka do protokolu', 'Student name for the report')}
+          <label className="sr-only" htmlFor={`user-${machine}`}>
+            {L('Meno používateľa do protokolu', 'User name for the report')}
           </label>
           <input
-            id={`student-${machine}`}
+            id={`user-${machine}`}
             className="sel mt-2"
             type="text"
-            value={student}
-            placeholder={L('Meno žiaka (do protokolu)', 'Student name (for the report)')}
-            onChange={(e) => onStudent(e.target.value)}
+            value={userName}
+            placeholder={L('Meno používateľa (do protokolu)', 'User name (for the report)')}
+            onChange={(e) => onUserName(e.target.value)}
           />
           {note && (
             <p className="text-xs mt-1 muted" role="status">

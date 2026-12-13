@@ -1296,7 +1296,7 @@ function App() {
     }
     window.scrollTo(0, 0);
   };
-  // #stroj alebo #stroj/uloha=… (odkaz učiteľa na konkrétnu úlohu)
+  // #stroj alebo #stroj/uloha=… (odkaz zadávateľa na konkrétnu úlohu)
   const [mid, query = ''] = route.split('/');
   const entry = MODERN.find((x) => x.id === mid),
     mm = entry?.hidden ? null : entry,

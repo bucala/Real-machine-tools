@@ -590,7 +590,7 @@ export default function BystronicSimulator({ onBack, params }) {
     WORK_KEYS.forEach((k) => d.ui?.[k] !== undefined && change(k, d.ui[k]));
     return true;
   };
-  // úloha: nový plech a predpísané údaje (uhol, matricu a doraz nastavuje žiak)
+  // úloha: nový plech a predpísané údaje (uhol, matricu a doraz nastavuje používateľ)
   const setupTask = (t) => {
     if (tele.run || ui.unclamped) return;
     apiRef.current.hmiAction?.('reset');

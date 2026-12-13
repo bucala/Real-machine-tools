@@ -32,7 +32,7 @@ describe('protokol z cvičenia', () => {
       checks: [{ label: 'Dno drážky Ø40 ±0,1 mm', actual: 'Ø40.03', ok: true }],
       warns: 1,
       secs: 75,
-      student: 'Jano',
+      user: 'Jano',
       url: 'https://x/#sustruh/uloha=zapich',
       date: '4. 11. 2026',
     });

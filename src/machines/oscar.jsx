@@ -445,7 +445,7 @@ export default function OscarSimulator({ onBack, params }) {
     };
     const start = () => {
       if (c.ncMode === 'gcode' && !process.job && !compile()) return;
-      // hlási sa prvá nesplnená podmienka, aby žiak vedel, čo presne chýba
+      // hlási sa prvá nesplnená podmienka, aby používateľ vedel, čo presne chýba
       const blocked = c.unclamped
         ? L('Najprv upni obrobok späť.', 'Clamp the workpiece back first.')
         : c.estop

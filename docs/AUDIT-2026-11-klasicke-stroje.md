@@ -60,7 +60,7 @@ V dynamických skúškach sa pohyb vždy zastavil pred prienikom. Napríklad sup
 Nedostatky:
 
 - **Hláška o náraze nie je vždy viditeľná.** Ukáže sa len v stavovom riadku na 2,6 s. Nič v scéne neukáže, čo
-  narazilo – pri rýchlom točení kolesom si žiak náraz nemusí všimnúť.
+  narazilo – pri rýchlom točení kolesom si používateľ náraz nemusí všimnúť.
 - **Zvuk nárazu chýba.** Pri dotyku nehrá žiadny zvuk.
 
 ### Dizajn – rozdiely v detailnosti
@@ -96,7 +96,7 @@ Nedostatky:
 1. **Viditeľný náraz.**
    - Diel, ktorý narazil (čeľusť, zverák, stôl), krátko zasvieti načerveno a v scéne sa ukáže bod dotyku.
    - Zaznie zvuk nárazu.
-   - Hláška ostane, kým žiak neodsunie nástroj.
+   - Hláška ostane, kým používateľ neodsunie nástroj.
 2. **Počítadlo nárazov v úlohách.** Ako pri lise: náraz znižuje hodnotenie a zapíše sa do protokolu.
 3. **Spoločný modul kolízií.**
    - Obalové telesá dielov (valec, kváder) a jedna funkcia „vzdialenosť nástroja k prekážke“ pre všetky stroje.
