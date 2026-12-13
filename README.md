@@ -31,6 +31,8 @@
 | 🔪 **Skutočný proces** | Úber materiálu, vŕtanie, brúsenie, ohýbanie, strihanie, kovanie, zváranie, elektroerózia, rezanie laserom a súradnicové meranie. |
 | 🖥️ **Živé HMI** | Moderné stroje majú dotykové HMI na celú obrazovku, pohľad do pracovného priestoru a split-screen. |
 | 🎓 **Výučba** | Úlohy s výkresom, sprievodca krok za krokom, meranie, hodnotenie, BOZP a protokol na tlač. |
+| 🛠️ **Dielňa** | Opotrebenie nástroja, chvenie a triesky, technologický postup, upnutie a vynulovanie, meradlá, údržba, diagnostika porúch, skúška s osvedčením a odznakmi, úlohy a výsledky v súboroch, výrobná linka a jednoduchý CAM. |
+| 🌐 **Jazyky a prezentácia** | SK, CS, EN, DE, HU; prezentačné okno pre projektor, AR / VR cez WebXR. |
 | 📦 **Exporty** | Model stroja (OBJ / STL / STEP), obrobok (STL / STEP), snímky a protokoly. |
 | 📴 **Offline** | Inštalácia ako PWA; otvorené stroje fungujú aj bez pripojenia. |
 
@@ -148,6 +150,7 @@ CAD rozmery sú v milimetroch; STEP je plošková geometria bez parametrickej hi
 | --- | --- |
 | 📘 [**Dokumentácia strojov**](docs/machines/README.md) | Všetky stroje s obrázkami, parametrami, opisom a zoznamom častí. |
 | 📐 [Podklady presných modelov](docs/precision-machines.md) | Rozmery, fotografie, rekonštrukcie a obmedzenia moderných strojov. |
+| 🛠️ [Dielňa](docs/dielna.md) | Úlohy, skúška, meranie, diagnostika, CAM, výrobná linka, súbory úloh a výsledkov, jazyky. |
 | 🔁 [Výmena dát s PowerMill](docs/cam/powermill-exchange.md) | Postup CAM → NC program pre Hermle a Röders. |
 | 📝 [História zmien](CHANGELOG.md) | Zmeny po dňoch. |
 | 🔍 Audity | [Aplikácia](docs/AUDIT.md) · [Moderné stroje (11/2026)](docs/AUDIT-2026-11.md) · [Klasické stroje (11/2026)](docs/AUDIT-2026-11-klasicke-stroje.md) |
@@ -210,7 +213,7 @@ npm run test:e2e
 
 V CI beží test v prehliadači **len na vyžiadanie** (~25 min): **Actions → CI → Run workflow** so zaškrtnutou voľbou „Spustiť aj test v prehliadači“, alebo štítok `e2e` na pull requeste.
 
-Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https://real-machine-tools.marcel-bucala.workers.dev/?perf#hermle)) zobrazí FPS a 12-sekundový test. Diagnostika: `?debug`, `?hq` (bez znižovania kvality), `?noopt` (bez zlučovania sietí).
+Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https://real-machine-tools.marcel-bucala.workers.dev/?perf#hermle)) zobrazí FPS a 12-sekundový test. Diagnostika: `?debug`, `?hq` (bez znižovania kvality), `?noopt` (bez zlučovania sietí), `?nolod` (bez vynechávania drobných dielov).
 
 </details>
 
@@ -224,7 +227,8 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
 | [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
-| [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy a protokoly. |
+| [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
+| [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |
 | [`public/`](public) | Commitovaný produkčný výstup Vite. |

@@ -23,6 +23,8 @@ describe('slovníky jazykov', () => {
       );
     }
     expect(LOCALE()).toBe('cs-CZ');
+    PREFS.lang = 'de';
+    expect(L('Ø 12,5 mm', 'Ø 12.5 mm')).toBe('Ø 12,5 mm'); // desatinná čiarka ako v SK
     PREFS.lang = 'en';
     expect(L('Zavrieť', 'Close')).toBe('Close');
   });

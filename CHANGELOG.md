@@ -7,6 +7,21 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 13. 12. 2026
 
+- Texty používajú všeobecné role **používateľ** a **zadávateľ** namiesto žiaka a učiteľa (protokol, osvedčenie,
+  editor úloh, prehľad výsledkov).
+- Dielňa v sekcii Úloha (podrobne v [docs/dielna.md](docs/dielna.md)): opotrebenie nástroja (Taylor, VB, vplyv na
+  rozmer a drsnosť), chvenie so zvukom a zvlneným povrchom, tvar a farba triesky na sústruhu a frézke; technologický
+  postup s hodnotením; upnutie a vynulovanie (štvorčeľusťové skľučovadlo, zverák a hranový snímač); meradlá s nóniom
+  a mikrometrom; údržba stroja; skryté poruchy a diagnostika.
+- Skúška s časovým limitom, automatickým vyhodnotením, osvedčením a odznakmi. Editor úloh pre zadávateľa (súbor
+  `.rmt.json` alebo odkaz `#stroj/zadanie=…`), výsledok používateľa ako súbor `.rmt-vysledok.json` s kontrolným súčtom
+  a prehľad výsledkov s CSV – všetko bez servera.
+- Výrobná linka (`#dielna`): strojné časy z rezných podmienok, úzke miesto, takt, priebežná doba a cena za kus.
+- Jednoduchý CAM na Hermle a Röders: DXF alebo body → dráha s korekciou polomeru → ISO program do riadiaceho systému.
+- Prezentačné okno pre projektor (živý obraz scény, DRO, úloha, laserové ukazovátko) a AR / VR cez WebXR.
+- LOD: drobné diely menšie ako 1,5 px sa nevykresľujú (`?nolod` vypne); meranie výkonu ukazuje ich počet.
+- Jazyky čeština, maďarčina a nemčina: preložené rozhranie, menu a nové funkcie; texty strojov mimo slovníka sa
+  zobrazia po slovensky (CS) alebo po anglicky (HU, DE). Údržba slovníkov: `npm run i18n`.
 - Výkon: optimalizácia scény (zlučovanie statických sietí, menej vrhačov tieňa, jednoduchšie malé valce) zapojená
   v spoločnom jadre `classic/scaffold.js`, teda pre 13 strojov – PRISMO, INTEGREX, Agie CUT F 600, Amada a klasické
   stroje (FGU, FNK, SK 12, BN 102, BBJ 6, HOV 25, BBT 350, ARG 200, buchar). Najviac vykreslení na snímku (vrátane

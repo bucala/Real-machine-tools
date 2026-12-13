@@ -69,10 +69,13 @@ const L = (sk, en) => {
     let t = cache.get(en);
     if (t === undefined) {
       t = DICT[textKey(en)] ?? null;
+      if (cache.size > 4000) cache.clear(); // texty s meniacimi sa číslami – pamäť nerastie donekonečna
       cache.set(en, t);
     }
     if (t !== null) return t;
   }
+  // dvojica sa líši len desatinnou čiarkou (čísla, jednotky) → CS / HU / DE píšu čiarku ako SK
+  if (typeof sk === 'string' && sk !== en && sk.replace(/(\d),(\d)/g, '$1.$2') === en) return sk;
   return l === 'cs' ? sk : en;
 };
 const LOCALES = { sk: 'sk-SK', en: 'en-GB', cs: 'cs-CZ', hu: 'hu-HU', de: 'de-DE' };
