@@ -64,6 +64,8 @@ export function PerfOverlay({ onClose }) {
           calls: st?.calls || 0,
           triangles: st?.triangles || 0,
           quality: st?.quality || 0,
+          lod: Math.max(0, st?.lod || 0),
+          lodTagged: st?.lodTagged || 0,
         });
       }
     };
@@ -80,6 +82,7 @@ export function PerfOverlay({ onClose }) {
       dts = [],
       calls = [],
       tris = [],
+      lods = [],
       t0 = performance.now(),
       dur = 12000;
     let prev = t0,
@@ -91,6 +94,7 @@ export function PerfOverlay({ onClose }) {
       const st = s.stats();
       calls.push(st.calls);
       tris.push(st.triangles);
+      lods.push(Math.max(0, st.lod || 0));
       x += 6; // ~ celý obeh kamery za test
       drag(dom, 'pointermove', (x % 400) - 200, Math.sin((t - t0) / 1500) * 40);
       if (t - t0 < dur) requestAnimationFrame(step);
@@ -104,6 +108,8 @@ export function PerfOverlay({ onClose }) {
           calls: Math.round(calls.reduce((a, b) => a + b, 0) / calls.length),
           tris: Math.round(tris.reduce((a, b) => a + b, 0) / tris.length),
           quality: s.stats().quality,
+          lod: Math.round(lods.reduce((a, b) => a + b, 0) / lods.length),
+          lodTagged: s.stats().lodTagged || 0,
           frames: dts.length,
         });
         setRunning(false);
@@ -131,6 +137,12 @@ export function PerfOverlay({ onClose }) {
         ? L(
             `Vykreslenia (draw calls) ${r.calls} · trojuholníky ${r.tris} · úroveň zníženia kvality ${r.quality}`,
             `Draw calls ${r.calls} · triangles ${r.tris} · quality reduction level ${r.quality}`,
+          )
+        : '',
+      r
+        ? L(
+            `LOD: priemerne ${r.lod} z ${r.lodTagged} drobných dielov vynechaných (menšie ako 1,5 px)${/[?&]nolod\b/.test(window.location.search) ? ' – vypnuté (?nolod)' : ''}`,
+            `LOD: on average ${r.lod} of ${r.lodTagged} small parts skipped (under 1.5 px)${/[?&]nolod\b/.test(window.location.search) ? ' – disabled (?nolod)' : ''}`,
           )
         : '',
     ]
@@ -177,6 +189,7 @@ export function PerfOverlay({ onClose }) {
           {live.fps.toFixed(0)} FPS · {live.ms.toFixed(1)} ms · {live.calls} {L('vykreslení', 'draw calls')} ·{' '}
           {(live.triangles / 1000).toFixed(0)}k {L('trojuh.', 'tris')}
           {live.quality ? ` · ${L('kvalita', 'quality')} −${live.quality}` : ''}
+          {live.lodTagged ? ` · LOD ${live.lod}/${live.lodTagged}` : ''}
         </p>
       )}
       <button type="button" className="btn mt-1" disabled={running} onClick={run}>
