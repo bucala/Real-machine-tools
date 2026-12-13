@@ -26,6 +26,15 @@ import { createControls } from '../core/controls';
 import { createDrops, createParticles } from '../core/particles';
 import { createInspector } from '../core/inspector';
 import { createSound } from '../core/sound';
+import {
+  chatter as chatterOf,
+  chatterRipple,
+  chipLook,
+  roughness,
+  toolLife,
+  wearEffects,
+  wearStep,
+} from '../core/process';
 import { createStage } from '../core/stage';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStep } from '../core/step';
@@ -655,6 +664,10 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
   // ---------- triesky ----------
   const chipsP = createParticles(root, new THREE.BoxGeometry(0.06, 0.015, 0.1), M.chip, 140);
   let chipAcc = 0;
+  // opotrebenie nástroja (SK, skutočný čas; v Dielni sa dá zrýchliť), chvenie a vzhľad triesky (core/process.js)
+  const pw = { used: 0, VB: 0, broken: false, tool: 'sk', speedup: 1, maintOverdue: false, chatter: 0, freq: 600 };
+  const pr = { vc: 0, f: 0, ap: 0, chip: null, load: 0 };
+  const KC = { steel: 2000, stainless: 2400, cast: 1100, brass: 1000, alu: 700, wood: 60 };
 
   // ---------- stav simulácie ----------
   const st = {
@@ -748,18 +761,23 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
   };
   const cut = (tx, rr) => {
     const pf = profOf(slots[st.slot]);
-    let removed = 0;
+    let removed = 0,
+      ap = 0;
     span(tx, (i, d) => {
       const o = pf(d);
       if (o === Infinity) return;
       const lim = Math.max(0, rr + o);
       if (prof[i] > lim + 1e-4) {
         removed += prof[i] - lim;
+        ap = Math.max(ap, prof[i] - lim);
         prof[i] = lim;
       }
     });
+    if (removed > 0) pr.ap = (ap * U2) / 2;
     return removed;
   };
+  // tupý nôž reže o VB · tg α ďalej od osi, pri chvení sa do povrchu zapíše vlnitosť (mm na polomere → scéna)
+  const wearOff = () => ((wearEffects(pw.VB).dR + chatterRipple(pw.chatter, (st.tipX - JAW_X) * U)) * 2) / U2;
   // rez závitu pri zapnutej matici: drážka sa prehĺbi vo všetkých úsekoch, cez ktoré hrot prešiel; vonkajší priemer zostáva
   const cutThread = (xa, xb, rr) => {
     const p = c.pitch / U,
@@ -821,6 +839,10 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
       v3(st.tipX + 0.03, AXIS_Y + 0.04, st.r + 0.02),
       v3((Math.random() - 0.3) * 1.2, 1.2 + Math.random() * 2.2, 0.8 + Math.random() * 1.8),
       5 + Math.random() * 3,
+      14,
+      20,
+      0,
+      pr.chip && pr.chip.scale,
     );
   };
 
@@ -1655,6 +1677,36 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     D0: wk.r0 * U2,
   });
   apiRef.current.measure = measure;
+  // dielňa: stav nástroja pre panel (ui/workshop.jsx)
+  apiRef.current.process = () => ({
+    tool: pw.tool,
+    mat: wk.mat,
+    vc: pr.vc,
+    life: toolLife(pr.vc, wk.mat, pw.tool),
+    used: pw.used,
+    VB: pw.VB,
+    dR: wearEffects(pw.VB).dR,
+    level: pw.broken ? 'critical' : wearEffects(pw.VB).level,
+    Ra: roughness({ f: pr.f || c.feed, rEps: 0.8, VB: pw.VB, chatter: pw.chatter }),
+    load: st.cutting ? pr.load : 0,
+    chatter: st.cutting ? pw.chatter : 0,
+    chip: pr.chip,
+    speedup: pw.speedup,
+  });
+  apiRef.current.replaceTool = () => {
+    Object.assign(pw, { used: 0, VB: 0, broken: false });
+    say(L('Nôž je preostrený / vymenený.', 'The tool has been reground / replaced.'), 'info');
+  };
+  apiRef.current.setToolMat = (m) => {
+    pw.tool = m === 'sk' ? 'sk' : 'hss';
+    Object.assign(pw, { used: 0, VB: 0, broken: false });
+  };
+  apiRef.current.setWearSpeed = (k) => {
+    pw.speedup = k;
+  };
+  apiRef.current.setMaintOverdue = (v) => {
+    pw.maintOverdue = !!v;
+  };
   apiRef.current.save = () => {
     if (c.unclamped) {
       say(L('Najprv upni polotovar späť.', 'Clamp the workpiece back first.'));
@@ -2031,9 +2083,19 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     st.tipX = tipOf();
 
     // rezanie
-    if (running && st.postLocked && !busy && !c.unclamped) {
+    if (running && st.postLocked && !busy && !c.unclamped && pw.broken) {
+      sayOnce(
+        'broken',
+        penetration(st.tipX, st.r).pen > 0,
+        L(
+          'Nôž je vylomený – vymeň ho (Dielňa → Nástroj, chvenie a triesky).',
+          'The tool is broken – replace it (Workshop → Tool, chatter and chips).',
+        ),
+        'danger',
+      );
+    } else if (running && st.postLocked && !busy && !c.unclamped) {
       const removed =
-        c.halfNut && slots[st.slot].type === 'thread' ? cutThread(tip0, st.tipX, st.r) : cut(st.tipX, st.r);
+        c.halfNut && slots[st.slot].type === 'thread' ? cutThread(tip0, st.tipX, st.r) : cut(st.tipX, st.r + wearOff());
       if (removed > 0) {
         st.cutT = t;
         workDirty = true;
@@ -2061,6 +2123,50 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
           ),
           'warn',
         );
+        // opotrebenie, chvenie a trieska podľa skutočných rezných podmienok
+        const vc = (Math.PI * Dm * st.rpm) / 1000,
+          cool = !!(c.coolant && c.coolOn);
+        const ch = chatterOf({ ap: pr.ap, mat: wk.mat, slender: Dm > 0 ? zc / Dm : 1, rpm: st.rpm, supported: sup });
+        pw.chatter = ch.level;
+        pw.freq = ch.freq;
+        Object.assign(
+          pw,
+          wearStep(pw, (dt * (c.timeScale || 1)) / 60, {
+            vc,
+            mat: wk.mat,
+            tool: pw.tool,
+            speedup: pw.speedup,
+            coolant: cool,
+            maintOverdue: pw.maintOverdue,
+            chatter: pw.chatter,
+          }),
+        );
+        pr.vc = vc;
+        pr.f = c.feed;
+        pr.chip = chipLook({ mat: wk.mat, vc, f: c.feed, ap: pr.ap, coolant: cool });
+        pr.load = Math.min(
+          150,
+          ((pr.ap * c.feed * vc * (KC[wk.mat] || 2000)) / 60000 / 7.5) * 100 * wearEffects(pw.VB).loadK,
+        );
+        M.chip.color.setHex(pr.chip.color).convertSRGBToLinear();
+        sayOnce(
+          'worn',
+          pw.VB > 0.25 && !pw.broken,
+          L(
+            `Nôž je otupený (VB ${pw.VB.toFixed(2).replace('.', ',')} mm) – rozmer rastie a povrch je horší. Preostri alebo vymeň nôž.`,
+            `The tool is blunt (VB ${pw.VB.toFixed(2)} mm) – size grows and the surface gets worse. Regrind or replace it.`,
+          ),
+          'warn',
+        );
+        sayOnce(
+          'ribbon',
+          pr.chip.form === 'ribbon' && wk.mat !== 'wood',
+          L(
+            'Dlhá stužková trieska sa namotáva na obrobok – zvýš posuv alebo hĺbku rezu, aby sa lámala.',
+            'A long ribbon chip winds around the part – increase feed or depth of cut so it breaks.',
+          ),
+          'warn',
+        );
         chipAcc += dt * 45;
         while (chipAcc >= 1) {
           spawnChip();
@@ -2069,6 +2175,7 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
       }
     }
     st.cutting = t - st.cutT < 0.25;
+    if (!st.cutting) pw.chatter = Math.max(0, pw.chatter - dt * 3);
     if (workDirty && t - lastBuild > 0.06) {
       rebuildWork();
       workDirty = false;
@@ -2184,7 +2291,12 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
       gauge.position.set(gx, AXIS_Y, 0);
       gauge.scale.setScalar(Math.max(0.05, prof[i] || gr));
     }
-    snd.update({ motor: st.rpm / SPD[SPD.length - 1], cut: st.cutting && running ? 1 : 0 });
+    snd.update({
+      motor: st.rpm / SPD[SPD.length - 1],
+      cut: st.cutting && running ? 1 : 0,
+      chatter: st.cutting && running ? pw.chatter : 0,
+      chatterHz: pw.freq,
+    });
 
     chipsP.update(dt, (p) =>
       p.x > -5.2 && p.x < 12 && Math.abs(p.z) < 1.5

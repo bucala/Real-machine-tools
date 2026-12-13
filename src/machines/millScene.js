@@ -10,6 +10,16 @@ import { createDrops, createParticles } from '../core/particles';
 import { createHeightField } from '../core/heightField';
 import { createInspector } from '../core/inspector';
 import { createSound } from '../core/sound';
+import {
+  CHIP_SCALE,
+  chatter as chatterOf,
+  chatterRipple,
+  chipLook,
+  roughness,
+  toolLife,
+  wearEffects,
+  wearStep,
+} from '../core/process';
 import { createStage } from '../core/stage';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStep } from '../core/step';
@@ -772,6 +782,10 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
   const rel = (tx, sz, h, tool = st.tool, q = st.q) => [SPX - tx, SPZ - sz, yT(tool, q) - h];
   buildTool(st.tool);
   placeStream();
+  // opotrebenie frézy, chvenie a vzhľad triesky (core/process.js); obrobok je oceľový
+  const pw = { used: 0, VB: 0, broken: false, tool: 'sk', speedup: 1, maintOverdue: false, chatter: 0, freq: 600 };
+  const pr = { vc: 0, fz: 0, ap: 0, chip: null, load: 0 };
+  const teeth = (tl) => (tl.kind === 'face' ? 6 : tl.kind === 'ball' ? 2 : 4);
   const spawnChip = () => {
     const tl = MILL_TOOLS[st.tool],
       a = Math.random() * TAU,
@@ -780,6 +794,10 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
       v3(SPX + Math.cos(a) * tl.r, yT() + 0.04 + Math.random() * 0.08, SPZ + Math.sin(a) * tl.r),
       v3(Math.cos(a) * s + Math.sin(a) * 2, 0.8 + Math.random() * 1.8, Math.sin(a) * s - Math.cos(a) * 2),
       2.5 + Math.random() * 1.5,
+      14,
+      20,
+      0,
+      pr.chip && pr.chip.scale,
     );
   };
 
@@ -836,6 +854,36 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
   apiRef.current.view = (n) => insp.goView(n, false);
   // meranie, uloženie a export obrobku
   apiRef.current.measure = () => ({ info: hfInfo(hf), bar: isDiv() ? bar : null });
+  // dielňa: stav frézy pre panel (ui/workshop.jsx)
+  apiRef.current.process = () => ({
+    tool: pw.tool,
+    mat: 'steel',
+    vc: pr.vc,
+    life: toolLife(pr.vc, 'steel', pw.tool),
+    used: pw.used,
+    VB: pw.VB,
+    dR: wearEffects(pw.VB).dR,
+    level: pw.broken ? 'critical' : wearEffects(pw.VB).level,
+    Ra: roughness({ f: Math.max(0.02, pr.fz), rEps: 0.8, VB: pw.VB, chatter: pw.chatter }),
+    load: st.cutting ? pr.load : 0,
+    chatter: st.cutting ? pw.chatter : 0,
+    chip: pr.chip,
+    speedup: pw.speedup,
+  });
+  apiRef.current.replaceTool = () => {
+    Object.assign(pw, { used: 0, VB: 0, broken: false });
+    say(L('Fréza je vymenená.', 'The cutter has been replaced.'), 'info');
+  };
+  apiRef.current.setToolMat = (m) => {
+    pw.tool = m === 'sk' ? 'sk' : 'hss';
+    Object.assign(pw, { used: 0, VB: 0, broken: false });
+  };
+  apiRef.current.setWearSpeed = (k) => {
+    pw.speedup = k;
+  };
+  apiRef.current.setMaintOverdue = (v) => {
+    pw.maintOverdue = !!v;
+  };
   apiRef.current.save = () => {
     if (c.unclamped) {
       say(L('Najprv upni polotovar späť.', 'Clamp the workpiece back first.'));
@@ -1642,18 +1690,83 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
         Math.max(1, Math.ceil(Math.hypot(cur[0] - prev[0], cur[1] - prev[1], cur[2] - prev[2]) / (tl.r * 0.3))),
       );
       let removed = 0;
-      for (let s = 1; s <= n; s++) {
-        const f = s / n;
+      const apNow = !pw.broken ? penAt(cur[0], cur[1], cur[2], tl) * 100 : 0;
+      // tupá fréza má menší účinný polomer, chvenie zvlní dno (mm → scéna 1 : 100)
+      const tlw = { ...tl, r: Math.max(0.005, tl.r - wearEffects(pw.VB).dR / 100) };
+      for (let s = 1; s <= n && !pw.broken; s++) {
+        const f = s / n,
+          px = prev[0] + (cur[0] - prev[0]) * f;
         removed += cutAt(
-          prev[0] + (cur[0] - prev[0]) * f,
+          px,
           prev[1] + (cur[1] - prev[1]) * f,
-          prev[2] + (cur[2] - prev[2]) * f,
-          tl,
+          prev[2] + (cur[2] - prev[2]) * f + chatterRipple(pw.chatter, px * 100, 2.2) / 100,
+          tlw,
         );
       }
+      if (pw.broken)
+        sayOnce(
+          'broken',
+          penAt(cur[0], cur[1], cur[2], tl) > 0.0005,
+          L(
+            'Fréza je vylomená – vymeň ju (Dielňa → Nástroj, chvenie a triesky).',
+            'The cutter is broken – replace it (Workshop → Tool, chatter and chips).',
+          ),
+          'danger',
+        );
       if (removed > 0) {
         st.cutT = t;
         workDirty = true;
+        const vc = (Math.PI * tl.d * st.rpm) / 1000,
+          fz = st.rpm > 1 ? c.feed / (teeth(tl) * st.rpm) : 0;
+        if (apNow > 0.01) pr.ap = apNow;
+        const ch = chatterOf({
+          ap: pr.ap,
+          mat: 'steel',
+          overhang: Math.max(1, (tl.len * 100) / tl.d / 4),
+          rpm: st.rpm,
+        });
+        pw.chatter = ch.level;
+        pw.freq = ch.freq;
+        Object.assign(
+          pw,
+          wearStep(pw, (dt * (c.timeScale || 1)) / 60, {
+            vc,
+            mat: 'steel',
+            tool: pw.tool,
+            speedup: pw.speedup,
+            coolant: !!c.coolant,
+            maintOverdue: pw.maintOverdue,
+            chatter: pw.chatter,
+          }),
+        );
+        const look = chipLook({ mat: 'steel', vc, f: fz * 2, ap: pr.ap, coolant: !!c.coolant });
+        const form = fz < 0.03 ? 'needle' : 'segment'; // prerušovaný rez – krátka čiarková trieska
+        pr.chip = { ...look, form, scale: CHIP_SCALE[form] };
+        pr.vc = vc;
+        pr.fz = fz;
+        pr.load = Math.min(
+          150,
+          ((pr.ap * Math.min(tl.d, 20) * c.feed * 2000) / 60e6 / 4) * 100 * wearEffects(pw.VB).loadK,
+        );
+        M.chip.color.setHex(pr.chip.color).convertSRGBToLinear();
+        sayOnce(
+          'chatterMill',
+          pw.chatter > 0.15,
+          L(
+            'Fréza sa chveje (piskot, zvlnené dno) – zmenši hĺbku rezu, skráť vyloženie alebo zmeň otáčky.',
+            'The cutter chatters (squeal, wavy floor) – reduce the depth of cut, shorten the overhang or change the speed.',
+          ),
+          'warn',
+        );
+        sayOnce(
+          'wornMill',
+          pw.VB > 0.25 && !pw.broken,
+          L(
+            `Fréza je otupená (VB ${pw.VB.toFixed(2).replace('.', ',')} mm) – vymeň ju.`,
+            `The cutter is blunt (VB ${pw.VB.toFixed(2)} mm) – replace it.`,
+          ),
+          'warn',
+        );
         chipAcc += dt * (30 + Math.min(70, removed * 20));
         while (chipAcc >= 1) {
           spawnChip();
@@ -1662,6 +1775,7 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
       }
     }
     st.cutting = t - st.cutT < 0.25;
+    if (!st.cutting) pw.chatter = Math.max(0, pw.chatter - dt * 3);
     if (workDirty && t - lastBuild > 0.06) {
       if (isDiv()) rebuildBar();
       else hf.rebuild();
@@ -1766,7 +1880,12 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
       }
     }
 
-    snd.update({ motor: st.rpm / 2000, cut: st.cutting && running ? 1 : 0 });
+    snd.update({
+      motor: st.rpm / 2000,
+      cut: st.cutting && running ? 1 : 0,
+      chatter: st.cutting && running ? pw.chatter : 0,
+      chatterHz: pw.freq,
+    });
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(loop);
