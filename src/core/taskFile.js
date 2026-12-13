@@ -190,5 +190,5 @@ export function toCSV(rows) {
       .map(csvCell)
       .join(';'),
   );
-  return `﻿${head.join(';')}\n${lines.join('\n')}\n`;
+  return `\ufeff${head.join(';')}\n${lines.join('\n')}\n`;
 }
