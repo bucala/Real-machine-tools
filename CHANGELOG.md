@@ -25,6 +25,8 @@ Tlačidlá a zapínanie:
 - **ZEISS PRISMO:** kroky sú riadenie C99m → vzduch → počítač → ZEISS INSPECT → referencovanie. Bez zapnutého počítača
   a spusteného programu sa meranie nespustí; zatvorenie programu ho pozastaví. „CNC štart“ sa volá **Spustiť meranie**.
 - Maják PRISMO stojí na vrchu pravého stĺpa portálu a jazdí s ním.
+- Oprava: „Spustiť meranie“ na PRISMO meralo referenčnú guľu, lebo predvolený plán bola kalibrácia. Teraz meria upnutý diel:
+  sám ho vyrovná a zmeria. Snímače sú po otvorení kalibrované, kalibrácia ostala ako samostatný plán.
 
 Presnosť, kolízie a meranie:
 

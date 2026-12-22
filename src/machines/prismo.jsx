@@ -351,8 +351,8 @@ const CMM_TASK_LIST = [
     () => L('Meranie skúšobného telesa', 'Measuring the test block'),
     () =>
       L(
-        'Upni skúšobné teleso, kalibruj snímač a urob vyrovnanie (rovina A, diera B1 – počiatok, B2 – smer osi X). Pri teplote 19 – 22 °C spusti meranie telesa, prezri protokol a rozhodni, či diel vyhovuje výkresu.',
-        'Clamp the test block, qualify the stylus and run the base alignment (plane A, hole B1 – origin, B2 – X direction). At 19 – 22 °C run the block measurement, check the report and decide whether the part meets the drawing.',
+        'Upni skúšobné teleso a pri teplote 19 – 22 °C spusti meranie. Stroj diel najprv vyrovná (rovina A, diera B1 – počiatok, B2 – smer osi X) a potom zmeria. Prezri protokol a rozhodni, či diel vyhovuje výkresu.',
+        'Clamp the test block and start measuring at 19 – 22 °C. The machine first aligns the part (plane A, hole B1 – origin, B2 – X direction) and then measures it. Check the report and decide whether the part meets the drawing.',
       ),
     'teleso',
   ),
@@ -361,8 +361,8 @@ const CMM_TASK_LIST = [
     () => L('Vzorový diel: ložisková skriňa', 'Sample part: bearing housing'),
     () =>
       L(
-        'Upni ložiskovú skriňu a spusti Kalibráciu všetkých snímačov – stroj si ich postupne berie zo zásobníka. Urob vyrovnanie a spusti meranie skrine: priame snímače Ø3, Ø8 a Ø1,5 zmerajú rovinu a zvislé diery, zalomený 90° prednú dieru a hviezdica obe bočné diery bez otočenia dielu. Potom rozhodni, či diel vyhovuje výkresu.',
-        'Clamp the bearing housing and run Qualify all styli – the machine takes them from the rack one by one. Run the base alignment and measure the housing: the straight Ø3, Ø8 and Ø1.5 styli measure the plane and the vertical bores, the angled 90° stylus the front bore and the star both side bores without turning the part. Then decide whether the part meets the drawing.',
+        'Upni ložiskovú skriňu a spusti meranie. Stroj diel najprv vyrovná a potom si sám berie snímače zo zásobníka: priame snímače Ø3, Ø8 a Ø1,5 zmerajú rovinu a zvislé diery, zalomený 90° prednú dieru a hviezdica obe bočné diery bez otočenia dielu. Potom rozhodni, či diel vyhovuje výkresu.',
+        'Clamp the bearing housing and start measuring. The machine first aligns the part and then takes the styli from the rack by itself: the straight Ø3, Ø8 and Ø1.5 styli measure the plane and the vertical bores, the angled 90° stylus the front bore and the star both side bores without turning the part. Then decide whether the part meets the drawing.',
       ),
     'skrina',
   ),
@@ -371,8 +371,8 @@ const CMM_TASK_LIST = [
     () => L('Hádzanie ozubeného kolesa', 'Gear runout'),
     () =>
       L(
-        'Upni ozubené koleso na tŕni. Po kalibrácii spusti plán Ozubené koleso: snímač zmeria tŕň A (os) a vo všetkých 24 medzerách vystredí guľôčku. Z polôh guľôčky CALYPSO vyhodnotí hádzanie Fr a rozmer cez guľôčky MdK.',
-        'Clamp the gear on the mandrel. After qualification run the Spur gear plan: the stylus measures mandrel A (axis) and centres the ball in all 24 gaps. From the ball positions CALYPSO evaluates runout Fr and the dimension over balls MdK.',
+        'Upni ozubené koleso na tŕni a spusti meranie: snímač zmeria tŕň A (os) a vo všetkých 24 medzerách vystredí guľôčku. Z polôh guľôčky CALYPSO vyhodnotí hádzanie Fr a rozmer cez guľôčky MdK.',
+        'Clamp the gear on the mandrel and start measuring: the stylus measures mandrel A (axis) and centres the ball in all 24 gaps. From the ball positions CALYPSO evaluates runout Fr and the dimension over balls MdK.',
       ),
     'koleso',
   ),
@@ -440,7 +440,7 @@ function PrismoSimulator({ onBack, params }) {
     power: false,
     air: false,
     estop: false,
-    plan: 'sustava',
+    plan: 'skrina', // meria sa upnutý diel; kalibrácia a vyrovnanie sú samostatné plány
     crashDemo: false,
     pc: 'off', // počítač: off → boot (5 s) → on
     pcApp: false,
@@ -555,7 +555,7 @@ function PrismoSimulator({ onBack, params }) {
           : tele.phase === 'run' || tele.phase === 'home'
             ? {
                 kind: 'run',
-                text: `${tele.plan === 'vymena' ? planName('vymena') : L('Meranie', 'Measuring')} – ${Math.round(tele.progress * 100)} %`,
+                text: `${planName(tele.plan) || L('Meranie', 'Measuring')} – ${Math.round(tele.progress * 100)} %`,
               }
             : tele.phase === 'done'
               ? {
@@ -564,7 +564,12 @@ function PrismoSimulator({ onBack, params }) {
                 }
               : {
                   kind: 'idle',
-                  text: L('Vyber merací plán a spusti meranie.', 'Select an inspection plan and start measuring.'),
+                  text: ui.part
+                    ? L(
+                        'Stroj je pripravený – spusti meranie dielu.',
+                        'The machine is ready – start measuring the part.',
+                      )
+                    : L('Upni diel, ktorý chceš merať.', 'Clamp the part you want to measure.'),
                 };
   const chips = [
     { color: ui.power ? '#3ee06c' : '#8b8f89', text: ui.power ? 'C99m' : L('vypnuté', 'off') },
@@ -764,8 +769,8 @@ function PrismoSimulator({ onBack, params }) {
               <SectionInfo title={L('Snímače a zásobník', 'Styli and rack')}>
                 <p>
                   {L(
-                    'Veľká guľôčka je tuhšia a menej citlivá na drsnosť, malá sa zmestí do úzkych dier. Zalomený snímač dosiahne na vodorovné diery, hviezdica na protiľahlé steny bez otáčania dielu. Meracie plány si snímač vymenia samy; každá guľôčka však musí byť vopred kalibrovaná.',
-                    'A large ball is stiffer and less sensitive to roughness, a small one fits into narrow holes. The angled stylus reaches horizontal bores, the star opposite walls without turning the part. The inspection plans change the stylus themselves, but every ball must be qualified first.',
+                    'Veľká guľôčka je tuhšia a menej citlivá na drsnosť, malá sa zmestí do úzkych dier. Zalomený snímač dosiahne na vodorovné diery, hviezdica na protiľahlé steny bez otáčania dielu. Meracie plány si snímač vymenia samy. Stroj si pamätá poslednú kalibráciu; novú na referenčnej guli spustíš plánom Kalibrácia.',
+                    'A large ball is stiffer and less sensitive to roughness, a small one fits into narrow holes. The angled stylus reaches horizontal bores, the star opposite walls without turning the part. The inspection plans change the stylus themselves. The machine remembers the last qualification; run a Qualify plan for a new one on the reference sphere.',
                   )}
                 </p>
               </SectionInfo>
@@ -1392,7 +1397,7 @@ function buildPrismoScene(x) {
       if (c.power && pcNeed(c)) return say(NEED()[pcNeed(c)]);
       if (cmm.S.phase === 'hold') return cmm.resume();
       if (running()) return;
-      cmm.run(c.plan);
+      cmm.measure(c.plan);
       if (!cmm.S.alarm) push('verdict', '');
     },
     hold: () => cmm.hold(),
@@ -1408,9 +1413,7 @@ function buildPrismoScene(x) {
       push('part', kind);
       cmm.load(kind || null, 1);
       push('verdict', '');
-      // plán sa prepne na prvý krok pre upnutý obrobok
-      if (kind === 'teleso' || kind === 'skrina') push('plan', 'vyrovnanie');
-      if (kind === 'koleso') push('plan', 'koleso');
+      if (kind) push('plan', kind); // zvolí sa meranie upnutého dielu
       placePart();
     },
     plan: (p) => push('plan', p),
@@ -1807,6 +1810,7 @@ function buildPrismoScene(x) {
   const crash = createCrash(x.scene, { scale: 0.6 });
   let last = 0;
   model.setTip(...cmm.S.tip, cmm.S.tool, cmm.S.ix);
+  cmm.restoreCals();
   cmm.load(c.part || null, 1);
   placePart();
   const update = (dt, t) => {
@@ -1835,6 +1839,11 @@ function buildPrismoScene(x) {
       }
     }
     cmm.advance(dt * c.ts, c.ovr / 100);
+    // po kalibrácii alebo vyrovnaní sa zvolí meranie dielu, aby ďalší štart nemeral znova guľu
+    const done = cmm.S.phase === 'done';
+    if (done && !st.done && cmm.S.part && cmm.S.plan === c.plan && c.plan !== cmm.S.part.kind)
+      push('plan', cmm.S.part.kind);
+    st.done = done;
     if ((cmm.S.alarm === 'collision') !== !!st.crashed) {
       st.crashed = cmm.S.alarm === 'collision';
       if (st.crashed) {

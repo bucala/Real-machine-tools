@@ -621,6 +621,7 @@ export function createCmm() {
     tip: [...PRISMO.home],
     phase: 'idle', // idle | home | run | hold | done
     plan: null,
+    next: null, // plán, ktorý sa spustí hneď po vyrovnaní
     seg: [],
     si: 0,
     alarm: null,
@@ -768,6 +769,7 @@ export function createCmm() {
       if (!on) {
         S.homed = false;
         S.phase = 'idle';
+        S.next = null;
         S.seg = [];
       }
     },
@@ -786,8 +788,21 @@ export function createCmm() {
       S.si = 0;
       return null;
     },
+    // uložená kalibrácia všetkých snímačov z predošlého merania (stroj si ju pamätá aj po vypnutí)
+    restoreCals: () => {
+      S.cals = Object.fromEntries(Object.entries(truth).map(([k, t]) => [k, { off: [...t.off], r: t.r }]));
+      S.cal = S.cals['T1.0'];
+    },
+    // meranie dielu: ak chýba báza, najprv sa diel sám vyrovná a meranie hneď pokračuje
+    measure: (plan) => {
+      if (api.run(plan) !== 'align') return S.alarm;
+      const why = api.run('vyrovnanie');
+      if (!why) S.next = plan;
+      return why;
+    },
     // spustenie meracieho plánu
     run: (plan) => {
+      S.next = null;
       const need = {
           teleso: ['teleso'],
           vyrovnanie: ['teleso', 'skrina'],
@@ -818,6 +833,7 @@ export function createCmm() {
       if (why) return (S.alarm = why);
       if (tool === S.tool || S.phase === 'run' || S.phase === 'home') return null;
       S.alarm = null;
+      S.next = null;
       S.plan = 'vymena';
       S.seg = buildPath([{ change: tool }], S.tip, S, null, 0);
       S.si = 0;
@@ -829,7 +845,7 @@ export function createCmm() {
       const why = ready() || (S.part ? null : 'part');
       if (why) return (S.alarm = why);
       S.alarm = null;
-      S.plan = null;
+      S.plan = S.next = null;
       S.crashRun = true;
       const P = PARTS[S.part.kind],
         c0 = P.corner
@@ -857,6 +873,7 @@ export function createCmm() {
       S.collide = S.crashRun = false;
       if (S.phase === 'hold') {
         S.phase = 'idle';
+        S.next = null;
         S.seg = [];
       }
     },
@@ -928,6 +945,7 @@ export function createCmm() {
           S.phase = 'done';
         }
         S.seg = [];
+        if (S.next) api.run(S.next);
       }
     },
     progress: () => (S.seg.length ? S.si / S.seg.length : 0),
@@ -939,7 +957,7 @@ export function createCmm() {
 export const cmmChecks = {
   kalibracia: (m) => [
     { key: 'home', ok: !!m.homed },
-    { key: 'cal', ok: !!m.cal },
+    { key: 'cal', ok: !!m.cal && !!m.reports?.some((r) => ['kalibracia', 'sustava'].includes(r.plan)) },
     { key: 'ball', ok: !!m.cal && Math.abs(m.cal.r * 2 - PRISMO.stylus.d) < 0.01 },
   ],
   teleso: (m) => {

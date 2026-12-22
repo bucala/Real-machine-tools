@@ -140,7 +140,7 @@ export const planName = (plan) =>
     koleso: L('Ozubené koleso', 'Spur gear'),
     vymena: L('Výmena snímača', 'Stylus change'),
   })[plan] || '';
-export const PLAN_IDS = ['kalibracia', 'sustava', 'vyrovnanie', 'teleso', 'skrina', 'koleso'];
+export const PLAN_IDS = ['skrina', 'teleso', 'koleso', 'vyrovnanie', 'kalibracia', 'sustava'];
 export const PART_IDS = ['skrina', 'teleso', 'koleso'];
 
 export const verdictOk = (p) => p.results.length > 0 && p.results.every((r) => r.ok);

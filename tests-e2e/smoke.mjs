@@ -232,6 +232,11 @@ for (const route of MACHINES.filter(
     await until(page, () => window.__prismo.m.tele().air > 5.6, null, 60000);
     await A('home');
     await until(page, () => window.__prismo.m.tele().homed, null, 120000);
+    // predvolený štart meria upnutý diel, nie referenčnú guľu
+    await A('start');
+    if (await page.evaluate(() => window.__prismo.m.tele().plan !== 'vyrovnanie')) fail('prismo', 'štart nemeria diel');
+    await A('hold');
+    await A('reset');
     for (const plan of ['kalibracia', 'vyrovnanie', 'teleso']) {
       if (plan === 'vyrovnanie') await A('load', 'teleso');
       await page.evaluate((p) => (window.__prismo.c.plan = p), plan);

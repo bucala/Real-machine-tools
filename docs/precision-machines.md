@@ -216,10 +216,15 @@ zakrivený 34" monitor HP, pod ňou klávesnica a myš HP, na podnoži tlačiare
 vľavo merací program a vpravo náhľad protokolu, plocha počítača je na celú šírku.
 
 Postup merania kopíruje prácu s CALYPSO: hlavný vypínač C99m → otvorenie vzduchu (vzduchové ložiská potrebujú ≥ 5,5 bar,
-model ide na 6 bar) → zapnutie počítača → spustenie programu ZEISS INSPECT → referencovanie osí → kalibrácia snímača na referenčnej guli (9 bodov, zistí sa efektívny polomer
-guľôčky a jej ofset voči hlave; bez kalibrácie sa iné plány nespustia) → upnutie obrobku → vyrovnanie (báza: rovina A,
-stred diery B1 ako počiatok, smer B1 → B2 ako os X; poloha v upínači je známa len na ±1,2 mm a ±1°) → merací plán (Spustiť meranie). Bez počítača a programu sa meranie
-nespustí, zatvorenie programu ho pozastaví.
+model ide na 6 bar) → zapnutie počítača → spustenie programu ZEISS INSPECT → referencovanie osí → Spustiť meranie. Predvolené je
+meranie upnutého dielu: stroj ho najprv vyrovná (báza telesa: rovina A, stred diery B1 ako počiatok, smer B1 → B2 ako os X;
+poloha v upínači je známa len na ±1,2 mm a ±1°) a meranie hneď pokračuje. Bez počítača a programu sa meranie nespustí,
+zatvorenie programu ho pozastaví.
+
+Snímače sú po otvorení kalibrované z predošlého merania. Kalibrácia na referenčnej guli (9 bodov, zistí sa efektívny polomer
+guľôčky a jej ofset voči hlave) a vyrovnanie sú aj samostatné plány; po ich dokončení sa znova zvolí meranie dielu. Úloha
+Kalibrácia snímača vyžaduje novú kalibráciu.
+
 Dráhy sú polohovanie 300 mm/s (Rýchlosť merania v %) a dotyk 5 mm/s z 3 mm pred povrchom; bezpečná rovina nad obrobkom.
 
 Snímače (zostava je výučbová, nie z katalógu; dĺžky a priemery sú bežné veľkosti):
@@ -233,7 +238,7 @@ Snímače (zostava je výučbová, nie z katalógu; dĺžky a priemery sú bežn
 | 5 | hviezdica 4 × Ø2, ramená 25 | protiľahlé bočné diery F a G bez otočenia dielu |
 
 Hlava odloží snímač do vidlice zásobníka zepredu a nový naberie zhora. Každá z ôsmich guľôčok sa kalibruje zvlášť (plán
-Kalibrácia všetkých snímačov); plán, ktorý použije nekalibrovanú guľôčku, sa nespustí.
+Kalibrácia všetkých snímačov).
 
 Vzorový kontrolný diel je hliníková ložisková skriňa 180 × 130 × 90 mm, výkres LS-180-130-90: rovina A (rovinnosť 0,02),
 diery B Ø60 H7 a C Ø36 H7 (kruhovitosť B 0,01, súosovosť 0,02), 4 × Ø9 +0,1 s polohou 0,1, E Ø24 H7 vo výške
