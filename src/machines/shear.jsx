@@ -8,7 +8,7 @@ import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { baseMats, makeKit, std } from '../core/kit';
 import { createStage } from '../core/stage';
-import { approach, clamp } from '../core/util';
+import { approach, clamp, frameStep } from '../core/util';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { SheetDrawing } from '../ui/sketch';
@@ -26,6 +26,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 
 // =====================================================================
@@ -551,7 +552,7 @@ function ShearSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -786,13 +787,15 @@ function ShearSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Strih', 'Cut')}</h2>
-            <button
-              type="button"
-              className="btn-run start"
-              onClick={() => apiRef.current.pedal && apiRef.current.pedal()}
-            >
-              {L('▼ Pedál – strih', '▼ Pedal – cut')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className="btn-run start"
+                onClick={() => apiRef.current.pedal && apiRef.current.pedal()}
+              >
+                {L('▼ Pedál – strih', '▼ Pedal – cut')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

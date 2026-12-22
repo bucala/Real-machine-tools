@@ -112,7 +112,7 @@ neposiela na server – podrobnosti v [docs/dielna.md](docs/dielna.md).
 | Ikona monitora | **Prezentácia** – živý obraz stroja v novom okne pre projektor; klik = celá obrazovka, myš = laserové ukazovátko. |
 | **AR / VR** | Zobrazia sa len na zariadení s WebXR; stroj v skutočnej veľkosti pred používateľom. |
 
-Zvuk sa zapína ikonou reproduktora. Vzhľad (tri témy) a jazyk (SK, CS, EN, DE, HU) sa prepínajú v menu. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
+Zvuk sa zapína ikonou reproduktora. Vzhľad (tri témy) a jazyk (SK, CS, EN, DE, HU) sa prepínajú v menu alebo ikonou nastavení v scéne stroja; tam sa zapína aj výrobná hala okolo stroja. Moderné stroje majú vždy čierny vzhľad. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
 
 </details>
 
@@ -237,6 +237,7 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
 | [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
+| [`src/assets/previews/`](src/assets/previews) · [`scripts/previews.mjs`](scripts/previews.mjs) | Obrázky strojov do menu. Po zmene modelu: `npm run build && npm run previews -- <id>` a znova `npm run build`. |
 | [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |

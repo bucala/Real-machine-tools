@@ -9,7 +9,7 @@ import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp, fanAngles, logNear } from '../core/util';
+import { TAU, approach, clamp, fanAngles, logNear, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { createSound } from '../core/sound';
@@ -28,6 +28,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { crankR, cutSpeed, fwdShare, isForward, ramPos } from './shaperMath';
 import {
@@ -958,7 +959,7 @@ function SlotterSimulator({ onBack, params }) {
     };
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1336,16 +1337,18 @@ function SlotterSimulator({ onBack, params }) {
                 </p>
               </SectionInfo>
             </div>
-            <button
-              type="button"
-              className={`btn-run ${ui.run ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.run && !ui.power) set('power', true);
-                set('run', !ui.run);
-              }}
-            >
-              {ui.run ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.run ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.run && !ui.power) set('power', true);
+                  set('run', !ui.run);
+                }}
+              >
+                {ui.run ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

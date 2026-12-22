@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { createSparks } from '../core/particles';
 import { L, LL, RPM } from '../core/i18n';
 import { angleScaleTex } from '../core/detail';
 import { TAU, approach, clamp } from '../core/util';
@@ -18,6 +19,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { TOOL, clipPoly, toolAngles, toolPoly } from './toolGrindMath';
@@ -183,7 +185,6 @@ function BbtSimulator({ onBack, params }) {
           transparent: true,
           opacity: 0.75,
         }),
-        spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       },
       name: L('Brúska nožov TOS BBT 350', 'TOS BBT 350 tool grinder'),
       sound: 'grinder',
@@ -285,9 +286,15 @@ function BbtSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Brúska', 'Grinder')}</h2>
-            <button type="button" className="btn-run w-full" onClick={() => apiRef.current.toggleRun?.()}>
-              {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => apiRef.current.toggleRun?.()}
+              >
+                {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
+              </button>
+            </RunDock>
             <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
             <Toggle on={ui.cool} label={L('Chladiaca emulzia', 'Coolant')} onClick={() => set('cool', !ui.cool)} />
           </div>
@@ -571,9 +578,7 @@ function buildBbt(x) {
     1.5,
     0.08,
   );
-  const sparks = [],
-    sparkG = new THREE.Group();
-  x.scene.add(sparkG);
+  const sparks = createSparks(x.scene);
   // ---------- stav ----------
   Object.assign(st, {
     rpm: 0,
@@ -857,16 +862,13 @@ function buildBbt(x) {
               'danger',
             );
           }
-          if (sparks.length < 150 && !c.cool)
+          if (!c.cool)
             for (let q = 0; q < 3; q++) {
-              const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.08), M.spark);
-              sp.position.set(sx() * XF, k.m[13] + 0.08, k.m[14]);
-              sparkG.add(sp);
-              sparks.push({
-                m: sp,
-                v: v3(sx() * (0.5 + Math.random()), -2 - Math.random() * 3, (Math.random() - 0.5) * 3),
-                life: 0.5,
-              });
+              sparks.spawn(
+                v3(sx() * XF, k.m[13] + 0.08, k.m[14]),
+                v3(sx() * (0.5 + Math.random()), -2 - Math.random() * 3, (Math.random() - 0.5) * 3),
+                0.5,
+              );
             }
         }
       }
@@ -887,17 +889,7 @@ function buildBbt(x) {
       dirty = false;
       lastBuild = t;
     }
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const sp = sparks[i];
-      sp.life -= dt;
-      sp.v.y -= 9 * dt;
-      sp.m.position.addScaledVector(sp.v, dt);
-      if (sp.life <= 0) {
-        sparkG.remove(sp.m);
-        sp.m.geometry.dispose();
-        sparks.splice(i, 1);
-      }
-    }
+    sparks.update(dt);
     lampRun.emissive.setHex(running ? 0x22dd55 : 0);
     mSw.rotation.z = c.power ? -Math.PI / 2 : 0;
     levCool.rotation.z = c.cool ? -0.5 : 0.5;

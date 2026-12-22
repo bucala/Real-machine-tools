@@ -34,6 +34,7 @@ export default `
 12795qx\tA dielektrikum vezetőképessége és tisztasága, szűrők
 12iob7z\tVilágos
 12jf0ph\tHajlítási hossz 1040 mm
+12o5owi\tkötelező részek
 12omfp1\tEllenőrizze a szalag feszességét és a fogak irányát
 12u6hu3\tGyártósor: idők, szűk keresztmetszet, darabár
 12ymx7s\tLefejtő marógép
@@ -69,6 +70,7 @@ export default `
 14vfqar\tHiányzik a gép.
 152h5cz\tnem felel meg
 152pjt5\tA technológia és a fúvóka kiválasztása
+15c5osv\tTechnológia
 15esfwz\tA munkadarab anyaga
 15fov2q\tNem található kontúr.
 15freqt\tkézi vezérlés / kamera (Esc vissza a kamerához)
@@ -83,6 +85,7 @@ export default `
 166bnk8\taz élkereső kiugrott
 167c4m4\tA nyersdarab alakja
 167m83b\tNagyolás
+16bfx02\tcserélendő szerszám
 16f9zea\tÜtemidő
 16izmh7\tMélységmérő 0,02 mm
 16qx5qw\tFa, alumínium és acél vágása szalaggal: a szalag feszítése, a felső vezetés beállítása, szalagsebesség az anyag szerint.
@@ -111,6 +114,7 @@ export default `
 17v7xt6\tsárgaréz
 17vmof5\tA legelterjedtebb iskolai eszterga: kisebb és könnyebb az SN-nél – 380 mm forgási átmérő az ágy felett, 190 mm csúcsmagasság. Ugyanaz a kezelés, kések, menetek és feladatok, mint az SN-nél, a méretek összehasonlításához.
 180gawo\tH és V munkahelyzet
+1829hjl\tGép keresése
 182b5tl\tBemutató
 186wx64\tRögzítés
 1879u74\tMéretellenőrzés
@@ -151,6 +155,7 @@ export default `
 1awe0ut\tHajtómű olajszintje (kémlelőablak)
 1awsxfd\tKinyúlás 320 – 1240 mm
 1azd270\tZöld
+1b2y8tv\tműveletterv, befogás, mérőeszközök, karbantartás, hibák
 1b4t25e\tGyökvarrat
 1b9acux\tGyorsjárat 40 m/perc · AMNC 3i
 1bheuhe\tráhagyás (mm)
@@ -167,10 +172,12 @@ export default `
 1chsgsh\tA fordulatszám csak álló orsónál változtatható.
 1cigwbd\tMegmunkálás
 1cilujf\tkeményfém
+1cpm6u5\tSzikraforgácsolás és lézer
 1ctarg9\telőkészítés (perc)
 1cx2qz2\tMérőeszközök és ellenőrzés
 1d6qzga\tModern CNC-technológiák: 5 tengelyes marás, precíziós megmunkálás, süllyesztő szikraforgácsolás, lézervágás, CNC élhajlítás és koordinátamérés közös szimulátorkörnyezetben.
 1d9uksf\tLetölti a gép aktuális helyzetét és a látható tartozékokat, munkadarab és padló nélkül. A méretek milliméterben vannak.
+1d9zm67\tTalált gépek
 1dcs2dd\tHomlokfogaskerekek lefejtése: osztó cserekerekek i = 24 / z, a maró elfordítása a menetemelkedési szögre, radiális fogásvétel 2,25 · m-re, függőleges előtolás és Wk fogmérés-ellenőrzés.
 1ddl861\tElőkészítés (perc)
 1dhfs0h\tVászon
@@ -242,6 +249,7 @@ export default `
 1hj9moq\tMenetfúrás
 1hpqu3m\tKihagyás
 1hrh82t\tSzóköz
+1htntib\tA hagyományos gépek között
 1hvtddh\tA szimulátor fájlját nem sikerült letölteni – ellenőrizze az internetkapcsolatot, és töltse újra az oldalt.
 1hzmxtu\tVissza
 1i0tqa1\tRajzolja meg a darabot CAD-ben, és mentse DXF-ként (szakaszok, ívek, körök, vonalláncok), vagy adja meg a kontúr pontjait soronként „x y” alakban. A program sugárkorrekcióval (szerszámközéppont-pálya) számolódik, és betöltődik a vezérlésbe.
@@ -258,6 +266,7 @@ export default `
 1iyzd1r\thiányzó műveletek
 1j310zg\tSzerszámköszörű billenthető asztalokkal
 1j4zs3s\tVálasszon feladatot a panelen – a feladatleírás, a rajz és a követelmények ellenőrzése folyamatosan kiértékelődik; a „Jegyzőkönyv exportálása” letölti a jegyzőkönyvet a gépbeállításokkal, mért értékekkel, eltérésekkel és értékeléssel.
+1j5p4bo\tNincs itt ilyen gép.
 1j68oye\tfűrészelés
 1j7t0cw\tForgási átmérő Ø380 mm
 1j8l2eh\tFej ±45°
@@ -370,6 +379,7 @@ export default `
 1qweba5\tÁllítsa az ütközőt a rajz szerint, és rögzítse
 1qyapyd\tTechnológiai terv megkövetelése
 1r169vb\tLetölti a jegyzőkönyvet: feladat, rajz, gépbeállítások, mért értékek és eltérések, pillanatkép és értékelés
+1r51iq8\tA modern gépek között
 1r93lgn\tÚj kategória
 1rbqmum\tCsatlakoztassa a testkábel csipeszét a varrat közelében
 1rdkhtj\tMaró Ø (mm)
@@ -411,6 +421,7 @@ export default `
 1tlu3pa\tFúrógép
 1tok9q8\tEllenőrizze a lemez síklapúságát és tisztaságát
 1tqfw1x\tEszterga
+1tqnssg\tkarbantartás
 1tucfxj\taz élkereső egytengelyűen fut
 1tvx9fh\tóradíj (€/óra)
 1twodp4\tHagyományos csúcseszterga
@@ -420,6 +431,7 @@ export default `
 1u4uoc9\tHuzalos szikraforgácsolás
 1u6y852\tmély zúgás, nem indul
 1u8v5b0\tA modell előkészítése…
+1uehf8b\tMérés
 1uk3xs5\tRúd darabolása
 1uky7o6\tPortálos koordináta-mérőgép VAST XT gold szkennelő fejjel: levegő és tengelyek referenciázása, tapintó kvalifikálása a referenciagömbön, a darab beállítása, CNC mérési terv, méret és alak kiértékelése (Ø, köralak, síklapúság, távolság, fogazat ütése), hőmérséklet és CALYPSO jegyzőkönyv.
 1uqim5o\tAz útmutató befejeződött.
@@ -428,6 +440,7 @@ export default `
 1v89rmh\tTöltse után az olajat, cserélje a szűrőt, ellenőrizze a szivattyút
 1vi5ui5\tØ820 × 3048 mm · Y tengely 500 mm
 1vks92p\tHiba
+1vlk8s6\tFűrészelés
 1vuuehh\tA feladatkiadó itt tölti be azokat az eredményfájlokat (.rmt-vysledok.json), amelyeket a felhasználók a feladat kiértékelése után mentettek. Az ellenőrzőösszeg felfedi a kézzel szerkesztett fájlokat. Az áttekintés CSV-be menthető.
 1vwfxbk\tModern gépek: forgácsolás, szikraforgácsolás, alakítás és mérés
 1vyn60i\tstabil vágás
@@ -548,6 +561,7 @@ export default `
 7jxznj\tNincs betöltve
 7p114s\tElőbb lépjen vissza a munkadarab nézetéből.
 7r3lun\tA fájl nem Real machine tools feladat.
+7us6gl\tMarás
 7xb4b4\tTANÚSÍTVÁNY
 8091b1\tkorlát nélkül
 85xnbn\tÉlletörés, sorjázás
@@ -685,6 +699,7 @@ izlp4p\tA tokmány elölnézete
 j12a6z\tFeladat
 j2s19u\tLöket 250 mm · nyitott magasság 640 mm
 j2tgby\tA fúvókából csak vékony sugárban jön hűtőfolyadék, a szerszám túlmelegszik.
+j2un8f\tÖsszes gép megjelenítése
 j483i2\trajzolási hívás
 j528yv\tMegmunkálás CNC program alapján: ISO / G-kód és Heidenhain párbeszédes program, CAM-programok, 3 tengelyes, 3+2 és szimultán 5 tengelyes megmunkálás TCP-vel, valós anyagleválasztás, ütközések, orsóterhelés és a munkadarab exportja STL-be.
 j8m6w5\tSötét
@@ -700,11 +715,13 @@ jv8xor\tA fordulatszám csak álló orsónál változtatható – előbb állít
 k1u7ih\tkameranézetek a panel sorrendjében
 k4kyrr\tLaposacél, cső, zártszelvény és szögacél hajlítása három hajtott görgővel: a középső görgő fogásvétele, visszarugózás hajlítás után, alakos görgők, oldalsó vezetőgörgők és vízszintes vagy függőleges munkahelyzet.
 k9t8cy\tA fogásmélység nagyobb, mint a maró átmérője.
+k9tmkr\tKöszörülés
 ke1d2\tkopás ×10
 kj6vaz\t80 löket/perc
 kn4i25\tCserélje ki a szűrőt és a gyantát
 knp572\tA gép nem indul – nyitott burkolatot jelez, pedig zárva van.
 ko2aqf\tA gép kiterjesztett valóságban (AR)
+ktdb8o\tBeállítások
 kunohi\tVissza a menübe
 kvj454\tModell: Taylor-féle éltartam; a VB a bejáratáskor és az élettartam végén nő; a tompa szerszám növeli a méretet, rontja az érdességet és terheli az orsót. Az értékek tájékoztató jellegűek.
 l17574\tTanúsítvány
@@ -719,9 +736,11 @@ lsw27n\tKalibrálja a tapintót a referenciagömbön
 ltbyq8\tigen
 luny91\tbarna (240 – 290 °C)
 luqzit\tTechnológiai terv
+lzx2f2\tGép vagy modell keresése…
 m0spkt\tnullahiba
 m2xhqs\tTolómérő 0,02 mm
 m8sun\tKattintás
+mbthlc\tf (mm/ford)
 mc9qnm\tSorozat (db)
 mdlo0w\tKijelölés törlése
 mdth0s\tA szerszám kiválasztása és felfogása
@@ -730,6 +749,7 @@ mfjkky\tdb/óra
 mm3z56\tFeladat letöltése
 mmvd9d\tAz orsó nagyobb fordulaton zúg, és a felületen finom nyomok látszanak.
 mnlzn6\tbelső kontúr (zsebfal)
+mpzgpi\tMűhelycsarnok a gép körül
 mqvh5x\tHátramenet
 mv2hts\ta döntés helyes
 n127z7\tA hátsó ütköző / ütköző beállítása
@@ -781,7 +801,9 @@ pfcdp4\tA gép meghallgatása üresjáratban
 pj5cos\tMarógép
 pnkzvu\tNEM MEGY oldal
 ppnj2r\tVálasszon alkatrészt a listából, vagy kattintson rá a modellen – kiemelődik, és megjelenik a leírása.
+ptz4mr\tAlakítás és lemezvágás
 pztig6\tLemezhengerítő gép
+q1pvri\tBeállítások: megjelenés, nyelv, környezet
 q5sw7p\tGépzaj bekapcsolása
 q5w460\tNézet
 q659jj\tLemez 10 mm-ig
@@ -813,6 +835,7 @@ sd3ra8\tSzerszámanyag
 sg3c8n\tA darab rögzítése készülékben
 si1wz8\tTisztítsa meg a gránitlapot és a vezetékeket alkohollal
 sjwivd\t0,2 bar, szint a minimum alatt
+smfenl\tGyalulás és vésés
 srazny\tGép
 ssuoln\tteljesítményteszt
 swyh5c\tCNC mélyfúrás
@@ -857,6 +880,7 @@ w1f30f\tkezelés (perc/db)
 wbm997\tDiagnosztikai idő
 wgocph\tElső kiértékelt feladat
 wklvna\tA munkája helyreállt. A program az elejéről indul, a munkadarab a mentett állapotú.
+wnjk2s\tÖsszes
 won2yd\tZsebmarás
 x0051o\tFeladat
 x042qq\tLebillenthető csapágy

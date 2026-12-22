@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bevelBox } from '../../core/bevel';
 
 // Photo-adjusted front chip drawer: 680 mm outboard,
 // 290 mm behind the front; 1700 mm ADDITIONAL withdrawal space.
@@ -22,7 +23,7 @@ export function createAccessories(parent, M, scale, halfWidth = 11.4 * scale) {
     return g;
   };
   const box = (g, x, y, z, w, h, d, m = housing) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    const o = new THREE.Mesh(bevelBox(w, h, d), m);
     o.position.set(x, y, z);
     o.castShadow = true;
     o.receiveShadow = true;

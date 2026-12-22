@@ -18,12 +18,12 @@ import {
   toolName,
 } from './latheData';
 import { L, LL, RPM } from '../core/i18n';
-import { TAU, approach, clamp, logNear } from '../core/util';
+import { TAU, approach, clamp, logNear, frameStep } from '../core/util';
 import * as THREE from 'three';
 import { baseMats, createLamp, makeKit, mkTex, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
 import { createControls } from '../core/controls';
-import { createDrops, createParticles } from '../core/particles';
+import { createDrops, createParticles, chipHeat } from '../core/particles';
 import { createInspector } from '../core/inspector';
 import { createSound } from '../core/sound';
 import {
@@ -200,7 +200,6 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     box(hs, -10.6, -10.0, 3.6, 9.1, -1.6, 1.6, M.green); // kryt výmenných kolies
   }
   cylX(hs, 1.15, 1.15, -5.05, -4.85, AXIS_Y, 0, M.green, 40);
-  box(hs, -7.7, -6.2, 7.75, 8.6, 1.85, 1.87, M.white); // tabuľka otáčok
   cylZ(hs, 0.22, 0.22, 1.85, 1.875, -5.55, 8.35, M.blue, 28);
   [
     [-9.3, 7.0],
@@ -261,12 +260,29 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     const det = makeDetail(kit, M);
     det.nameplate(base, -7.6, 2.5, 1.945, 0, 'TOS Trenčín', MD.name, 1.15);
     det.oilGlass(hs, -9.4, 5.7, 1.85);
+    // tabuľka otáčok: riadok = poloha páky radu (I – III), stĺpec = poloha druhej páky
+    det.tablePlate(
+      hs,
+      -6.95,
+      8.175,
+      1.856,
+      0,
+      1.5,
+      0.85,
+      'n  [1/min]',
+      ['I', 'II', 'III'].map((r, i) => [r, ...MD.speeds.slice(i * 4, i * 4 + 4)]),
+    );
     det.oilGlass(base, 10.8, 1.0, 1.74);
   }
   // ---------- prevodovka posuvov ----------
   const gb = grp('prevodovka');
   cast(gb, -9.9, -5.25, 2.5, 4.95, 1.5, 2.35, M.green, 0.25);
-  box(gb, -9.7, -8.4, 3.9, 4.7, 2.35, 2.37, M.white);
+  makeDetail(kit, M).tablePlate(gb, -9.05, 4.3, 2.356, 0, 1.3, 0.8, 's  [mm/ot]', [
+    ['', ...FEED_BASE.slice(0, 4)],
+    ...FEED_MULT.map((k) => [`×${k}`, ...FEED_BASE.slice(0, 4).map((f) => Math.round(f * k * 100) / 100)]),
+    ['', ...FEED_BASE.slice(4)],
+    ...FEED_MULT.map((k) => [`×${k}`, ...FEED_BASE.slice(4).map((f) => Math.round(f * k * 100) / 100)]),
+  ]);
   [-7.8, -6.9, -6.0].forEach((x) => cylZ(gb, 0.22, 0.18, 2.35, 2.6, x, 3.4, M.black));
   detents(gb, -7.8, 3.4, 2.6, 0.15, FEED_ANG, 0.02);
   detents(gb, -6.9, 3.4, 2.6, 0.15, MULT_ANG, 0.025);
@@ -662,7 +678,9 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
   hitProxy(brakeBar, 0.4, 2.2, -lift + 0.5, 2.6);
 
   // ---------- triesky ----------
-  const chipsP = createParticles(root, new THREE.BoxGeometry(0.06, 0.015, 0.1), M.chip, 140);
+  const chipsP = createParticles(root, new THREE.BoxGeometry(0.06, 0.015, 0.1), M.chip, 140, true, {
+    glow: { size: 0.22, time: 0.5 },
+  });
   let chipAcc = 0;
   // opotrebenie nástroja (SK, skutočný čas; v Dielni sa dá zrýchliť), chvenie a vzhľad triesky (core/process.js)
   const pw = { used: 0, VB: 0, broken: false, tool: 'sk', speedup: 1, maintOverdue: false, chatter: 0, freq: 600 };
@@ -1761,7 +1779,7 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
   let raf;
   const loop = (nowMs) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (nowMs - last) / 1000);
+    const dt = frameStep(nowMs, last);
     last = nowMs;
     t += dt;
 
@@ -2149,6 +2167,7 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
           ((pr.ap * c.feed * vc * (KC[wk.mat] || 2000)) / 60000 / 7.5) * 100 * wearEffects(pw.VB).loadK,
         );
         M.chip.color.setHex(pr.chip.color).convertSRGBToLinear();
+        chipsP.heat = wk.mat === 'steel' ? chipHeat(pr.chip.temp) : 0;
         sayOnce(
           'worn',
           pw.VB > 0.25 && !pw.broken,

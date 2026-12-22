@@ -105,6 +105,64 @@ export function makeDetail(kit, M) {
       z,
       ry,
     );
+  // väčšia tabuľka (otáčky, posuvy, parametre): nadpis a riadky; prvý stĺpec riadka je zvýraznený
+  const tablePlate = (p, x, y, z, ry, w, h, title, rows, dark = false) =>
+    plane(
+      p,
+      w,
+      h,
+      canvasTex(`tp:${dark}:${w}:${h}:${title}:${rows.join('|')}`, 512, Math.round((512 * h) / w), (g, W, H) => {
+        const [bg, ink, line, head] = dark
+          ? ['#22272b', '#e6e9e4', '#59626a', '#e6e9e4']
+          : ['#e3e0d2', '#1d1f1f', '#77786f', '#234a33'];
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+        g.strokeStyle = line;
+        g.lineWidth = 5;
+        g.strokeRect(6, 6, W - 12, H - 12);
+        const top = title ? H * 0.2 : H * 0.05,
+          rh = (H * 0.95 - top) / rows.length;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        if (title) {
+          g.fillStyle = head;
+          g.font = `bold ${Math.round(H * 0.12)}px Arial`;
+          g.fillText(title, W / 2, H * 0.12, W - 30);
+        }
+        g.lineWidth = 2;
+        rows.forEach((r, j) => {
+          const cw = (W - 24) / r.length;
+          r.forEach((v, i) => {
+            const x0 = 12 + i * cw,
+              y0 = top + j * rh;
+            if (i === 0) {
+              g.fillStyle = dark ? '#3a4349' : '#cbd3c2';
+              g.fillRect(x0, y0, cw, rh);
+            }
+            g.strokeRect(x0, y0, cw, rh);
+            g.fillStyle = ink;
+            g.font = `bold ${Math.round(Math.min(rh * 0.62, cw * 0.42))}px Arial`;
+            g.fillText(String(v), x0 + cw / 2, y0 + rh / 2, cw - 8);
+          });
+        });
+        // skrutky v rohoch
+        g.fillStyle = dark ? '#8b949b' : '#8a8c84';
+        for (const [cx, cy] of [
+          [20, 20],
+          [W - 20, 20],
+          [20, H - 20],
+          [W - 20, H - 20],
+        ]) {
+          g.beginPath();
+          g.arc(cx, cy, 7, 0, Math.PI * 2);
+          g.fill();
+        }
+      }),
+      x,
+      y,
+      z,
+      ry,
+    );
   // zvislá stupnica (napr. napnutie pásu): ryska každých 5 %, čísla po 25 %
   const scalePlate = (p, x, y, z, ry, w, h) =>
     plane(
@@ -158,7 +216,7 @@ export function makeDetail(kit, M) {
   // skrutky so šesťhrannou hlavou v rade (k +z)
   const bolts = (p, pts, z, r = 0.06, m = M.steelDark) =>
     pts.forEach(([x, y]) => cylZ(p, r, r, z, z + r * 0.8, x, y, m, 6));
-  return { rbox, ribs, plane, nameplate, valuePlate, scalePlate, oilGlass, cable, bolts, rod };
+  return { rbox, ribs, plane, nameplate, valuePlate, tablePlate, scalePlate, oilGlass, cable, bolts, rod };
 }
 
 // stupnica uhla na otočnej doske (±max°, dielik 1°, čísla po 10° – pri max ≤ 20 po 5°); k = zväčšenie uhla v scéne,

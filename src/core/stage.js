@@ -7,6 +7,7 @@ THREE.ColorManagement.enabled = false;
 // Fyzikálne osvetlenie (od r155) nemá násobok π, ktorý mal pôvodný režim – intenzity sa preto násobia LIGHT_K.
 const LIGHT_K = Math.PI;
 import { clamp } from './util';
+import { backdrop, createContactShadow, createFloor, createHall } from './surroundings';
 
 // práve zobrazená scéna – pre meranie výkonu (ui/perfOverlay.jsx číta globalThis.__rmtStage, aby menu
 // nemuselo načítať three.js)
@@ -181,12 +182,13 @@ function createOrbit(camera, dom, onUser, enabled, { maxDistance = 50, maxTarget
 }
 
 // ---------- spoločná scéna: renderer, prostredie, svetlá, podlaha ----------
-function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear = 45, fogFar = 95 } = {}) {
+// reach = vzdialenosť od stroja, kde sa podlaha úplne stratí v pozadí
+function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.style.display = 'block';
@@ -217,50 +219,60 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
   envPanel(0, 14, 0, 34, 12, 0xffffff);
   envPanel(-26, 6, 12, 12, 9, 0xdde6ff);
   envPanel(22, 6, -18, 14, 9, 0xfff0dc);
+  // úzke svetelné pásy – pretiahnuté odlesky na opracovaných plochách a valcoch
+  for (let i = -2; i <= 2; i++) envPanel(i * 9, 12, 16, 3, 16, 0xffffff);
+  envPanel(-20, 5, -20, 10, 14, 0xf4f8ff);
   const envRT = pmrem.fromScene(envScene, 0.04);
   scene.environment = envRT.texture;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x3f4a3d, 0.35 * LIGHT_K));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3f4a3d, 0.24 * LIGHT_K));
   const sun = new THREE.DirectionalLight(0xffffff, 1.25 * LIGHT_K);
   sun.position.set(-8, 20, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
   sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2.5; // mäkší okraj tieňa
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35 * LIGHT_K);
   fill.position.set(12, 8, -10);
   scene.add(fill);
 
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(floorSize, floorSize),
-    new THREE.MeshStandardMaterial({ color: 0x999999, roughness: 0.95, metalness: 0 }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  floor.userData.stageFloor = true;
+  const { floor, setFade } = createFloor(floorSize, reach);
   scene.add(floor);
-  let grid = null;
+  const rawRender = renderer.render.bind(renderer);
+  const contact = createContactShadow(renderer, rawRender, scene, reach);
+  let hall = null;
   const applyTheme = () => {
-    const cs = getComputedStyle(document.documentElement);
-    const col = (n, d) => new THREE.Color((cs.getPropertyValue(n) || '').trim() || d).convertSRGBToLinear();
-    scene.background = col('--scene-bg', '#dde2da');
-    scene.fog = new THREE.Fog(scene.background, fogNear, fogFar);
-    floor.material.color = col('--floor', '#b7bcb2');
-    if (grid) {
-      scene.remove(grid);
-      grid.geometry.dispose();
-      grid.material.dispose();
+    const html = document.documentElement,
+      cs = getComputedStyle(html);
+    const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
+    if (scene.background) scene.background.dispose();
+    scene.background = backdrop(v('--scene-1', '#eef1ec'), v('--scene-2', '#c3cabf'));
+    floor.material.color = new THREE.Color(v('--floor', '#b7bcb2')).convertSRGBToLinear().multiplyScalar(1.3);
+    const light = html.dataset.skin === 'light' && !html.dataset.mode;
+    contact.setStrength(light ? 0.55 : 0.85);
+    if (hall) {
+      scene.remove(hall.hall);
+      hall.dispose();
+      hall = null;
     }
-    grid = new THREE.GridHelper(gridSize, gridSize, col('--grid-1', '#8b9386'), col('--grid-2', '#a6ac9f'));
-    grid.position.y = 0.005;
-    grid.userData.stageFloor = true;
-    scene.add(grid);
+    if (html.dataset.hall) {
+      hall = createHall(html.dataset.mode ? 'modern' : light ? 'light' : 'classic', reach, floorSize);
+      hall.mark(contact.bounds);
+      scene.add(hall.hall);
+    }
+    setFade(!hall);
     forceNext = true;
   };
   applyTheme();
   const mo = new MutationObserver(applyTheme);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin'] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-mode', 'data-hall'] });
+  const bakeContact = () => {
+    if (contact.bake() && hall) hall.mark(contact.bounds);
+    forceNext = true;
+  };
 
   const resize = () => {
     const w = mount.clientWidth || 1,
@@ -334,11 +346,6 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
           if (m.map) add(m.map.version);
         }
     });
-    if (scene.background && scene.background.isColor) {
-      add(scene.background.r);
-      add(scene.background.g);
-      add(scene.background.b);
-    }
     return a * 1.000001 + b;
   };
   const camSig = (c) => {
@@ -348,10 +355,10 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     for (let i = 0; i < 16; i++) a += e[i] * (i + 1) + p[i] * (i + 17);
     return a;
   };
-  const rawRender = renderer.render.bind(renderer);
   const born = performance.now();
   let lodTagged = false,
-    lodCount = 0;
+    lodCount = 0,
+    baked = false;
   scene.matrixWorldAutoUpdate = false; // matice sa aktualizujú tu, raz za snímok
   renderer.shadowMap.autoUpdate = false;
   renderer.render = (s, c) => {
@@ -365,6 +372,10 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     if (renderer.xr.isPresenting) {
       rawRender(s, c);
       return;
+    }
+    if (!baked) {
+      baked = true;
+      bakeContact();
     }
     const now = performance.now(),
       ss = sceneSig(),
@@ -381,6 +392,7 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     if (!lodTagged && now - born > 1500) {
       lodTagged = true;
       lodCount = tagLod(scene);
+      bakeContact(); // stroj už stojí v pracovnej polohe a statické siete sú zlúčené
     }
     LOD.cam.setFromMatrixPosition(c.matrixWorld);
     LOD.k = renderer.domElement.height / 2 / Math.tan(((c.fov || 38) * Math.PI) / 360);
@@ -459,6 +471,9 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
         m.dispose();
       });
     });
+    if (hall) hall.dispose();
+    if (scene.background) scene.background.dispose();
+    contact.dispose();
     envRT.dispose();
     pmrem.dispose();
     if (activeStage.current && activeStage.current.renderer === renderer) activeStage.current = null;
@@ -471,7 +486,7 @@ function createStage(mount, { far = 200, floorSize = 140, gridSize = 80, fogNear
     if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
   };
   try {
-    if (/[?&]debug/.test(window.location.search)) window.__stage = { stats };
+    if (/[?&]debug/.test(window.location.search)) window.__stage = { stats, bakeContact, bounds: contact.bounds };
   } catch (err) {
     /* ignorované */
   }

@@ -20,6 +20,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
@@ -474,15 +475,19 @@ function PrismoSimulator({ onBack, params }) {
               <button type="button" className="btn" onClick={() => act('home')}>
                 {L('Referencovať', 'Reference')}
               </button>
-              <button type="button" className="btn-run" onClick={() => act('start')}>
-                {L('▶ CNC štart', '▶ CNC start')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('hold')}>
-                {L('Zastaviť', 'Stop')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('reset')}>
-                Reset
-              </button>
+              <RunDock>
+                <div className="cnc-run">
+                  <button type="button" className="btn-run start" onClick={() => act('start')}>
+                    {L('▶ CNC štart', '▶ CNC start')}
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('hold')}>
+                    {L('Zastaviť', 'Stop')}
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('reset')}>
+                    Reset
+                  </button>
+                </div>
+              </RunDock>
               <button
                 type="button"
                 className={`btn ${ui.estop ? 'on' : ''}`}

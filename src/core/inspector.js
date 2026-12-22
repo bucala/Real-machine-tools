@@ -1,6 +1,7 @@
 // Výber a zvýraznenie dielov, popisy v scéne, predvolené pohľady.
 import * as THREE from 'three';
 import { createOrbit } from './stage';
+import { REDUCED_MOTION } from './i18n';
 import { clamp } from './util';
 
 // ---------- výber a zvýraznenie dielov, popisy, predvolené pohľady ----------
@@ -30,6 +31,29 @@ function createInspector({
     enabled,
     orbitOptions,
   );
+  // prelet kamery oblúkom okolo stroja (nie priamo cez stroj); dĺžka podľa veľkosti pohybu.
+  // Pri zapnutom obmedzení pohybu v systéme sa pohľad prepne hneď.
+  const fly = (tp, tt) => {
+    const sa = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target)),
+      sb = new THREE.Spherical().setFromVector3(tp.clone().sub(tt));
+    let dTheta = (sb.theta - sa.theta) % (2 * Math.PI);
+    if (dTheta > Math.PI) dTheta -= 2 * Math.PI;
+    if (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+    const travel =
+      Math.abs(dTheta) + Math.abs(sb.phi - sa.phi) + Math.abs(Math.log(Math.max(1e-3, sb.radius) / sa.radius));
+    Object.assign(tween, {
+      active: true,
+      t0: now,
+      dur: REDUCED_MOTION ? 0 : clamp(0.55 + travel * 0.45, 0.6, 1.6),
+      ft: orbit.target.clone(),
+      tp: tp.clone(),
+      tt: tt.clone(),
+      sa,
+      sb,
+      dTheta,
+    });
+  };
+  const flySph = new THREE.Spherical();
   const viewFactor = () => clamp(1.65 / camera.aspect, 1, 2.3);
   const goView = (name, instant) => {
     const [p, tg, fixed] = views[name]();
@@ -46,15 +70,7 @@ function createInspector({
       orbit.apply();
       return;
     }
-    Object.assign(tween, {
-      active: true,
-      t0: now,
-      dur: 0.9,
-      fp: camera.position.clone(),
-      ft: orbit.target.clone(),
-      tp,
-      tt,
-    });
+    fly(tp, tt);
   };
 
   const ray = new THREE.Raycaster();
@@ -131,10 +147,19 @@ function createInspector({
       });
     }
     if (tween.active) {
-      const k = Math.min(1, (t - tween.t0) / tween.dur),
-        e = k * k * (3 - 2 * k);
-      camera.position.lerpVectors(tween.fp, tween.tp, e);
+      const k = tween.dur > 0 ? clamp((t - tween.t0) / tween.dur, 0, 1) : 1,
+        e = k * k * k * (k * (6 * k - 15) + 10);
       orbit.target.lerpVectors(tween.ft, tween.tt, e);
+      if (k >= 1) camera.position.copy(tween.tp);
+      else {
+        const { sa, sb, dTheta } = tween;
+        flySph.set(
+          Math.exp(Math.log(sa.radius) * (1 - e) + Math.log(sb.radius) * e),
+          sa.phi + (sb.phi - sa.phi) * e,
+          sa.theta + dTheta * e,
+        );
+        camera.position.setFromSpherical(flySph).add(orbit.target);
+      }
       camera.lookAt(orbit.target);
       if (k >= 1) {
         tween.active = false;
@@ -166,17 +191,6 @@ function createInspector({
     }
   };
   const pose = () => ({ p: camera.position.clone(), t: orbit.target.clone() });
-  const flyTo = (p, tg) => {
-    Object.assign(tween, {
-      active: true,
-      t0: now,
-      dur: 0.9,
-      fp: camera.position.clone(),
-      ft: orbit.target.clone(),
-      tp: p.clone(),
-      tt: tg.clone(),
-    });
-  };
   const dispose = () => {
     orbit.dispose();
     dom.removeEventListener('pointerdown', onDown);
@@ -187,7 +201,7 @@ function createInspector({
     });
     hlMeshes = [];
   };
-  return { goView, update, pose, flyTo, hl: () => hlMeshes, dispose };
+  return { goView, update, pose, flyTo: fly, hl: () => hlMeshes, dispose };
 }
 
 export { createInspector };

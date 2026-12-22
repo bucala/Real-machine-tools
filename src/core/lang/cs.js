@@ -34,6 +34,7 @@ export default `
 12795qx\tVodivost a čistota dielektrika, filtry
 12iob7z\tSvětlý
 12jf0ph\tDélka ohybu 1 040 mm
+12o5owi\tpovinné části
 12omfp1\tZkontrolovat napnutí pásu a směr zubů
 12u6hu3\tVýrobní linka: časy, úzké místo, cena za kus
 12ymx7s\tOdvalovací frézka
@@ -69,6 +70,7 @@ export default `
 14vfqar\tChybí stroj.
 152h5cz\tnevyhovuje
 152pjt5\tVolba technologie a trysky
+15c5osv\tTechnologie
 15esfwz\tMateriál obrobku
 15fov2q\tNebyla nalezena žádná kontura.
 15freqt\truční ovládání / kamera (Esc zpět na kameru)
@@ -83,6 +85,7 @@ export default `
 166bnk8\tsnímač uskočil
 167c4m4\tTvar polotovaru
 167m83b\tHrubování
+16bfx02\tnástroj k výměně
 16f9zea\tTakt
 16izmh7\tHloubkoměr 0,02 mm
 16qx5qw\tŘezání dřeva, hliníku a oceli pásem: napnutí pásu, nastavení horního vedení, rychlost pásu podle materiálu.
@@ -111,6 +114,7 @@ export default `
 17v7xt6\tmosaz
 17vmof5\tNejrozšířenější školní soustruh: menší a lehčí než SN – oběžný průměr nad ložem 380 mm, výška hrotů 190 mm. Stejné ovládání, nože, závity i úlohy jako SN, pro porovnání velikostí.
 180gawo\tPracovní poloha H a V
+1829hjl\tHledat stroj
 182b5tl\tPrezentace
 186wx64\tZapsat
 1879u74\tRozměrová kontrola
@@ -151,6 +155,7 @@ export default `
 1awe0ut\tHladina oleje v převodovce (stavoznak)
 1awsxfd\tVyložení 320 – 1240 mm
 1azd270\tZelený
+1b2y8tv\tpostup, upnutí, měřidla, údržba, poruchy
 1b4t25e\tKořenová housenka
 1b9acux\tRychloposuv 40 m/min · AMNC 3i
 1bheuhe\tpřídavek (mm)
@@ -167,10 +172,12 @@ export default `
 1chsgsh\tOtáčky lze měnit jen při zastaveném vřetenu.
 1cigwbd\tObrábění
 1cilujf\tslinutý karbid
+1cpm6u5\tElektroeroze a laser
 1ctarg9\tpříprava (min)
 1cx2qz2\tMěřidla a kontrola
 1d6qzga\tModerní CNC technologie: 5osé frézování, přesné obrábění, hloubicí elektroeroze, laserové řezání, CNC ohraňování plechu a souřadnicové měření ve společném prostředí simulátorů.
 1d9uksf\tStáhne aktuální polohu stroje a viditelné příslušenství, bez obrobku a podlahy. Rozměry jsou v milimetrech.
+1d9zm67\tNalezené stroje
 1dcs2dd\tVýroba čelních ozubených kol odvalováním: dělicí výměnná kola i = 24 / z, natočení frézy o úhel stoupání, radiální přísuv na 2,25 · m, svislý posuv a kontrola měření přes zuby Wk.
 1ddl861\tPříprava (min)
 1dhfs0h\tPlátno
@@ -242,6 +249,7 @@ export default `
 1hj9moq\tŘezání závitu závitníkem
 1hpqu3m\tPřeskočit
 1hrh82t\tMezerník
+1htntib\tMezi konvenčními stroji
 1hvtddh\tSoubor simulátoru se nepodařilo stáhnout – zkontrolujte připojení k internetu a obnovte stránku.
 1hzmxtu\tZpět
 1i0tqa1\tNakreslete díl v CAD a uložte ho jako DXF (úsečky, oblouky, kružnice, lomené čáry), nebo zadejte body kontury po řádcích „x y“. Program se vypočítá s korekcí poloměru (dráha středu nástroje) a načte se do řídicího systému.
@@ -258,6 +266,7 @@ export default `
 1iyzd1r\tchybějící operace
 1j310zg\tNástrojářská bruska se sklopnými stoly
 1j4zs3s\tÚlohu vyberte v panelu – zadání, výkres a kontrola požadavků se průběžně vyhodnocují; „Exportovat protokol“ stáhne protokol s nastavením stroje, naměřenými hodnotami, odchylkami a hodnocením.
+1j5p4bo\tTakový stroj tu není.
 1j68oye\třezání
 1j7t0cw\tOběžný průměr Ø380 mm
 1j8l2eh\tHlava ±45°
@@ -370,6 +379,7 @@ export default `
 1qweba5\tNastavit doraz podle výkresu a zajistit
 1qyapyd\tVyžadovat technologický postup
 1r169vb\tStáhne protokol: zadání, výkres, nastavení stroje, naměřené hodnoty a odchylky, snímek a hodnocení
+1r51iq8\tMezi moderními stroji
 1r93lgn\tNová kategorie
 1rbqmum\tPřipojit zemnicí svorku blízko svaru
 1rdkhtj\tØ frézy (mm)
@@ -411,6 +421,7 @@ export default `
 1tlu3pa\tVrtačka
 1tok9q8\tZkontrolovat rovinnost a čistotu plechu
 1tqfw1x\tSoustruh
+1tqnssg\túdržba
 1tucfxj\tsnímač běží souose
 1tvx9fh\tsazba (€/h)
 1twodp4\tKonvenční hrotový soustruh
@@ -420,6 +431,7 @@ export default `
 1u4uoc9\tDrátová elektroeroze
 1u6y852\thluboké bručení, bez rozběhu
 1u8v5b0\tPřipravuji model…
+1uehf8b\tMěření
 1uk3xs5\tDělení tyče
 1uky7o6\tPortálový souřadnicový měřicí stroj se skenovací hlavou VAST XT gold: referencování vzduchu a os, kvalifikace snímače na referenční kouli, vyrovnání dílu, CNC měřicí plán, vyhodnocení rozměru a tvaru (Ø, kruhovitost, rovinnost, vzdálenost, házení ozubení), teplota a protokol CALYPSO.
 1uqim5o\tPrůvodce je dokončen.
@@ -428,6 +440,7 @@ export default `
 1v89rmh\tDoplnit olej, vyměnit filtr, zkontrolovat čerpadlo
 1vi5ui5\tØ820 × 3 048 mm · osa Y 500 mm
 1vks92p\tChyba
+1vlk8s6\tŘezání
 1vuuehh\tZadavatel zde načte soubory výsledků (.rmt-vysledok.json), které uživatelé uložili po vyhodnocení úlohy. Kontrolní součet odhalí ručně upravené soubory. Přehled lze uložit jako CSV.
 1vwfxbk\tModerní stroje: obrábění, elektroeroze, tváření a měření
 1vyn60i\tstabilní řez
@@ -548,6 +561,7 @@ export default `
 7jxznj\tNenačteno
 7p114s\tNejdřív se vraťte z pohledu na obrobek.
 7r3lun\tSoubor není úloha Real machine tools.
+7us6gl\tFrézování
 7xb4b4\tOSVĚDČENÍ
 8091b1\tbez limitu
 85xnbn\tSražení hran, odjehlení
@@ -685,6 +699,7 @@ izlp4p\tČelní pohled na sklíčidlo
 j12a6z\tÚloha
 j2s19u\tZdvih 250 mm · otevřená výška 640 mm
 j2tgby\tZ trysky teče jen pramínek chladicí kapaliny, nástroj se přehřívá.
+j2un8f\tZobrazit všechny stroje
 j483i2\tvykreslení
 j528yv\tObrábění podle CNC programu: ISO / G-kód i Heidenhain Klartext, programy z CAM, 3osé, 3+2 i simultánní 5osé obrábění s TCP, skutečný úběr materiálu, kolize, zatížení vřetena a export obrobku do STL.
 j8m6w5\tTmavý
@@ -700,11 +715,13 @@ jv8xor\tOtáčky lze měnit jen při zastaveném vřetenu – nejdřív ho zasta
 k1u7ih\tpohledy kamery v pořadí panelu
 k4kyrr\tZakružování plochých tyčí, trubek, jeklů a úhelníků třemi poháněnými válci: přísuv středního válce, odpružení po ohybu, tvarové kladky, boční vodicí kladky a vodorovná nebo svislá pracovní poloha.
 k9t8cy\tHloubka vrstvy je větší než průměr frézy.
+k9tmkr\tBroušení
 ke1d2\topotřebení ×10
 kj6vaz\t80 zdvihů/min
 kn4i25\tVyměnit filtr a pryskyřici
 knp572\tStroj se nespustí – hlásí otevřený kryt, i když je zavřený.
 ko2aqf\tStroj v rozšířené realitě (AR)
+ktdb8o\tNastavení
 kunohi\tZpět do menu
 kvj454\tModel: Taylorova trvanlivost; VB roste při záběhu a na konci životnosti; tupý nástroj zvětšuje rozměr, zhoršuje drsnost a zatěžuje vřeteno. Hodnoty jsou orientační.
 l17574\tOsvědčení
@@ -719,9 +736,11 @@ lsw27n\tKalibrovat snímač na referenční kouli
 ltbyq8\tano
 luny91\thnědá (240 – 290 °C)
 luqzit\tTechnologický postup
+lzx2f2\tHledat stroj nebo model…
 m0spkt\tchyba nuly
 m2xhqs\tPosuvné měřítko 0,02 mm
 m8sun\tKlik
+mbthlc\tf (mm/ot)
 mc9qnm\tDávka (ks)
 mdlo0w\tZrušit výběr
 mdth0s\tVolba a upnutí nástroje
@@ -730,6 +749,7 @@ mfjkky\tks/h
 mm3z56\tStáhnout úlohu
 mmvd9d\tVřeteno při vyšších otáčkách hučí a na povrchu jsou jemné stopy.
 mnlzn6\tvnitřní kontura (stěna kapsy)
+mpzgpi\tVýrobní hala okolo stroje
 mqvh5x\tZpětný chod
 mv2hts\tzávěr správný
 n127z7\tNastavení zadního dorazu / dorazu
@@ -781,7 +801,9 @@ pfcdp4\tPoslech stroje naprázdno
 pj5cos\tFrézka
 pnkzvu\tStrana ZMETEK
 ppnj2r\tVyberte díl ze seznamu nebo na něj klikněte v modelu – zvýrazní se a zobrazí se jeho popis.
+ptz4mr\tTváření a stříhání
 pztig6\tZakružovačka plechů
+q1pvri\tNastavení: vzhled, jazyk, okolí
 q5sw7p\tZapnout zvuk strojů
 q5w460\tPohled
 q659jj\tPlech do 10 mm
@@ -813,6 +835,7 @@ sd3ra8\tMateriál nástroje
 sg3c8n\tUpnutí dílu do přípravku
 si1wz8\tVyčistit žulovou desku a vedení lihem
 sjwivd\t0,2 bar, hladina pod minimem
+smfenl\tObrážení
 srazny\tStroj
 ssuoln\ttest výkonu
 swyh5c\tCNC vrtání hlubokých otvorů
@@ -857,6 +880,7 @@ w1f30f\tmanipulace (min/ks)
 wbm997\tČas diagnostiky
 wgocph\tPrvní vyhodnocená úloha
 wklvna\tVaše práce je obnovena. Program začíná od začátku, obrobek je takový, jak byl uložen.
+wnjk2s\tVšechny
 won2yd\tFrézování kapsy
 x0051o\tÚloha
 x042qq\tSklopné ložisko

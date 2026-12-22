@@ -21,6 +21,7 @@ import {
   ViewSection,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import {
   LATHE_FEEDS,
@@ -258,16 +259,18 @@ function LatheCore({ onBack, params, model, onModel, fixed = false }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Hlavný chod', 'Main drive')}</h2>
-            <button
-              type="button"
-              className={`btn-run ${running ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!running && !ui.power) set('power', true);
-                set('running', !running);
-              }}
-            >
-              {running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${running ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!running && !ui.power) set('power', true);
+                  set('running', !running);
+                }}
+              >
+                {running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

@@ -8,9 +8,9 @@ import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
-import { createDrops, createParticles } from '../core/particles';
+import { createDrops, createParticles, createSparks } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { grindChecks, hfInfo } from '../core/hfMath';
@@ -28,6 +28,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 
 // =====================================================================
@@ -191,7 +192,6 @@ function GrinderSimulator({ onBack, params }) {
         flatShading: true,
         side: THREE.DoubleSide,
       }),
-      spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       coolant: new THREE.MeshStandardMaterial({
         color: 0x8fd0ff,
         transparent: true,
@@ -381,7 +381,7 @@ function GrinderSimulator({ onBack, params }) {
       G.obrobok = hf.mesh;
     };
     makeWork();
-    const sparks = createParticles(scene, new THREE.BoxGeometry(0.014, 0.014, 0.07), M.spark, 160, false);
+    const sparks = createSparks(scene, 160);
     const mist = createParticles(scene, new THREE.SphereGeometry(0.012, 5, 4), M.mist, 160, false);
     const drops = createDrops(scene);
 
@@ -833,7 +833,7 @@ function GrinderSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       if (c.unclamped && c.magnet) push('magnet', false);
@@ -979,7 +979,6 @@ function GrinderSimulator({ onBack, params }) {
               ),
               0.3 + Math.random() * 0.35,
               6,
-              0,
             );
           }
         }
@@ -1191,16 +1190,18 @@ function GrinderSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Hlavný chod', 'Main drive')}</h2>
-            <button
-              type="button"
-              className={`btn-run ${ui.wheel ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.wheel && !ui.power) set('power', true);
-                set('wheel', !ui.wheel);
-              }}
-            >
-              {ui.wheel ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.wheel ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.wheel && !ui.power) set('power', true);
+                  set('wheel', !ui.wheel);
+                }}
+              >
+                {ui.wheel ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

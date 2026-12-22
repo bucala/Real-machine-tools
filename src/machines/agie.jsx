@@ -19,6 +19,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
@@ -510,15 +511,19 @@ function AgieSimulator({ onBack, params }) {
               <button type="button" className="btn" disabled={!idle} onClick={() => act('newBlank')}>
                 {L('Nový polotovar', 'New blank')}
               </button>
-              <button type="button" className="btn-run" onClick={() => act('start')}>
-                ▶ CYCLE START
-              </button>
-              <button type="button" className="btn" onClick={() => act('hold')}>
-                STOP
-              </button>
-              <button type="button" className="btn" onClick={() => act('reset')}>
-                RESET
-              </button>
+              <RunDock>
+                <div className="cnc-run">
+                  <button type="button" className="btn-run start" onClick={() => act('start')}>
+                    ▶ CYCLE START
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('hold')}>
+                    STOP
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('reset')}>
+                    RESET
+                  </button>
+                </div>
+              </RunDock>
               <button type="button" className="btn" disabled={running} onClick={() => act('tank', true)}>
                 {L('Napustiť (M80)', 'Fill (M80)')}
               </button>

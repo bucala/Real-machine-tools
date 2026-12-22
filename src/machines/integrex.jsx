@@ -20,6 +20,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
@@ -530,15 +531,19 @@ function IntegrexSimulator({ onBack, params }) {
               <button type="button" className="btn" onClick={() => act('newBlank')}>
                 {L('Nový polotovar', 'New blank')}
               </button>
-              <button type="button" className="btn-run" onClick={() => act('start')}>
-                ▶ CYCLE START
-              </button>
-              <button type="button" className="btn" onClick={() => act('hold')}>
-                FEED HOLD
-              </button>
-              <button type="button" className="btn" onClick={() => act('reset')}>
-                RESET
-              </button>
+              <RunDock>
+                <div className="cnc-run">
+                  <button type="button" className="btn-run start" onClick={() => act('start')}>
+                    ▶ CYCLE START
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('hold')}>
+                    FEED HOLD
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('reset')}>
+                    RESET
+                  </button>
+                </div>
+              </RunDock>
               <button
                 type="button"
                 className={`btn ${ui.estop ? 'on' : ''}`}

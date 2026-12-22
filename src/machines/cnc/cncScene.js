@@ -1,7 +1,9 @@
+import { frameStep } from '../../core/util';
 import { cncHmiHit, cncHmiKey, drawCncScreen } from './cncScreen';
 import { workAreaFeed } from '../../core/workAreaFeed';
 import * as THREE from 'three';
 import { L } from '../../core/i18n';
+import { std as kitStd } from '../../core/kit';
 import { createControls } from '../../core/controls';
 import { exportStep } from '../../core/step';
 import { createInspector } from '../../core/inspector';
@@ -53,17 +55,11 @@ export function createCncScene({
     camera,
     dispose: disposeStage,
     snapshot,
-  } = createStage(mount, { far: 500, floorSize: 400, gridSize: 240, fogNear: 180, fogFar: 400 });
+  } = createStage(mount, { far: 500, floorSize: 400, reach: 120 });
   const snd = createSound('mill');
 
   const dom = renderer.domElement;
-  const std = (col, rough = 0.5, metal = 0.2, extra = {}) =>
-    new THREE.MeshStandardMaterial({
-      color: new THREE.Color(col).convertSRGBToLinear(),
-      roughness: rough,
-      metalness: metal,
-      ...extra,
-    });
+  const std = (col, rough = 0.5, metal = 0.2, extra = {}) => kitStd(col, rough, metal, extra);
   const M = {
     cab: std(0xe6e8ea, 0.55, 0.1),
     cab2: std(0xc9cdd1, 0.5, 0.15),
@@ -907,7 +903,7 @@ export function createCncScene({
     t = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = frameStep(now, last);
     last = now;
     t += dt;
     // dvere: otvorenie počas chodu zastaví posuv (bezpečnostný zámok)

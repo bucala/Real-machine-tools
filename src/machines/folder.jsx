@@ -7,7 +7,7 @@ import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { baseMats, makeKit, std } from '../core/kit';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { ExportSection, TaskSection } from '../ui/tools';
@@ -450,7 +450,7 @@ function FolderSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);

@@ -18,6 +18,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { SK, createDisc, cutSpeed, cutTool, discInfo, engage, karuselChecks, outline } from './karuselMath';
@@ -264,9 +265,15 @@ function KaruselSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Doska a posuvy', 'Table and feeds')}</h2>
-            <button type="button" className="btn-run w-full" onClick={() => apiRef.current.toggleRun?.()}>
-              {ui.running ? L('■ Stop dosky', '■ Stop table') : L('▶ Štart dosky', '▶ Start table')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => apiRef.current.toggleRun?.()}
+              >
+                {ui.running ? L('■ Stop dosky', '■ Stop table') : L('▶ Štart dosky', '▶ Start table')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

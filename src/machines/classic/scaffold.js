@@ -1,6 +1,7 @@
 // Spoločné jadro nových klasických strojov: scéna, materiály, súprava tvarov a detailov, výber dielov, pohľady,
 // ručné ovládače, prehliadka obrobku, hlavná slučka s telemetriou a zvukom. Stroj dodá len funkciu build(ctx),
 // ktorá postaví model, zaregistruje ovládače a vráti { update(dt, t), tele(), measure?, workObj?, ... }.
+import { frameStep } from '../../core/util';
 import * as THREE from 'three';
 import { createControls } from '../../core/controls';
 import { L } from '../../core/i18n';
@@ -151,7 +152,7 @@ export function createClassicScene({
     teleT = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = frameStep(now, last);
     last = now;
     t += dt;
     wi?.update(dt);

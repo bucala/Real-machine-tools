@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { createSparks } from '../core/particles';
 import { L, LL, RPM } from '../core/i18n';
 import { angleScaleTex } from '../core/detail';
 import { TAU, approach, clamp } from '../core/util';
@@ -18,6 +19,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { TOOL, area, clipPoly, grindChecksTool, toolAngles, toolPoly } from './toolGrindMath';
@@ -169,7 +171,6 @@ function BnSimulator({ onBack, params }) {
         wheelM: [0x9aa4c4, 0.95, 0.0],
         tool: [0xc7ccd1, 0.3, 0.85],
         burnt: [0x5a4a8e, 0.35, 0.7],
-        spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       },
       name: L('Nástrojárska brúska TOS BN 102', 'TOS BN 102 tool and cutter grinder'),
       sound: 'grinder',
@@ -275,9 +276,15 @@ function BnSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Kotúč', 'Wheel')}</h2>
-            <button type="button" className="btn-run w-full" onClick={() => apiRef.current.toggleRun?.()}>
-              {ui.running ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => apiRef.current.toggleRun?.()}
+              >
+                {ui.running ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}
@@ -385,7 +392,11 @@ function buildBn(x) {
   const door = front(-2.11, 0, 0);
   rbox(door, -1.9, 1.5, 0.7, 5.2, 0, 0.06, M.greenDark, 0.05);
   for (let k = 0; k < 6; k++) box(door, -1.4, -0.2, 1.3 + k * 0.22, 1.36 + k * 0.22, 0.06, 0.08, M.greenDeep);
-  box(door, 0.1, 1.2, 1.4, 3.6, 0.06, 0.07, M.white);
+  // otáčky kotúča pre obvodovú rýchlosť 25 m/s: n = 60 000 · v / (π · D)
+  det.tablePlate(door, 0.65, 2.5, 0.066, 0, 1.1, 1.5, 'v = 25 m/s', [
+    ['Ø mm', '1/min'],
+    ...[75, 100, 125, 150, 200].map((d) => [d, Math.round((60000 * 25) / (Math.PI * d) / 10) * 10]),
+  ]);
   cylZ(door, 0.08, 0.08, 0.06, 0.2, 1.25, 4.4, M.black, 12);
   nameplate(front(-2.61, 0, 0), -0.4, 7.72, 0, 0, 'TOS Hostivař', 'BN 102 B', 1.0);
   oilGlass(front(-2.11, 0, 0), -2.0, 6.6, 0);
@@ -573,9 +584,7 @@ function buildBn(x) {
     [2.7, 3.0, 2.0],
     [2.9, 0.2, 2.4],
   ]);
-  const sparks = [];
-  const sparkG = new THREE.Group();
-  x.scene.add(sparkG);
+  const sparks = createSparks(x.scene);
   // ---------- stav ----------
   Object.assign(st, { x: c.x, z: c.z, tilt: c.tilt, rpm: 0, a: 0, grindT: -9, burn: false });
   // poloha špičky noža (čap) vo svete: 2 mm pred čelom kotúča pri x = 0 (pri naklopení 8° sa nôž dotkne okolo x = 0)
@@ -790,17 +799,13 @@ function buildBn(x) {
               ),
               'info',
             );
-          if (sparks.length < 120)
-            for (let k = 0; k < 3; k++) {
-              const sp = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.06), M.spark);
-              sp.position.set(XW, WY - 0.1, m[14]);
-              sparkG.add(sp);
-              sparks.push({
-                m: sp,
-                v: v3(-1 - Math.random() * 2, -2 - Math.random() * 3, (Math.random() - 0.5) * 2),
-                life: 0.5,
-              });
-            }
+          for (let k = 0; k < 3; k++) {
+            sparks.spawn(
+              v3(XW, WY - 0.1, m[14]),
+              v3(-1 - Math.random() * 2, -2 - Math.random() * 3, (Math.random() - 0.5) * 2),
+              0.5,
+            );
+          }
         }
       }
     }
@@ -809,17 +814,7 @@ function buildBn(x) {
       dirty = false;
       lastBuild = t;
     }
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const sp = sparks[i];
-      sp.life -= dt;
-      sp.v.y -= 9 * dt;
-      sp.m.position.addScaledVector(sp.v, dt);
-      if (sp.life <= 0) {
-        sparkG.remove(sp.m);
-        sp.m.geometry.dispose();
-        sparks.splice(i, 1);
-      }
-    }
+    sparks.update(dt);
     lampRun.emissive.setHex(running ? 0x22dd55 : 0);
     wX.rotation.z = st.x * TAU;
     wZ.rotation.z = (st.z / 20) * TAU;

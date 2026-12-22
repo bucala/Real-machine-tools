@@ -34,6 +34,7 @@ export default `
 12795qx\tLeitfähigkeit und Sauberkeit des Dielektrikums, Filter
 12iob7z\tHell
 12jf0ph\tBiegelänge 1.040 mm
+12o5owi\tPflichtteile
 12omfp1\tBandspannung und Zahnrichtung prüfen
 12u6hu3\tFertigungslinie: Zeiten, Engpass, Stückkosten
 12ymx7s\tWälzfräsmaschine
@@ -69,6 +70,7 @@ export default `
 14vfqar\tDie Maschine fehlt.
 152h5cz\tnicht in Ordnung
 152pjt5\tTechnologie und Düse wählen
+15c5osv\tTechnologie
 15esfwz\tWerkstückwerkstoff
 15fov2q\tKeine Kontur gefunden.
 15freqt\tHandbedienung / Kamera (Esc zurück zur Kamera)
@@ -83,6 +85,7 @@ export default `
 166bnk8\tTaster springt aus
 167c4m4\tRohteilform
 167m83b\tSchruppdrehen
+16bfx02\tWerkzeug wechseln
 16f9zea\tTaktzeit
 16izmh7\tTiefenmessschieber 0,02 mm
 16qx5qw\tSägen von Holz, Aluminium und Stahl mit dem Band: Bandspannung, Einstellung der oberen Führung, Bandgeschwindigkeit nach Werkstoff.
@@ -111,6 +114,7 @@ export default `
 17v7xt6\tMessing
 17vmof5\tDie verbreitetste Schuldrehmaschine: kleiner und leichter als die SN – 380 mm Umlaufdurchmesser über dem Bett, 190 mm Spitzenhöhe. Gleiche Bedienung, Werkzeuge, Gewinde und Aufgaben wie die SN, zum Größenvergleich.
 180gawo\tArbeitslage H und V
+1829hjl\tMaschine suchen
 182b5tl\tPräsentation
 186wx64\tErfassen
 1879u74\tMaßprüfung
@@ -151,6 +155,7 @@ export default `
 1awe0ut\tGetriebeölstand (Schauglas)
 1awsxfd\tAusladung 320 – 1240 mm
 1azd270\tGrün
+1b2y8tv\tArbeitsplan, Spannen, Messmittel, Wartung, Störungen
 1b4t25e\tWurzellage
 1b9acux\tEilgang 40 m/min · AMNC 3i
 1bheuhe\tAufmaß (mm)
@@ -167,10 +172,12 @@ export default `
 1chsgsh\tDrehzahlen lassen sich nur bei stehender Spindel ändern.
 1cigwbd\tBearbeitung
 1cilujf\tHartmetall
+1cpm6u5\tErodieren und Laser
 1ctarg9\tRüsten (min)
 1cx2qz2\tMessmittel und Prüfung
 1d6qzga\tModerne CNC-Technik: 5-Achs-Fräsen, Präzisionsbearbeitung, Senkerodieren, Laserschneiden, CNC-Abkanten und Koordinatenmesstechnik in einer gemeinsamen Simulatorumgebung.
 1d9uksf\tLädt die aktuelle Maschinenstellung und sichtbares Zubehör herunter, ohne Werkstück und Boden. Maße in Millimetern.
+1d9zm67\tGefundene Maschinen
 1dcs2dd\tWälzfräsen von Stirnrädern: Teilwechselräder i = 24 / z, Fräserschwenkung um den Steigungswinkel, radiale Zustellung auf 2,25 · m, Vertikalvorschub und Prüfung des Zahnweitenmaßes Wk.
 1ddl861\tRüsten (min)
 1dhfs0h\tZeichenfläche
@@ -242,6 +249,7 @@ export default `
 1hj9moq\tGewindebohren
 1hpqu3m\tÜberspringen
 1hrh82t\tLeertaste
+1htntib\tBei den konventionellen Maschinen
 1hvtddh\tDie Simulatordatei konnte nicht geladen werden – prüfen Sie die Internetverbindung und laden Sie die Seite neu.
 1hzmxtu\tZurück
 1i0tqa1\tZeichnen Sie das Teil im CAD und speichern Sie es als DXF (Linien, Bögen, Kreise, Polylinien), oder geben Sie die Konturpunkte zeilenweise als „x y“ ein. Das Programm wird mit Radiuskorrektur (Werkzeugmittelpunktsbahn) berechnet und in die Steuerung geladen.
@@ -258,6 +266,7 @@ export default `
 1iyzd1r\tfehlende Arbeitsgänge
 1j310zg\tWerkzeugschleifmaschine mit Schwenktischen
 1j4zs3s\tWählen Sie im Panel eine Aufgabe – Auftrag, Zeichnung und Anforderungsprüfung werden laufend ausgewertet; „Protokoll exportieren“ lädt ein Protokoll mit Maschineneinstellungen, Messwerten, Abweichungen und Bewertung herunter.
+1j5p4bo\tHier gibt es keine solche Maschine.
 1j68oye\tSägen
 1j7t0cw\tUmlaufdurchmesser Ø380 mm
 1j8l2eh\tKopf ±45°
@@ -370,6 +379,7 @@ export default `
 1qweba5\tAnschlag nach Zeichnung einstellen und klemmen
 1qyapyd\tArbeitsplan verlangen
 1r169vb\tLädt ein Protokoll herunter: Auftrag, Zeichnung, Maschineneinstellungen, Messwerte und Abweichungen, Momentaufnahme und Bewertung
+1r51iq8\tBei den modernen Maschinen
 1r93lgn\tNeue Kategorie
 1rbqmum\tMasseklemme nahe der Naht anschließen
 1rdkhtj\tFräser-Ø (mm)
@@ -411,6 +421,7 @@ export default `
 1tlu3pa\tBohrmaschine
 1tok9q8\tEbenheit und Sauberkeit des Blechs prüfen
 1tqfw1x\tDrehmaschine
+1tqnssg\tWartung
 1tucfxj\tTaster läuft rund
 1tvx9fh\tSatz (€/h)
 1twodp4\tKonventionelle Leit- und Zugspindeldrehmaschine
@@ -420,6 +431,7 @@ export default `
 1u4uoc9\tDrahterodieren
 1u6y852\ttiefes Brummen, kein Anlauf
 1u8v5b0\tModell wird vorbereitet…
+1uehf8b\tMesstechnik
 1uk3xs5\tStange ablängen
 1uky7o6\tPortal-Koordinatenmessgerät mit Scanning-Kopf VAST XT gold: Referenzieren von Luft und Achsen, Tasterqualifizierung an der Referenzkugel, Ausrichten des Teils, CNC-Prüfplan, Auswertung von Maß und Form (Ø, Rundheit, Ebenheit, Abstand, Rundlauf der Verzahnung), Temperatur und CALYPSO-Protokoll.
 1uqim5o\tDer Leitfaden ist abgeschlossen.
@@ -428,6 +440,7 @@ export default `
 1v89rmh\tÖl auffüllen, Filter tauschen, Pumpe prüfen
 1vi5ui5\tØ820 × 3.048 mm · Y-Achse 500 mm
 1vks92p\tFehler
+1vlk8s6\tSägen
 1vuuehh\tHier lädt der Auftraggeber die Ergebnisdateien (.rmt-vysledok.json), die Benutzer nach der Bewertung einer Aufgabe gespeichert haben. Eine Prüfsumme deckt manuell bearbeitete Dateien auf. Die Übersicht lässt sich als CSV speichern.
 1vwfxbk\tModerne Maschinen: Zerspanung, Erodieren, Umformen und Messtechnik
 1vyn60i\tstabiler Schnitt
@@ -548,6 +561,7 @@ export default `
 7jxznj\tNicht geladen
 7p114s\tKehren Sie zuerst aus der Werkstückansicht zurück.
 7r3lun\tDie Datei ist keine Real-machine-tools-Aufgabe.
+7us6gl\tFräsen
 7xb4b4\tZERTIFIKAT
 8091b1\tohne Limit
 85xnbn\tFasen, Entgraten
@@ -685,6 +699,7 @@ izlp4p\tVorderansicht des Futters
 j12a6z\tAufgabe
 j2s19u\tHub 250 mm · Einbauhöhe 640 mm
 j2tgby\tAus der Düse kommt nur ein Rinnsal, das Werkzeug überhitzt.
+j2un8f\tAlle Maschinen anzeigen
 j483i2\tDraw-Calls
 j528yv\tBearbeitung nach CNC-Programm: ISO / G-Code und Heidenhain-Klartext, Programme aus dem CAM, 3-Achs-, 3+2- und simultane 5-Achs-Bearbeitung mit TCP, realer Materialabtrag, Kollisionen, Spindellast und Werkstückexport als STL.
 j8m6w5\tDunkel
@@ -700,11 +715,13 @@ jv8xor\tDrehzahlen lassen sich nur bei stehender Spindel ändern – halten Sie 
 k1u7ih\tKameraansichten in der Reihenfolge des Panels
 k4kyrr\tBiegen von Flachstahl, Rohren, Vierkantrohren und Winkeln mit drei angetriebenen Rollen: Zustellung der Mittelrolle, Rückfederung nach dem Biegen, Formrollen, seitliche Führungsrollen und horizontale oder vertikale Arbeitslage.
 k9t8cy\tDie Zustelltiefe übersteigt den Fräserdurchmesser.
+k9tmkr\tSchleifen
 ke1d2\tVerschleiß ×10
 kj6vaz\t80 Hübe/min
 kn4i25\tFilter und Harz tauschen
 knp572\tDie Maschine startet nicht – sie meldet eine offene Schutztür, obwohl sie geschlossen ist.
 ko2aqf\tMaschine in Augmented Reality (AR)
+ktdb8o\tEinstellungen
 kunohi\tZurück zum Menü
 kvj454\tModell: Taylor-Standzeit; VB wächst beim Einlaufen und am Standzeitende; ein stumpfes Werkzeug vergrößert das Maß, verschlechtert die Rauheit und belastet die Spindel. Die Werte sind Richtwerte.
 l17574\tZertifikat
@@ -719,9 +736,11 @@ lsw27n\tTaster an der Referenzkugel kalibrieren
 ltbyq8\tja
 luny91\tbraun (240 – 290 °C)
 luqzit\tArbeitsplan
+lzx2f2\tMaschine oder Modell suchen…
 m0spkt\tNullpunktfehler
 m2xhqs\tMessschieber 0,02 mm
 m8sun\tKlick
+mbthlc\tf (mm/U)
 mc9qnm\tLos (Stk.)
 mdlo0w\tAuswahl aufheben
 mdth0s\tWerkzeug wählen und einbauen
@@ -730,6 +749,7 @@ mfjkky\tStk./h
 mm3z56\tAufgabe herunterladen
 mmvd9d\tDie Spindel brummt bei höheren Drehzahlen und die Oberfläche zeigt feine Riefen.
 mnlzn6\tInnenkontur (Taschenwand)
+mpzgpi\tWerkhalle um die Maschine
 mqvh5x\tRücklauf
 mv2hts\tUrteil richtig
 n127z7\tHinteranschlag / Anschlag einstellen
@@ -781,7 +801,9 @@ pfcdp4\tMaschine im Leerlauf abhören
 pj5cos\tFräsmaschine
 pnkzvu\tAusschussseite
 ppnj2r\tWählen Sie ein Teil aus der Liste oder klicken Sie es im Modell an – es wird hervorgehoben und seine Beschreibung erscheint.
+ptz4mr\tUmformen und Scheren
 pztig6\tBlechrundbiegemaschine
+q1pvri\tEinstellungen: Design, Sprache, Umgebung
 q5sw7p\tMaschinengeräusch einschalten
 q5w460\tAnsicht
 q659jj\tBlech bis 10 mm
@@ -813,6 +835,7 @@ sd3ra8\tSchneidstoff
 sg3c8n\tTeil in der Vorrichtung spannen
 si1wz8\tGranitplatte und Führungen mit Alkohol reinigen
 sjwivd\t0,2 bar, Füllstand unter Minimum
+smfenl\tStoßen
 srazny\tMaschine
 ssuoln\tLeistungstest
 swyh5c\tCNC-Tiefbohren
@@ -857,6 +880,7 @@ w1f30f\tHandhabung (min/Stk.)
 wbm997\tDiagnosezeit
 wgocph\tErste bewertete Aufgabe
 wklvna\tIhre Arbeit ist wiederhergestellt. Das Programm beginnt von vorn, das Werkstück ist wie gespeichert.
+wnjk2s\tAlle
 won2yd\tTaschenfräsen
 x0051o\tAufgabe
 x042qq\tKlapplager

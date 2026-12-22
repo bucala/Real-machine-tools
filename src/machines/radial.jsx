@@ -8,7 +8,7 @@ import { createInspector } from '../core/inspector';
 import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { createSound } from '../core/sound';
 import { CutCalc, ExportSection, TaskSection } from '../ui/tools';
@@ -29,6 +29,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { dec } from '../core/format';
 
@@ -963,7 +964,7 @@ function RadialSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1363,16 +1364,18 @@ function RadialSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Hlavný chod', 'Main drive')}</h2>
-            <button
-              type="button"
-              className={`btn-run ${ui.running ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.running && !ui.power) set('power', true);
-                set('running', !ui.running);
-              }}
-            >
-              {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.running && !ui.power) set('power', true);
+                  set('running', !ui.running);
+                }}
+              >
+                {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

@@ -7,6 +7,24 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Vizuálne vylepšenia. Základné stroje zostávajú v zelenom prostredí (farba strojov TOS), moderné v čiernom:
+
+- **3D scéna:** pozadie s jemným prechodom, betónová podlaha, ktorá sa stráca do pozadia, kontaktný tieň pod strojom,
+  zrazené hrany kvádrov, jemnejšie svetlo a štruktúra laku, práškovej farby a kovu (`core/surroundings.js`,
+  `core/bevel.js`, `core/surface.js`). Mriežka na podlahe zanikla.
+- **Detaily strojov:** prázdne biele štítky na sústruhu, fréze, vŕtačke, lise a brúske BN 102 B nahradili čitateľné
+  tabuľky otáčok a posuvov z údajov modelu. Zváranie má dierovaný stôl so stopami po práci, upínky a širší úvodný záber.
+- **Panel:** lišta s tlačidlami Štart / Stop zostáva pri posúvaní viditeľná, aj na mobile. Dielňa je jedna zbaliteľná
+  sekcia; povinné časti úlohy ju otvoria a upozornenia sú v jej hlavičke. Vzhľad a jazyk sú pod ikonou nastavení v scéne.
+- **Menu:** karty majú obrázky skutočných 3D modelov (`npm run previews`), pribudlo hľadanie bez ohľadu na diakritiku
+  a filter podľa technológie. Formuláre Dielne majú vzhľad aplikácie a výsledky desatinnú čiarku podľa jazyka.
+- **Efekty:** kamera medzi pohľadmi prelieta oblúkom okolo stroja (pri obmedzenom pohybe v systéme sa prepne hneď),
+  iskry a horúce triesky žiaria, dym pri zváraní sa rozplýva. V nastaveniach sa dá zapnúť výrobná hala okolo stroja.
+- Oprava: krok simulácie už nemôže byť záporný (pri zaťaženom počítači sa po otvorení stroja mohli dielce lisu
+  posunúť a zváranie bliknúť na bielo).
+
+Upratanie kódu:
+
 - Upratanie kódu bez zmeny správania (podrobne v [docs/AUDIT-2026-12-upratanie.md](docs/AUDIT-2026-12-upratanie.md)):
   spoločné moduly na ukladanie súborov (`core/download.js`), formátovanie čísel, času a HTML (`core/format.js`),
   textúry z plátna (`core/canvasTex.js`) a správanie modálnych okien (`ui/useModalFocus.js`) nahradili 50+ kópií.

@@ -19,6 +19,7 @@
     "deploy": "npm run build && wrangler deploy",
     "test:e2e": "node tests-e2e/smoke.mjs",
     "i18n": "node scripts/i18n.mjs",
+    "previews": "node scripts/previews.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

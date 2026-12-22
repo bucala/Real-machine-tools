@@ -8,7 +8,7 @@ import { createInspector } from '../core/inspector';
 import { baseMats, makeKit, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { ArcDrawing, RingDrawing } from '../ui/sketch';
@@ -39,6 +39,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { dec } from '../core/format';
 
@@ -217,7 +218,7 @@ function PlateRollSimulator({ onBack, params }) {
       camera,
       dispose: disposeStage,
       snapshot,
-    } = createStage(mount, { far: 300, floorSize: 240, gridSize: 160, fogNear: 120, fogFar: 260 });
+    } = createStage(mount, { far: 300, floorSize: 240, reach: 80 });
     const snd = createSound('bender');
     const dom = renderer.domElement;
     const M = {
@@ -762,7 +763,7 @@ function PlateRollSimulator({ onBack, params }) {
       rollA = 0;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1017,13 +1018,15 @@ function PlateRollSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Chod valcov', 'Roll drive')}</h2>
-            <DirRun
-              value={ui.drive}
-              onChange={(d) => {
-                if (d && !ui.power) set('power', true);
-                set('drive', d);
-              }}
-            />
+            <RunDock>
+              <DirRun
+                value={ui.drive}
+                onChange={(d) => {
+                  if (d && !ui.power) set('power', true);
+                  set('drive', d);
+                }}
+              />
+            </RunDock>
             <div className="mt-2" />
             <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
             <SegRow

@@ -9,7 +9,7 @@ import { baseMats, makeKit, mkTex, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { createSound } from '../core/sound';
@@ -28,6 +28,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 
 // =====================================================================
@@ -732,7 +733,7 @@ function BandSawSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1023,16 +1024,18 @@ function BandSawSimulator({ onBack, params }) {
                 </p>
               </SectionInfo>
             </div>
-            <button
-              type="button"
-              className={`btn-run ${ui.running ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.running && !ui.power) set('power', true);
-                set('running', !ui.running);
-              }}
-            >
-              {ui.running ? L('■ Stop píly', '■ Stop saw') : L('▶ Štart píly', '▶ Start saw')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.running && !ui.power) set('power', true);
+                  set('running', !ui.running);
+                }}
+              >
+                {ui.running ? L('■ Stop píly', '■ Stop saw') : L('▶ Štart píly', '▶ Start saw')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

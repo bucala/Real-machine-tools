@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
+import { createSparks } from '../core/particles';
 import { L, LL } from '../core/i18n';
 import { TAU, approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
@@ -20,6 +21,7 @@ import {
   SoundToggle,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
@@ -305,7 +307,6 @@ function AmadaSimulator({ onBack, params }) {
           side: THREE.DoubleSide,
           depthWrite: false,
         }),
-        spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       },
       name: 'Amada BREVIS 1212 AJ',
       sound: 'laser',
@@ -457,15 +458,19 @@ function AmadaSimulator({ onBack, params }) {
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
             <div className="grid grid-cols-3 gap-2">
-              <button type="button" className="btn-run" onClick={() => act('start')}>
-                {L('▶ Štart', '▶ Start')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('hold')}>
-                {L('Zastaviť', 'Hold')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('reset')}>
-                Reset
-              </button>
+              <RunDock>
+                <div className="cnc-run">
+                  <button type="button" className="btn-run start" onClick={() => act('start')}>
+                    {L('▶ Štart', '▶ Start')}
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('hold')}>
+                    {L('Zastaviť', 'Hold')}
+                  </button>
+                  <button type="button" className="btn" onClick={() => act('reset')}>
+                    Reset
+                  </button>
+                </div>
+              </RunDock>
               <button
                 type="button"
                 className={`btn ${ui.power ? 'on' : ''}`}
@@ -1184,10 +1189,10 @@ function buildAmada(x) {
     sheet: null, // { mat, t, cut, unloaded }
     doorAlarm: false,
     unloaded: false,
-    sparks: [],
     hmiT: 0,
   });
   model.sheet.mesh.visible = false;
+  const sparks = createSparks(x.scene, 200);
   const cond = () => ({
     speed: (c.speed * c.ovr) / 100,
     power: c.pw,
@@ -1922,28 +1927,14 @@ function buildAmada(x) {
     model.glow.visible = beam;
     model.beamLight.intensity = beam ? 6 + Math.random() * 3 : 0;
     // iskry pod plechom
-    if (beam && st.sparks.length < 160)
-      for (let k = 0; k < 4; k++) {
-        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.08), M.spark);
-        sp.position.set(model.gx.position.x, BV.TY - 0.05, model.gz.position.z);
-        x.scene.add(sp);
-        st.sparks.push({
-          m: sp,
-          v: v3((Math.random() - 0.5) * 2, -2 - Math.random() * 4, (Math.random() - 0.5) * 2),
-          life: 0.35,
-        });
-      }
-    st.sparks = st.sparks.filter((s) => {
-      s.life -= dt;
-      s.v.y -= 9 * dt;
-      s.m.position.addScaledVector(s.v, dt);
-      if (s.life <= 0 || s.m.position.y < 5.5) {
-        x.scene.remove(s.m);
-        s.m.geometry.dispose();
-        return false;
-      }
-      return true;
-    });
+    if (beam)
+      for (let k = 0; k < 4; k++)
+        sparks.spawn(
+          v3(model.gx.position.x, BV.TY - 0.05, model.gz.position.z),
+          v3((Math.random() - 0.5) * 2, -2 - Math.random() * 4, (Math.random() - 0.5) * 2),
+          0.35,
+        );
+    sparks.update(dt, () => 5.5);
     const lit = c.power && c.light; // osvetlenie pracovného priestoru (tlačidlo svetla)
     model.led.material.emissiveIntensity = lit ? 1.2 : 0;
     model.cabLight.intensity = lit ? 40 : 0;
