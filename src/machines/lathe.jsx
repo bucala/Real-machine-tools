@@ -23,6 +23,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import {
   LATHE_FEEDS,
   LATHE_MODELS,
@@ -272,14 +273,14 @@ function LatheCore({ onBack, params, model, onModel, fixed = false }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
-                  const v = !ui.power;
-                  set('power', v);
-                  if (!v) set('running', false);
-                }}
+              <StartSteps
+                steps={[
+                  powerStep(ui.power, () => {
+                    const v = !ui.power;
+                    set('power', v);
+                    if (!v) set('running', false);
+                  }),
+                ]}
               />
               <Toggle
                 on={ui.light}

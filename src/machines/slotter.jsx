@@ -30,6 +30,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { crankR, cutSpeed, fwdShare, isForward, ramPos } from './shaperMath';
 import {
   SLOTTER_SPEEDS,
@@ -1350,14 +1351,14 @@ function SlotterSimulator({ onBack, params }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
-                  const val = !ui.power;
-                  set('power', val);
-                  if (!val) set('run', false);
-                }}
+              <StartSteps
+                steps={[
+                  powerStep(ui.power, () => {
+                    const val = !ui.power;
+                    set('power', val);
+                    if (!val) set('run', false);
+                  }),
+                ]}
               />
               <Toggle
                 on={!ui.cover}

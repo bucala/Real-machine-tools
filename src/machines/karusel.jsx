@@ -20,6 +20,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { SK, createDisc, cutSpeed, cutTool, discInfo, engage, karuselChecks, outline } from './karuselMath';
 
@@ -274,13 +275,7 @@ function KaruselSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop dosky', '■ Stop table') : L('▶ Štart dosky', '▶ Start table')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
-            </div>
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Otáčky dosky', 'Table speed')}
               value={ui.sp}

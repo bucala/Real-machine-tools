@@ -29,6 +29,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import {
   BEND_A,
   BEND_SPEEDS,
@@ -1184,15 +1185,14 @@ function BenderSimulator({ onBack, params }) {
                 }}
               />
             </RunDock>
-            <div className="mt-2" />
-            <Toggle
-              on={ui.power}
-              label={L('Hlavný vypínač', 'Main switch')}
-              onClick={() => {
-                const val = !ui.power;
-                set('power', val);
-                if (!val) set('drive', 0);
-              }}
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => {
+                  const val = !ui.power;
+                  set('power', val);
+                  if (!val) set('drive', 0);
+                }),
+              ]}
             />
             <Toggle
               on={ui.light}

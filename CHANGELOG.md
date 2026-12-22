@@ -17,6 +17,15 @@ AR a prezentácia:
   pre projektor má nové rozloženie bez prekrývania a povie, keď nemá obraz.
 - Pred spustením prezentácie aj AR / VR sa ukáže krátky návod.
 
+Tlačidlá a zapínanie:
+
+- **Zapnutie stroja krok za krokom:** každý stroj má nad lištou chodu očíslované kroky v poradí, v akom sa stroj zapína.
+  Hotový krok má ✓, nasledujúci je zvýraznený, za krokmi je núdzový STOP s vlastným vzhľadom. Lišta Štart / Stop / Reset
+  má na všetkých moderných strojoch rovnaké značky, ostatné tlačidlá sú v rovnakej mriežke (`ui/runPanel.jsx`).
+- **ZEISS PRISMO:** kroky sú riadenie C99m → vzduch → počítač → ZEISS INSPECT → referencovanie. Bez zapnutého počítača
+  a spusteného programu sa meranie nespustí; zatvorenie programu ho pozastaví. „CNC štart“ sa volá **Spustiť meranie**.
+- Maják PRISMO stojí na vrchu pravého stĺpa portálu a jazdí s ním.
+
 Presnosť, kolízie a meranie:
 
 - **Kvalita obrobkov:** hotové plochy zodpovedajú Ra 1,6 a rozmery ±0,05 mm; export STEP má hladké plochy namiesto
@@ -29,7 +38,7 @@ Presnosť, kolízie a meranie:
   Nová úloha Vzorový diel.
 - **Meracie pracovisko:** počítač pri stroji sa dá zapnúť – plocha, program na ovládanie a tvorbu protokolov, priečinok
   s uloženými protokolmi. Nájde sa tam aj niečo, čo do práce nepatrí. Pult je podľa fotografie: zakrivený 34" monitor,
-  klávesnica a myš HP, stanica HP Z2 Tower G1i a tlačiareň; skriňa C99m s majákom stojí vedľa neho.
+  klávesnica a myš HP, stanica HP Z2 Tower G1i a tlačiareň; skriňa C99m stojí vedľa neho.
 - Oprava: na pravom stĺpe portálu PRISMO blikal čierny pás (dve plochy v tej istej rovine).
 - **INTEGREX:** ovládací panel SmoothAi je prerobený podľa fotografií skutočného panela.
 - **Vzhľad moderných strojov:** servisné dvere, panely so skrutkami, ventilátory, žalúzie, strešné poklopy, závesné

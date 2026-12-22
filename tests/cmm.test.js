@@ -10,6 +10,7 @@ import {
   fitSphere,
   gearNominal,
   makePart,
+  pcNeed,
 } from '../src/machines/precision/cmmProcess';
 
 const runUntilDone = (p, max = 4000) => {
@@ -147,5 +148,14 @@ describe('ZEISS PRISMO – postup merania', () => {
     p.jog([0, 0, -100], 0.5, (nx) => nx[2] < z0 - 60);
     expect(p.S.alarm).toBe('collision');
     expect(p.S.tip[2]).toBeCloseTo(z0 - 50, 6);
+  });
+});
+
+describe('počítač pred meraním', () => {
+  it('najprv počítač, potom ZEISS INSPECT', () => {
+    expect(pcNeed({ pc: 'off', pcApp: false })).toBe('pc');
+    expect(pcNeed({ pc: 'boot', pcApp: true })).toBe('pc');
+    expect(pcNeed({ pc: 'on', pcApp: false })).toBe('app');
+    expect(pcNeed({ pc: 'on', pcApp: true })).toBe(null);
   });
 });

@@ -13,6 +13,7 @@ export default `
 10llhfb\tNaškrábnout kotoučem (jiskra) a odjet
 10mc511\tZdvih 10 – 80 mm
 10mgeft\topotřebení ×60
+10nhlqg\tZapnout stroj
 10or7jd\tVrtání velkých desek a přírub bez přesouvání obrobku: rameno se otáčí kolem sloupu a zvedá se motorem, vřeteník jezdí po rameni, zámky sloupu a vřeteníku, strojní posuv s hloubkovým dorazem.
 10rsgfq\tdráha
 10rzsio\tpovinné
@@ -297,6 +298,7 @@ export default `
 1ipmi47\tNula = poloha − r
 1isscap\tsprávný odečet
 1iw7fph\tSíla 400 kN
+1iwxazs\tZapnutí stroje
 1iyzd1r\tchybějící operace
 1j310zg\tNástrojářská bruska se sklopnými stoly
 1j4zs3s\tÚlohu vyberte v panelu – zadání, výkres a kontrola požadavků se průběžně vyhodnocují; „Exportovat protokol“ stáhne protokol s nastavením stroje, naměřenými hodnotami, odchylkami a hodnocením.
@@ -450,6 +452,7 @@ export default `
 1rmzhpu\tKruhovitost B
 1ropiwm\tDotáhnout čelist
 1rp66vl\tMěřítko modelu 1 : 100 mm · ovládání myší nebo dotykem · klávesa M přepíná na ruční ovládání prvků stroje · jednou otevřený simulátor funguje i offline; aplikaci lze nainstalovat.
+1rqflg5\tHlavní vypínač zapnutý
 1rru8fv\tPopisky dílů stroje
 1rtu6p9\tNačíst DXF / body…
 1rvkqip\tPosunout výš
@@ -630,12 +633,15 @@ export default `
 59ah02\tVrtání
 5jw4jq\tUpnout díl na rám, vyrovnat úchylkoměrem
 5k2h1a\tJednochodá fréza Ø70
+5leotg\tHlavní vypínač
 5mau71\tPoznámka
+5oxcci\tZavřít dveře
 5rbzgh\tPro zadavatele: editor úloh
 5xicfq\t8 otáček 125 – 1400 ot/min
 604k00\tOpotřebení hřbetu VB
 61bgdj\tZapnout magnet a zkusit dílem pohnout rukou
 62cura\tPodávání drátu (kladky, bovden, napnutí)
+62lcpv\tStroj zapnutý
 62xlr8\tTeplota v místnosti
 65qmqm\tOtočný stůl B
 67qomn\tTříska
@@ -653,6 +659,7 @@ export default `
 6xw79p\tKurzor nad prvkem
 70xdr9\tHloubicí elektroeroze
 71fdi0\tPosuv 0,05 – 1 mm/ot
+76k9fy\tNouzový STOP
 76r2yp\tSouřadnicový měřicí stroj
 77ik98\tSloupová vrtačka
 7802pv\t1 prst otáčí, 2 prsty přibližují a posouvají
@@ -771,6 +778,7 @@ evwb4y\tZkopírováno do schránky.
 ew9em3\tZrušit
 exv709\tUkázka kolize
 f10nwb\tKryty, nouzové zastavení a bezpečnostní spínače
+f172fq\tDveře zavřené
 f2tqeh\tŘízení C99m
 f73w87\tNačíst do řídicího systému
 f7aa5i\tNačíst uložený
@@ -793,6 +801,7 @@ g5keii\tNa televizi nebo projektor pošli obraz telefonu (v Androidu „Odeslat�
 g6zcb3\tNatočení stolu ±45°
 g7t8a\tDOOM.exe se nepodařilo spustit. Aplikace přestala pracovat a správce systému ji na tomto počítači zablokoval.
 ggjuyh\tDatum
+ggqg12\tStop posuvu
 gnhgfw\tvlastní barva materiálu
 gnil17\tStroj v rozšířené realitě
 gof1q4\t– tažením otáčíš stroj, dvěma prsty nebo kolečkem ho přibližuješ.
@@ -874,6 +883,7 @@ l17574\tOsvědčení
 l3n86w\tUložit všechny stroje pro offline použití
 l8hqi2\tRozumím
 l9q0to\tZapichování
+l9xskz\tZapnout hlavní vypínač
 lag61e\tOtevřít okno pro projektor
 lgkxtr\tšroubovitá
 lkm5lg\tPlech do 8 mm
@@ -1020,9 +1030,11 @@ ton0at\tNáhled kontury a dráhy nástroje
 tp36p6\tSouosost F – G
 tt665x\tNová porucha
 tw52ka\tObrážečka pro dílny a údržbu: kulisa pohání trubkové smykadlo se zrychleným zpětným chodem, nůž ve sklopném držáku řeže jen při pracovním zdvihu. Skříňový stůl se posouvá motorem křížovým ovladačem – napříč i nahoru a dolů, posuvem nebo rychloposuvem.
+twrgrm\tUvolnit STOP
 tx45w9\tplech / deska
 ty5hps\tzvýrazní ho a zobrazí popis v panelu
 u1pbkt\tNejbližší stupeň převodovky
+u446mp\tStart cyklu
 u4hjml\tProkluzující klínový řemen
 u6f9ej\tČasový limit musí být kladný.
 ub8cos\tKotouč do Ø280

@@ -28,12 +28,12 @@ import {
   mkParts,
   useMachine,
   useTele,
-  RunDock,
 } from '../ui/common';
+import { CycleRun, StartSteps } from '../ui/runPanel';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { buildPrismo, t2w } from './precision/prismoModel';
-import { PARTS, PRISMO, cmmChecks, collides, createCmm, gearNominal } from './precision/cmmProcess';
+import { PARTS, PRISMO, cmmChecks, collides, createCmm, gearNominal, pcNeed } from './precision/cmmProcess';
 import { downloadText } from '../core/download';
 
 // =====================================================================
@@ -59,8 +59,8 @@ const prismoParts = () =>
       'Bridge and carriage',
       'Pohyblivý portál na vzduchových ložiskách',
       'Moving bridge on air bearings',
-      'Portál (os Y, 900 mm) nesie nosník s čiernymi skladanými mechmi, po ktorom jazdí vozík (os X, 700 mm) s vysokým krytom osi Z a znakom ZEISS. Všetky osi plávajú na vzduchových ložiskách bez trenia – bez tlakového vzduchu sa nedajú pohnúť. Sklokeramické meradlá Robax s rozlíšením 200 nm.',
-      'The bridge (Y axis, 900 mm) carries the beam with black bellows on which the carriage (X axis, 700 mm) with the tall Z housing and ZEISS logo runs. All axes float on frictionless air bearings – without compressed air they cannot move. Robax glass-ceramic scales with 200 nm resolution.',
+      'Portál (os Y, 900 mm) nesie nosník s čiernymi skladanými mechmi, po ktorom jazdí vozík (os X, 700 mm) s vysokým krytom osi Z a znakom ZEISS. Všetky osi plávajú na vzduchových ložiskách bez trenia – bez tlakového vzduchu sa nedajú pohnúť. Sklokeramické meradlá Robax s rozlíšením 200 nm. Maják na pravom stĺpe ukazuje stav stroja.',
+      'The bridge (Y axis, 900 mm) carries the beam with black bellows on which the carriage (X axis, 700 mm) with the tall Z housing and ZEISS logo runs. All axes float on frictionless air bearings – without compressed air they cannot move. Robax glass-ceramic scales with 200 nm resolution. The signal light on the right column shows the machine state.',
     ],
     [
       'snimac',
@@ -77,8 +77,8 @@ const prismoParts = () =>
       'Control panel',
       'Ovládací panel s dvoma joystickmi',
       'Control panel with two joysticks',
-      'Ľavý joystick posúva osi X a Y, pravý os Z. Otočný regulátor mení rýchlosť posuvu, tlačidlá spúšťajú a zastavujú CNC beh (zelené / červené), modré zaznamená bod, biele prepína pomalý posuv. Núdzový STOP so žltým krúžkom okamžite zastaví stroj.',
-      'The left joystick moves X and Y, the right one Z. The knob sets the jog speed, the buttons start and stop the CNC run (green / red), blue records a point, white toggles slow jog. The emergency STOP with a yellow ring stops the machine immediately.',
+      'Ľavý joystick posúva osi X a Y, pravý os Z. Otočný regulátor mení rýchlosť posuvu, tlačidlá spúšťajú a zastavujú meranie (zelené / červené), modré zaznamená bod, biele prepína pomalý posuv. Núdzový STOP so žltým krúžkom okamžite zastaví stroj.',
+      'The left joystick moves X and Y, the right one Z. The knob sets the jog speed, the buttons start and stop the measurement (green / red), blue records a point, white toggles slow jog. The emergency STOP with a yellow ring stops the machine immediately.',
     ],
     [
       'skenery',
@@ -86,8 +86,8 @@ const prismoParts = () =>
       'Safety scanners',
       'Laserové skenery ochrannej zóny (DGUV)',
       'Protective-zone laser scanners (DGUV)',
-      'Dva skenery v rohoch podstavca strážia priestor okolo stroja. Keď počas CNC behu vstúpi obsluha do zóny (oranžové pole na podlahe), stroj spomalí na bezpečnú rýchlosť.',
-      'Two scanners at the base corners guard the area around the machine. When the operator enters the zone during a CNC run (orange field on the floor) the machine slows to a safe speed.',
+      'Dva skenery v rohoch podstavca strážia priestor okolo stroja. Keď počas merania vstúpi obsluha do zóny (oranžové pole na podlahe), stroj spomalí na bezpečnú rýchlosť.',
+      'Two scanners at the base corners guard the area around the machine. When the operator enters the zone during a measurement (orange field on the floor) the machine slows to a safe speed.',
     ],
     [
       'vzduch',
@@ -122,8 +122,8 @@ const prismoParts = () =>
       'CALYPSO workstation',
       'Riadenie C99m a počítač s CALYPSO',
       'C99m controller and PC with CALYPSO',
-      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Maják na skrini riadenia ukazuje stav stroja.',
-      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen. The stack light on the controller shows the machine state.',
+      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Pred meraním zapni počítač a spusti program ZEISS INSPECT.',
+      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen.. Switch on the computer and start ZEISS INSPECT before measuring.',
     ],
   ]);
 
@@ -342,8 +342,8 @@ const CMM_TASK_LIST = [
     () => L('Kalibrácia snímača', 'Stylus qualification'),
     () =>
       L(
-        'Zapni hlavný vypínač riadenia C99m, otvor prívod vzduchu a referencuj osi. Spusti plán Kalibrácia snímača – snímač nasníma referenčnú guľu v 9 bodoch a CALYPSO určí efektívny priemer guľôčky a jej polohu.',
-        'Switch on the C99m main switch, open the air supply and reference the axes. Run the Stylus qualification plan – the stylus probes the reference sphere in 9 points and CALYPSO determines the effective ball diameter and its position.',
+        'Zapni hlavný vypínač riadenia C99m, otvor prívod vzduchu, zapni počítač, spusti ZEISS INSPECT a referencuj osi. Spusti plán Kalibrácia snímača – snímač nasníma referenčnú guľu v 9 bodoch a CALYPSO určí efektívny priemer guľôčky a jej polohu.',
+        'Switch on the C99m main switch, open the air supply, switch on the computer, start ZEISS INSPECT and reference the axes. Run the Stylus qualification plan – the stylus probes the reference sphere in 9 points and CALYPSO determines the effective ball diameter and its position.',
       ),
   ),
   mkTask(
@@ -379,8 +379,8 @@ const CMM_TASK_LIST = [
 ];
 const CMM_SAFETY = () => [
   L(
-    'Pred CNC behom stojím mimo ochrannej zóny skenerov a nič neleží v dráhe portálu.',
-    'Before a CNC run I stand outside the scanner zone and nothing lies in the bridge path.',
+    'Pred meraním stojím mimo ochrannej zóny skenerov a nič neleží v dráhe portálu.',
+    'Before measuring I stand outside the scanner zone and nothing lies in the bridge path.',
   ),
   L(
     'Obrobok je pevne upnutý; pri ručnom posuve joystickom idem k obrobku pomaly.',
@@ -416,6 +416,11 @@ const ALARMS = () => ({
     'Núdzový STOP je stlačený – uvoľni ho a daj Reset.',
     'Emergency STOP is pressed – release it and press Reset.',
   ),
+});
+// meranie riadi program na počítači, preto bez neho štart neprejde
+const NEED = () => ({
+  pc: L('Zapni počítač pri stroji.', 'Switch on the computer at the machine.'),
+  app: L('Spusti na počítači program ZEISS INSPECT.', 'Start ZEISS INSPECT on the computer.'),
 });
 const reportHtml = (r) => {
   const rows = r.results
@@ -465,6 +470,8 @@ function PrismoSimulator({ onBack, params }) {
   useEffect(() => set('pcApp', inspectOpen), [inspectOpen]);
   useEffect(() => {
     apiRef.current.openHmi = () => setHmi(true);
+    // program na počítači: spustenie a zatvorenie bez otvorenia celej obrazovky (false zavrie všetky okná)
+    apiRef.current.runInspect = (on) => setWins((w) => (on ? [...w.filter((q) => q !== 'inspect'), 'inspect'] : []));
   }, [apiRef]);
   const [tele, setTele] = useTele({
     phase: 'idle',
@@ -518,6 +525,19 @@ function PrismoSimulator({ onBack, params }) {
   const parts = prismoParts();
   const act = (k, v) => apiRef.current.act?.[k]?.(v);
   const alarms = ALARMS();
+  const airOk = tele.air >= PRISMO.airMin,
+    pcOn = ui.pc === 'on';
+  const nextStep = !ui.air
+    ? L('Otvor prívod vzduchu.', 'Open the air supply.')
+    : !pcOn
+      ? ui.pc === 'boot'
+        ? L('Počítač štartuje…', 'The computer is starting…')
+        : NEED().pc
+      : !ui.pcApp
+        ? NEED().app
+        : !tele.homed
+          ? L('Referencuj osi.', 'Reference the axes.')
+          : '';
   const statusMsg = tele.msg
     ? tele.msg
     : tele.alarm
@@ -530,12 +550,12 @@ function PrismoSimulator({ onBack, params }) {
               'The control is off – switch on the C99m main switch.',
             ),
           }
-        : !tele.homed
-          ? { kind: 'warn', text: L('Otvor vzduch a referencuj osi.', 'Open the air and reference the axes.') }
+        : tele.phase !== 'run' && tele.phase !== 'home' && nextStep
+          ? { kind: 'warn', text: nextStep }
           : tele.phase === 'run' || tele.phase === 'home'
             ? {
                 kind: 'run',
-                text: `${tele.plan === 'vymena' ? planName('vymena') : L('CNC beh', 'CNC run')} – ${Math.round(tele.progress * 100)} %`,
+                text: `${tele.plan === 'vymena' ? planName('vymena') : L('Meranie', 'Measuring')} – ${Math.round(tele.progress * 100)} %`,
               }
             : tele.phase === 'done'
               ? {
@@ -544,7 +564,7 @@ function PrismoSimulator({ onBack, params }) {
                 }
               : {
                   kind: 'idle',
-                  text: L('Vyber merací plán a spusti CNC štart.', 'Select an inspection plan and press CNC start.'),
+                  text: L('Vyber merací plán a spusti meranie.', 'Select an inspection plan and start measuring.'),
                 };
   const chips = [
     { color: ui.power ? '#3ee06c' : '#8b8f89', text: ui.power ? 'C99m' : L('vypnuté', 'off') },
@@ -656,51 +676,55 @@ function PrismoSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                className={`btn ${ui.power ? 'on' : ''}`}
-                aria-pressed={ui.power}
-                onClick={() => act('power')}
-              >
-                {ui.power ? L('Vypnúť C99m', 'C99m off') : L('Zapnúť C99m', 'C99m on')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${ui.air ? 'on' : ''}`}
-                aria-pressed={ui.air}
-                onClick={() => act('air')}
-              >
-                {ui.air ? L('Zavrieť vzduch', 'Close air') : L('Otvoriť vzduch', 'Open air')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('home')}>
-                {L('Referencovať', 'Reference')}
-              </button>
-              <RunDock>
-                <div className="cnc-run">
-                  <button type="button" className="btn-run start" onClick={() => act('start')}>
-                    {L('▶ CNC štart', '▶ CNC start')}
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('hold')}>
-                    {L('Zastaviť', 'Stop')}
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('reset')}>
-                    Reset
-                  </button>
-                </div>
-              </RunDock>
-              <button
-                type="button"
-                className={`btn ${ui.estop ? 'on' : ''}`}
-                aria-pressed={ui.estop}
-                onClick={() => act('estop')}
-              >
-                {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-              </button>
-              <button type="button" className="btn col-span-2" onClick={() => setHmi(true)}>
-                {L('Otvoriť počítač', 'Open the computer')}
-              </button>
-            </div>
+            <StartSteps
+              steps={[
+                {
+                  off: L('Zapnúť riadenie C99m', 'Switch on the C99m'),
+                  done: L('Riadenie C99m zapnuté', 'C99m on'),
+                  on: ui.power,
+                  onClick: () => act('power'),
+                },
+                {
+                  off: L('Otvoriť vzduch', 'Open air'),
+                  done: L('Vzduch otvorený', 'Air open'),
+                  busy: ui.air && !airOk && `${L('Vzduch', 'Air')} ${tele.air.toFixed(1)} bar…`,
+                  on: ui.air && airOk,
+                  onClick: () => act('air'),
+                },
+                {
+                  off: L('Zapnúť počítač', 'Switch on the computer'),
+                  done: L('Počítač zapnutý', 'Computer on'),
+                  busy: ui.pc === 'boot' && L('Počítač štartuje…', 'The computer is starting…'),
+                  on: pcOn,
+                  onClick: () => act('pc'),
+                },
+                {
+                  off: L('Spustiť ZEISS INSPECT', 'Start ZEISS INSPECT'),
+                  done: L('ZEISS INSPECT beží', 'ZEISS INSPECT running'),
+                  on: pcOn && ui.pcApp,
+                  onClick: () => act('app'),
+                },
+                {
+                  off: L('Referencovať osi', 'Reference the axes'),
+                  done: L('Osi referencované', 'Axes referenced'),
+                  busy: tele.phase === 'home' && L('Osi referencujú…', 'Referencing…'),
+                  on: tele.homed,
+                  onClick: () => act('home'),
+                },
+              ]}
+              estop={ui.estop}
+              onEstop={() => act('estop')}
+            />
+            <CycleRun
+              start={L('Spustiť meranie', 'Start measuring')}
+              hold={L('Zastaviť', 'Stop')}
+              onStart={() => act('start')}
+              onHold={() => act('hold')}
+              onReset={() => act('reset')}
+            />
+            <button type="button" className="btn w-full" onClick={() => setHmi(true)}>
+              {L('Otvoriť obrazovku počítača', 'Open the computer screen')}
+            </button>
             <p className="text-sm font-semibold mt-3 mb-2" id="cmm-plan">
               {L('Merací plán', 'Inspection plan')}
             </p>
@@ -802,7 +826,7 @@ function PrismoSimulator({ onBack, params }) {
             />
             <Slider
               id="covr"
-              label={L('Override CNC', 'CNC override')}
+              label={L('Rýchlosť merania', 'Measuring speed')}
               unit="%"
               min={10}
               max={100}
@@ -1044,7 +1068,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose, pc }) {
     ? L('Núdzový STOP', 'Emergency STOP')
     : tele.alarm
       ? L('Alarm – Reset', 'Alarm – Reset')
-      : { idle: 'READY', run: 'CNC', home: 'HOME', hold: 'HOLD', done: 'END' }[tele.phase] || '';
+      : { idle: 'READY', run: L('MERANIE', 'MEASURING'), home: 'HOME', hold: 'HOLD', done: 'END' }[tele.phase] || '';
   const key = (k, label, cls, name) => (
     <button type="button" className={`prismo-key ${cls}`} aria-label={name} title={name} onClick={() => act(k)}>
       {label}
@@ -1091,7 +1115,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose, pc }) {
             X {tele.tip[0].toFixed(3)} · Y {tele.tip[1].toFixed(3)} · Z {tele.tip[2].toFixed(3)}
           </div>
           <div className="prismo-keyrow">
-            {key('start', '▶', 'go', L('CNC štart', 'CNC start'))}
+            {key('start', '▶', 'go', L('Spustiť meranie', 'Start measuring'))}
             {key('hold', '■', 'stop', L('Zastaviť', 'Stop'))}
             {key('reset', '↺', 'plain', 'Reset')}
             <button
@@ -1327,13 +1351,30 @@ function buildPrismoScene(x) {
     g.rotation.y = p.pose.rot;
     g.visible = true;
   };
+  // plán riadi program ZEISS INSPECT na zapnutom počítači
+  const measuring = () => cmm.S.phase === 'run' && !!cmm.S.plan;
   const act = {
     power: () => {
-      if (running()) return say(L('Najprv zastav CNC beh.', 'Stop the CNC run first.'));
+      if (running()) return say(L('Najprv zastav meranie.', 'Stop the measurement first.'));
       push('power', !c.power);
       cmm.power(c.power);
     },
     air: () => push('air', !c.air),
+    pc: () => {
+      if (c.pc === 'boot') return;
+      st.msg = null; // splnený krok ruší staré upozornenie
+      if (c.pc === 'off') return push('pc', 'boot');
+      if (measuring()) return say(L('Najprv zastav meranie.', 'Stop the measurement first.'));
+      apiRef.current.runInspect(false);
+      push('pc', 'off');
+    },
+    app: () => {
+      if (c.pc !== 'on')
+        return say(c.pc === 'boot' ? L('Počítač ešte štartuje.', 'The computer is still starting.') : NEED().pc);
+      if (measuring()) return say(L('Najprv zastav meranie.', 'Stop the measurement first.'));
+      st.msg = null;
+      apiRef.current.runInspect(!c.pcApp);
+    },
     estop: () => {
       push('estop', !c.estop);
       if (c.estop) {
@@ -1347,6 +1388,8 @@ function buildPrismoScene(x) {
     },
     start: () => {
       if (c.estop) return (cmm.S.alarm = 'estop');
+      if (cmm.S.phase === 'hold' && !cmm.S.plan) return cmm.resume(); // prerušené referencovanie
+      if (c.power && pcNeed(c)) return say(NEED()[pcNeed(c)]);
       if (cmm.S.phase === 'hold') return cmm.resume();
       if (running()) return;
       cmm.run(c.plan);
@@ -1359,7 +1402,7 @@ function buildPrismoScene(x) {
     },
     load: (kind) => {
       if (running())
-        return say(L('Počas CNC behu sa obrobok nemení.', 'The workpiece is not changed during a CNC run.'));
+        return say(L('Počas merania sa obrobok nemení.', 'The workpiece is not changed during a measurement.'));
       if (cmm.S.tip[2] < 200)
         return say(L('Najprv zdvihni snímač nad 200 mm (Z+).', 'Raise the stylus above 200 mm first (Z+).'));
       push('part', kind);
@@ -1385,6 +1428,8 @@ function buildPrismoScene(x) {
         cmm.power(true);
       }
       push('air', true);
+      push('pc', 'on');
+      apiRef.current.runInspect(true);
       push('ts', 1);
       push('crashDemo', true);
       st.demo = true;
@@ -1407,7 +1452,7 @@ function buildPrismoScene(x) {
     b(14, L('Referencovať', 'Reference'), act.home, cmm.S.phase === 'home');
     b(174, L('Kalibrácia', 'Qualify'), () => (push('plan', 'kalibracia'), act.start()), c.plan === 'kalibracia');
     b(334, L('Vyrovnanie', 'Alignment'), () => (push('plan', 'vyrovnanie'), act.start()), c.plan === 'vyrovnanie');
-    b(494, L('CNC štart', 'CNC start'), act.start, cmm.S.phase === 'run');
+    b(494, L('Spustiť meranie', 'Measure'), act.start, cmm.S.phase === 'run');
     b(654, 'Stop', act.hold, cmm.S.phase === 'hold');
     b(814, 'Reset', act.reset, false);
     return W;
@@ -1530,7 +1575,7 @@ function buildPrismoScene(x) {
         view: view(),
         stylus: cmm.S.tool ? `${tipLabel(tipKey(cmm.S.tool, cmm.S.ix))} · ${stylusName(cmm.S.tool)}` : stylusName(null),
         phase: cmm.S.phase,
-        status: { idle: 'READY', run: 'CNC RUN', home: 'HOME', hold: 'HOLD', done: 'END' }[cmm.S.phase],
+        status: { idle: 'READY', run: L('MERANIE', 'MEASURING'), home: 'HOME', hold: 'HOLD', done: 'END' }[cmm.S.phase],
         alarm: cmm.S.alarm,
         steps: steps(),
         outline: outline(),
@@ -1642,14 +1687,17 @@ function buildPrismoScene(x) {
   );
   btn(
     B.start,
-    LL('CNC štart', 'CNC start'),
+    LL('Spustiť meranie', 'Start measuring'),
     LL('Spustí alebo obnoví zvolený merací plán.', 'Starts or resumes the selected inspection plan.'),
     act.start,
   );
   btn(
     B.stop,
     LL('Stop', 'Stop'),
-    LL('Zastaví CNC beh – pokračuje sa tlačidlom štart.', 'Stops the CNC run – continue with start.'),
+    LL(
+      'Zastaví meranie – pokračuje sa tlačidlom Spustiť meranie.',
+      'Stops the measurement – continue with Start measuring.',
+    ),
     act.hold,
   );
   btn(
@@ -1767,6 +1815,16 @@ function buildPrismoScene(x) {
     cmm.setAir(st.air);
     cmm.setEnv({ temp: c.temp, comp: c.comp, slow: c.zone });
     if (c.estop && running()) cmm.hold();
+    // zatvorený program alebo vypnutý počítač meranie pozastaví
+    if (measuring() && cmm.S.plan !== 'vymena' && pcNeed(c)) {
+      cmm.hold();
+      say(
+        L(
+          'Program ZEISS INSPECT nebeží – meranie je pozastavené.',
+          'ZEISS INSPECT is not running – measurement paused.',
+        ),
+      );
+    }
     if (st.demo && !running() && st.air >= PRISMO.airMin + 0.3) {
       if (!cmm.S.homed || cmm.S.tip[2] < 200) cmm.home();
       else {
@@ -1796,7 +1854,7 @@ function buildPrismoScene(x) {
       }),
       dt,
     );
-    // ručný posuv (tlačidlá alebo joysticky), nie počas CNC behu
+    // ručný posuv (tlačidlá alebo joysticky), nie počas merania
     const vmax = c.slow ? 10 : c.jogV;
     const v = [
       (st.jog[0] + st.joy[0][0]) * vmax,

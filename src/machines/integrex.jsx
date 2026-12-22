@@ -23,8 +23,8 @@ import {
   mkParts,
   useMachine,
   useTele,
-  RunDock,
 } from '../ui/common';
+import { CycleRun, StartSteps, doorStep, machineStep } from '../ui/runPanel';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { IntegrexHmi } from './integrexHmi';
@@ -549,48 +549,28 @@ function IntegrexSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                className={`btn ${ui.power ? 'on' : ''}`}
-                aria-pressed={ui.power}
-                onClick={() => act('power')}
-              >
-                {ui.power ? L('Vypnúť', 'Power off') : L('Zapnúť', 'Power on')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${ui.door ? 'on' : ''}`}
-                aria-pressed={ui.door}
-                onClick={() => act('door')}
-              >
-                {ui.door ? L('Zatvoriť dvere', 'Close doors') : L('Otvoriť dvere', 'Open doors')}
+            <StartSteps
+              steps={[machineStep(ui.power, () => act('power')), doorStep(!ui.door, () => act('door'))]}
+              estop={ui.estop}
+              onEstop={() => act('estop')}
+            />
+            <CycleRun
+              start="CYCLE START"
+              hold="FEED HOLD"
+              reset="RESET"
+              onStart={() => act('start')}
+              onHold={() => act('hold')}
+              onReset={() => act('reset')}
+            />
+            <div className="op-grid">
+              <button type="button" className="btn" disabled={ui.door} onClick={() => act('door')}>
+                {L('Otvoriť dvere', 'Open doors')}
               </button>
               <button type="button" className="btn" onClick={() => act('newBlank')}>
                 {L('Nový polotovar', 'New blank')}
               </button>
-              <RunDock>
-                <div className="cnc-run">
-                  <button type="button" className="btn-run start" onClick={() => act('start')}>
-                    ▶ CYCLE START
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('hold')}>
-                    FEED HOLD
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('reset')}>
-                    RESET
-                  </button>
-                </div>
-              </RunDock>
-              <button
-                type="button"
-                className={`btn ${ui.estop ? 'on' : ''}`}
-                aria-pressed={ui.estop}
-                onClick={() => act('estop')}
-              >
-                {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-              </button>
-              <button type="button" className="btn col-span-2" onClick={() => setHmi(true)}>
+
+              <button type="button" className="btn wide" onClick={() => setHmi(true)}>
                 {L('Otvoriť SmoothAi', 'Open SmoothAi')}
               </button>
             </div>

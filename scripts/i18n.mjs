@@ -24,6 +24,7 @@ const SCOPE = [
   'src/core/cam.js',
   'src/core/menuFilter.js',
   'src/ui/common.jsx',
+  'src/ui/runPanel.jsx',
   'src/ui/sceneShare.jsx',
   'src/ui/xrOverlay.js',
   'src/ui/tools.jsx',

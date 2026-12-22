@@ -802,16 +802,23 @@ function PartLabelsButton({ ui, set }) {
 
 // Lišta chodu: hlavné tlačidlá Štart / Stop zostávajú viditeľné pri posúvaní panela (na mobile aj pod scénou).
 // Stroj zabalí svoje tlačidlá do <RunDock>, zobrazia sa na mieste <RunDockSlot> hneď pod hlavičkou panela.
+// Nad lištou sú kroky zapnutia stroja (<Dock name="start">, pozri runPanel.jsx).
 function RunDockSlot() {
-  return <div className="run-dock" data-run-dock="" />;
+  return (
+    <>
+      <div className="start-dock" data-dock="start" />
+      <div className="run-dock" data-dock="run" />
+    </>
+  );
 }
-function RunDock({ children }) {
+function Dock({ name, children }) {
   const [host, setHost] = useState(null);
   useLayoutEffect(() => {
-    setHost(document.querySelector('.machine-app [data-run-dock]'));
+    setHost(document.querySelector(`.machine-app [data-dock="${name}"]`));
   });
   return host ? createPortal(children, host) : null;
 }
+const RunDock = ({ children }) => <Dock name="run">{children}</Dock>;
 
 function PanelHeader({ kicker, title, sub, rows, foot, status, ui, set }) {
   return (
@@ -977,6 +984,7 @@ export {
   PanelHeader,
   PartsSection,
   PrefBar,
+  Dock,
   RunDock,
   RunDockSlot,
   SceneView,

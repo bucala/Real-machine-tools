@@ -28,6 +28,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 
 // =====================================================================
 // TABUĽOVÉ NOŽNICE (mechanické, s nožným pedálom)
@@ -796,18 +797,18 @@ function ShearSimulator({ onBack, params }) {
                 {L('▼ Pedál – strih', '▼ Pedal – cut')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
-              <Toggle
-                on={ui.guard}
-                label={L('Kryt prstov sklopený', 'Finger guard lowered')}
-                onClick={() => set('guard', !ui.guard)}
-              />
-            </div>
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => set('power', !ui.power)),
+                {
+                  param: L('Kryt prstov sklopený', 'Finger guard lowered'),
+                  off: L('Sklopiť kryt prstov', 'Lower the finger guard'),
+                  done: L('Kryt prstov sklopený', 'Finger guard lowered'),
+                  on: ui.guard,
+                  onClick: () => set('guard', !ui.guard),
+                },
+              ]}
+            />
           </div>
 
           <div className="sec">

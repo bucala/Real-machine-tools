@@ -14,9 +14,9 @@ import {
   useMachine,
   useTele,
   ViewSection,
-  RunDock,
   RunDockSlot,
 } from '../ui/common';
+import { CycleRun, StartSteps } from '../ui/runPanel';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
 import { dressMachine } from './precision/cladding';
@@ -710,22 +710,30 @@ export default function BystronicSimulator({ onBack, params }) {
         <RunDockSlot />
         <div className="sec">
           <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-          <RunDock>
-            <div className="cnc-run" data-running={String(!!tele.run)}>
-              <button
-                className="btn-run brake-start"
-                disabled={ui.unclamped || !!setup.error}
-                onClick={() => apiRef.current.hmiAction('start')}
-              >
-                ▶ {L('Spustiť ohyb', 'Start bend')}
-              </button>
-              <button className="btn" onClick={() => apiRef.current.hmiAction('hold')}>
-                {L('Pozastaviť', 'Pause')}
-              </button>
-            </div>
-          </RunDock>
+          <StartSteps
+            steps={[
+              {
+                param: L('Hydraulika', 'Hydraulics'),
+                off: L('Zapnúť hydrauliku', 'Switch on hydraulics'),
+                done: L('Hydraulika zapnutá', 'Hydraulics on'),
+                on: ui.hydraulic,
+                onClick: () => change('hydraulic', !ui.hydraulic),
+              },
+            ]}
+            estop={ui.estop}
+            onEstop={() => apiRef.current.hmiAction(ui.estop ? 'releaseStop' : 'emergency')}
+          />
+          <CycleRun
+            kind="brake-start"
+            running={tele.run}
+            start={L('Spustiť ohyb', 'Start bend')}
+            hold={L('Pozastaviť', 'Pause')}
+            noStart={ui.unclamped || !!setup.error}
+            onStart={() => apiRef.current.hmiAction('start')}
+            onHold={() => apiRef.current.hmiAction('hold')}
+          />
           {tele.program && <TurnButton program={tele.program} onTurn={() => apiRef.current.hmiAction('turn')} />}
-          <div className="flex flex-wrap gap-2 mt-2">
+          <div className="op-grid mt-2">
             <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.hmiAction('retract')}>
               {L('Zdvihnúť baran', 'Retract ram')}
             </button>
@@ -736,18 +744,8 @@ export default function BystronicSimulator({ onBack, params }) {
             >
               {L('Nový plech', 'New sheet')}
             </button>
-            <button
-              className={`btn ${ui.estop ? 'active' : ''}`}
-              onClick={() => apiRef.current.hmiAction(ui.estop ? 'releaseStop' : 'emergency')}
-            >
-              {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-            </button>
           </div>
-          <Toggle
-            on={ui.hydraulic}
-            label={L('Hydraulika', 'Hydraulics')}
-            onClick={() => change('hydraulic', !ui.hydraulic)}
-          />
+
           <Toggle
             on={ui.light}
             label={L('Pracovné osvetlenie', 'Work light')}

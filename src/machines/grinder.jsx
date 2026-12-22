@@ -30,6 +30,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 
 // =====================================================================
 // ROVINNÁ BRÚSKA BPH 300
@@ -1204,33 +1205,38 @@ function GrinderSimulator({ onBack, params }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
-                  const v = !ui.power;
-                  set('power', v);
-                  if (!v) {
-                    set('wheel', false);
-                    set('hydro', false);
-                  }
-                }}
+              <StartSteps
+                steps={[
+                  powerStep(ui.power, () => {
+                    const v = !ui.power;
+                    set('power', v);
+                    if (!v) {
+                      set('wheel', false);
+                      set('hydro', false);
+                    }
+                  }),
+                  {
+                    param: L('Magnetická doska', 'Magnetic chuck'),
+                    off: L('Zapnúť magnetickú dosku', 'Switch on the magnetic chuck'),
+                    done: L('Magnetická doska drží', 'Magnetic chuck holding'),
+                    on: ui.magnet,
+                    onClick: () => {
+                      if (!ui.unclamped) set('magnet', !ui.magnet);
+                    },
+                  },
+                  {
+                    param: L('Hydraulika', 'Hydraulics'),
+                    off: L('Zapnúť hydrauliku', 'Switch on hydraulics'),
+                    done: L('Hydraulika zapnutá', 'Hydraulics on'),
+                    on: ui.hydro,
+                    onClick: () => {
+                      if (!ui.hydro && !ui.power) set('power', true);
+                      set('hydro', !ui.hydro);
+                    },
+                  },
+                ]}
               />
-              <Toggle
-                on={ui.hydro}
-                label={L('Hydraulika', 'Hydraulics')}
-                onClick={() => {
-                  if (!ui.hydro && !ui.power) set('power', true);
-                  set('hydro', !ui.hydro);
-                }}
-              />
-              <Toggle
-                on={ui.magnet}
-                label={L('Magnetická doska', 'Magnetic chuck')}
-                onClick={() => {
-                  if (!ui.unclamped) set('magnet', !ui.magnet);
-                }}
-              />
+
               <Toggle
                 on={ui.coolant}
                 label={L('Chladenie (emulzia)', 'Coolant (emulsion)')}

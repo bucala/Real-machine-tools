@@ -20,6 +20,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { FORGE, KHZ, blank, blow, bucharChecks, bucharTask, cool, heat, turn } from './bucharMath';
 
@@ -280,7 +281,7 @@ function BucharSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop čerpadla', '■ Stop pump') : L('▶ Štart čerpadla', '▶ Start pump')}
               </button>
             </RunDock>
-            <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Energia úderu', 'Blow energy')}
               value={ui.lev}

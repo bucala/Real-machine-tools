@@ -23,8 +23,8 @@ import {
   mkParts,
   useMachine,
   useTele,
-  RunDock,
 } from '../ui/common';
+import { CycleRun, StartSteps, doorStep, machineStep } from '../ui/runPanel';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { AG, AGIE_BLUE, buildAgie } from './precision/agieModel';
@@ -512,66 +512,48 @@ function AgieSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                className={`btn ${ui.power ? 'on' : ''}`}
-                aria-pressed={ui.power}
-                onClick={() => act('power')}
-              >
-                {ui.power ? L('Vypnúť', 'Power off') : L('Zapnúť', 'Power on')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${tele.door ? 'on' : ''}`}
-                aria-pressed={tele.door}
-                onClick={() => act('door')}
-              >
-                {tele.door ? L('Zatvoriť dvere', 'Close door') : L('Otvoriť dvere', 'Open door')}
+            <StartSteps
+              steps={[machineStep(ui.power, () => act('power')), doorStep(!tele.door, () => act('door'))]}
+              estop={ui.estop}
+              onEstop={() => act('estop')}
+            />
+            <CycleRun
+              start="CYCLE START"
+              hold="STOP"
+              reset="RESET"
+              onStart={() => act('start')}
+              onHold={() => act('hold')}
+              onReset={() => act('reset')}
+            />
+            <div className="op-grid">
+              <button type="button" className="btn" disabled={tele.door} onClick={() => act('door')}>
+                {L('Otvoriť dvere', 'Open door')}
               </button>
               <button type="button" className="btn" disabled={!idle} onClick={() => act('newBlank')}>
                 {L('Nový polotovar', 'New blank')}
               </button>
-              <RunDock>
-                <div className="cnc-run">
-                  <button type="button" className="btn-run start" onClick={() => act('start')}>
-                    ▶ CYCLE START
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('hold')}>
-                    STOP
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('reset')}>
-                    RESET
-                  </button>
-                </div>
-              </RunDock>
+
+              <button type="button" className="btn" disabled={!idle || tele.wire} onClick={() => act('center')}>
+                {L('Do otvoru', 'To start hole')}
+              </button>
+              <button type="button" className="btn" disabled={!idle || tele.wire} onClick={() => act('thread')}>
+                {L('Navliecť (M20)', 'Thread (M20)')}
+              </button>
               <button type="button" className="btn" disabled={running} onClick={() => act('tank', true)}>
                 {L('Napustiť (M80)', 'Fill (M80)')}
               </button>
               <button type="button" className="btn" disabled={running} onClick={() => act('tank', false)}>
                 {L('Vypustiť (M81)', 'Drain (M81)')}
               </button>
-              <button type="button" className="btn" disabled={!idle} onClick={() => act('slug')}>
-                {L('Vybrať odpad', 'Remove slug')}
-              </button>
-              <button type="button" className="btn" disabled={!idle || tele.wire} onClick={() => act('thread')}>
-                {L('Navliecť (M20)', 'Thread (M20)')}
-              </button>
+
               <button type="button" className="btn" disabled={!idle || !tele.wire} onClick={() => act('cutWire')}>
                 {L('Odstrihnúť (M60)', 'Cut wire (M60)')}
               </button>
-              <button type="button" className="btn" disabled={!idle || tele.wire} onClick={() => act('center')}>
-                {L('Do otvoru', 'To start hole')}
+
+              <button type="button" className="btn" disabled={!idle} onClick={() => act('slug')}>
+                {L('Vybrať odpad', 'Remove slug')}
               </button>
-              <button
-                type="button"
-                className={`btn ${ui.estop ? 'on' : ''}`}
-                aria-pressed={ui.estop}
-                onClick={() => act('estop')}
-              >
-                {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-              </button>
-              <button type="button" className="btn col-span-2" onClick={() => setHmi(true)}>
+              <button type="button" className="btn wide" onClick={() => setHmi(true)}>
                 {L('Otvoriť AC CUT HMI', 'Open AC CUT HMI')}
               </button>
             </div>

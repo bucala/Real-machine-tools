@@ -13,6 +13,7 @@ export default `
 10llhfb\tÉrintse meg a koronggal (szikra), majd emelje el
 10mc511\tLöket 10 – 80 mm
 10mgeft\tkopás ×60
+10nhlqg\tGép bekapcsolása
 10or7jd\tNagy lemezek és karimák fúrása a munkadarab mozgatása nélkül: a kar az oszlop körül fordul és motorral emelkedik, a fej a karon mozog, oszlop- és fejrögzítés, gépi előtolás mélységütközővel.
 10rsgfq\tpálya
 10rzsio\tkötelező
@@ -297,6 +298,7 @@ export default `
 1ipmi47\tNulla = helyzet − r
 1isscap\thelyes leolvasás
 1iw7fph\tErő 400 kN
+1iwxazs\tA gép indítása
 1iyzd1r\thiányzó műveletek
 1j310zg\tSzerszámköszörű billenthető asztalokkal
 1j4zs3s\tVálasszon feladatot a panelen – a feladatleírás, a rajz és a követelmények ellenőrzése folyamatosan kiértékelődik; a „Jegyzőkönyv exportálása” letölti a jegyzőkönyvet a gépbeállításokkal, mért értékekkel, eltérésekkel és értékeléssel.
@@ -450,6 +452,7 @@ export default `
 1rmzhpu\tB köralakhiba
 1ropiwm\tPofa meghúzása
 1rp66vl\tModellméretarány 1 : 100 mm · egér- vagy érintéses vezérlés · az M billentyű kézi vezérlésre vált · az egyszer megnyitott szimulátor offline is működik; az alkalmazás telepíthető.
+1rqflg5\tFőkapcsoló bekapcsolva
 1rru8fv\tA gépalkatrészek feliratai
 1rtu6p9\tDXF / pontok betöltése…
 1rvkqip\tFeljebb
@@ -630,12 +633,15 @@ export default `
 59ah02\tFúrás
 5jw4jq\tFogja be a darabot a keretre, állítsa be mérőórával
 5k2h1a\tEgybekezdésű Ø70 lefejtőmaró
+5leotg\tFőkapcsoló
 5mau71\tMegjegyzés
+5oxcci\tAjtó bezárása
 5rbzgh\tFeladatkiadóknak: feladatszerkesztő
 5xicfq\t8 fordulatszám 125 – 1400 f/perc
 604k00\tHátkopás VB
 61bgdj\tKapcsolja be a mágnest, és próbálja kézzel elmozdítani a darabot
 62cura\tHuzaladagolás (görgők, bowden, feszítés)
+62lcpv\tGép bekapcsolva
 62xlr8\tHelyiség hőmérséklete
 65qmqm\tB körasztal
 67qomn\tForgács
@@ -653,6 +659,7 @@ export default `
 6xw79p\tKurzor az elem felett
 70xdr9\tSüllyesztő szikraforgácsolás
 71fdi0\tElőtolás 0,05 – 1 mm/ford
+76k9fy\tVészleállító
 76r2yp\tKoordináta-mérőgép
 77ik98\tOszlopos fúrógép
 7802pv\t1 ujj forgat, 2 ujj nagyít és eltol
@@ -771,6 +778,7 @@ evwb4y\tVágólapra másolva.
 ew9em3\tMégse
 exv709\tÜtközés példa
 f10nwb\tBurkolatok, vészleállító és biztonsági kapcsolók
+f172fq\tAjtó zárva
 f2tqeh\tC99m vezérlés
 f73w87\tBetöltés a vezérlésbe
 f7aa5i\tMentett betöltése
@@ -793,6 +801,7 @@ g5keii\tTévére vagy kivetítőre a telefon képernyőjének tükrözésével k
 g6zcb3\tAsztalelfordítás ±45°
 g7t8a\tA DOOM.exe nem indítható el. Az alkalmazás leállt, és a rendszergazda letiltotta ezen a számítógépen.
 ggjuyh\tDátum
+ggqg12\tElőtolás-stop
 gnhgfw\taz anyag saját színe
 gnil17\tGép kiterjesztett valóságban
 gof1q4\t– húzással forgatod a gépet, két ujjal vagy a görgővel nagyítasz.
@@ -874,6 +883,7 @@ l17574\tTanúsítvány
 l3n86w\tAz összes gép mentése offline használatra
 l8hqi2\tÉrtem
 l9q0to\tBeszúrás
+l9xskz\tFőkapcsoló bekapcsolása
 lag61e\tAblak megnyitása a kivetítőhöz
 lgkxtr\tcsavarvonalas
 lkm5lg\tLemez 8 mm-ig
@@ -1020,9 +1030,11 @@ ton0at\tA kontúr és a szerszámpálya előnézete
 tp36p6\tF – G egytengelyűség
 tt665x\tÚj hiba
 tw52ka\tHarántgyalu műhelyekhez és karbantartáshoz: a kulissza hajtja a csöves tolókát gyorsított visszafutással, a billenő késtartóban lévő kés csak a munkalöketen vág. A szekrényes asztalt motor mozgatja keresztkapcsolóval – keresztben és fel-le, előtolással vagy gyorsjárattal.
+twrgrm\tSTOP feloldása
 tx45w9\tlemez / lap
 ty5hps\tkiemeli, és megjeleníti a leírását a panelen
 u1pbkt\tLegközelebbi hajtóműfokozat
+u446mp\tCiklusindítás
 u4hjml\tCsúszó ékszíj
 u6f9ej\tAz időkorlátnak pozitívnak kell lennie.
 ub8cos\tKorong Ø280-ig

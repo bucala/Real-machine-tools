@@ -11,9 +11,9 @@ import {
   useMachine,
   useTele,
   ViewSection,
-  RunDock,
   RunDockSlot,
 } from '../ui/common';
+import { CycleRun, StartSteps } from '../ui/runPanel';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -574,40 +574,49 @@ export default function ShuangliSimulator({ onBack }) {
               </p>
             </SectionInfo>
           </div>
-          <RunDock>
-            <div className="cnc-run">
-              <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
-                ▶ {L('Štart cyklu', 'Cycle start')}
-              </button>
-              <button className="btn" onClick={() => apiRef.current.hold?.()}>
-                ❚❚ {L('Stop posuvu', 'Feed hold')}
-              </button>
-              <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
-                ↺ Reset
-              </button>
-            </div>
-          </RunDock>
-          <div className="flex gap-2 flex-wrap mt-2">
-            <button
-              className={`btn ${ui.estop ? 'active' : ''}`}
-              onClick={() => apiRef.current.hmiAction?.('emergency')}
-            >
-              {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
+          <StartSteps
+            steps={[
+              {
+                off: L('Zatvoriť predné dvere', 'Close front doors'),
+                done: L('Predné dvere zatvorené', 'Front doors closed'),
+                on: !ui.door,
+                disabled: ui.unclamped,
+                onClick: () => set('door', !ui.door),
+              },
+              {
+                off: L('Zatvoriť ľavé dvere', 'Close left door'),
+                done: L('Ľavé dvere zatvorené', 'Left door closed'),
+                on: !ui.sideDoor,
+                disabled: ui.unclamped,
+                onClick: () => set('sideDoor', !ui.sideDoor),
+              },
+              {
+                param: L('Tlakové chladenie', 'Pressure coolant'),
+                off: L('Zapnúť tlakové chladenie', 'Switch on pressure coolant'),
+                done: L('Tlakové chladenie zapnuté', 'Pressure coolant on'),
+                on: ui.coolant,
+                onClick: () => set('coolant', !ui.coolant),
+              },
+            ]}
+            estop={ui.estop}
+            onEstop={() => apiRef.current.hmiAction?.('emergency')}
+          />
+          <CycleRun
+            noStart={ui.unclamped}
+            noReset={ui.unclamped}
+            onStart={() => apiRef.current.start?.()}
+            onHold={() => apiRef.current.hold?.()}
+            onReset={() => apiRef.current.reset?.()}
+          />
+          <div className="op-grid">
+            <button className="btn" disabled={ui.unclamped || ui.door} onClick={() => set('door', true)}>
+              {L('Otvoriť predné dvere', 'Open front doors')}
             </button>
-            <button className="btn" disabled={ui.unclamped} onClick={() => set('door', !ui.door)}>
-              {ui.door
-                ? L('Zatvoriť predné dvere', 'Close front doors')
-                : L('Otvoriť predné dvere', 'Open front doors')}
-            </button>
-            <button className="btn" disabled={ui.unclamped} onClick={() => set('sideDoor', !ui.sideDoor)}>
-              {ui.sideDoor ? L('Zatvoriť ľavé dvere', 'Close left door') : L('Otvoriť ľavé dvere', 'Open left door')}
+            <button className="btn" disabled={ui.unclamped || ui.sideDoor} onClick={() => set('sideDoor', true)}>
+              {L('Otvoriť ľavé dvere', 'Open left door')}
             </button>
           </div>
-          <Toggle
-            on={ui.coolant}
-            label={L('Tlakové chladenie', 'Pressure coolant')}
-            onClick={() => set('coolant', !ui.coolant)}
-          />
+
           <Toggle on={ui.light} label={L('Pracovné svetlo', 'Work light')} onClick={() => set('light', !ui.light)} />
           <Toggle
             on={!ui.cover}

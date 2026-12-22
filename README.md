@@ -110,7 +110,8 @@ neposiela na server – podrobnosti v [docs/dielna.md](docs/dielna.md).
 | Ručné ovládanie | Prepínač **Ručne** alebo kláves **M** zamkne kameru a sprístupní prvky stroja. |
 | Esc | Zatvorí aktívne okno; mimo okien vráti ručný režim na kameru. |
 | Pohľady | Celok, pracovný priestor, nástroj, panel a ďalšie podľa stroja; kamera medzi nimi preletí okolo stroja (pri obmedzenom pohybe v systéme sa prepne hneď). |
-| Štart / Stop | Lišta pod hlavičkou panela zostáva viditeľná pri posúvaní, na počítači aj na mobile. |
+| Zapnutie stroja | Očíslované kroky v poradí, v akom sa stroj zapína; hotový má ✓, nasledujúci je zvýraznený, za nimi je núdzový STOP. |
+| Štart / Stop | Lišta pod krokmi zapnutia zostáva viditeľná pri posúvaní, na počítači aj na mobile. |
 | Ikona nastavení | Vzhľad (základné stroje), jazyk a výrobná hala okolo stroja. |
 | Pozrieť obrobok | Vyberie obrobok zo stroja na prehliadku (otáčanie, priblíženie) a vráti ho späť. |
 | Ikony **i** | Návody, podporované kódy, technické údaje a obmedzenia sekcie. |

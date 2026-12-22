@@ -13,6 +13,7 @@ export default `
 10llhfb\tMit der Scheibe ankratzen (Funke) und abheben
 10mc511\tHub 10 – 80 mm
 10mgeft\tVerschleiß ×60
+10nhlqg\tMaschine einschalten
 10or7jd\tBohren großer Platten und Flansche ohne Umspannen: Der Ausleger schwenkt um die Säule und wird motorisch gehoben, der Bohrkopf fährt auf dem Ausleger, Säulen- und Kopfklemmung, maschineller Vorschub mit Tiefenanschlag.
 10rsgfq\tWeg
 10rzsio\terforderlich
@@ -297,6 +298,7 @@ export default `
 1ipmi47\tNull = Position − r
 1isscap\trichtige Ablesung
 1iw7fph\tKraft 400 kN
+1iwxazs\tMaschine einschalten
 1iyzd1r\tfehlende Arbeitsgänge
 1j310zg\tWerkzeugschleifmaschine mit Schwenktischen
 1j4zs3s\tWählen Sie im Panel eine Aufgabe – Auftrag, Zeichnung und Anforderungsprüfung werden laufend ausgewertet; „Protokoll exportieren“ lädt ein Protokoll mit Maschineneinstellungen, Messwerten, Abweichungen und Bewertung herunter.
@@ -450,6 +452,7 @@ export default `
 1rmzhpu\tRundheit B
 1ropiwm\tBacke nachziehen
 1rp66vl\tModellmaßstab 1 : 100 mm · Bedienung mit Maus oder Touch · die Taste M schaltet auf Handbedienung der Maschinenelemente · ein einmal geöffneter Simulator funktioniert auch offline; die App lässt sich installieren.
+1rqflg5\tHauptschalter ein
 1rru8fv\tBeschriftung der Maschinenteile
 1rtu6p9\tDXF / Punkte laden…
 1rvkqip\tNach oben
@@ -630,12 +633,15 @@ export default `
 59ah02\tBohren
 5jw4jq\tTeil auf dem Rahmen spannen, mit der Messuhr ausrichten
 5k2h1a\tEingängiger Wälzfräser Ø70
+5leotg\tHauptschalter
 5mau71\tBemerkung
+5oxcci\tTüren schließen
 5rbzgh\tFür Auftraggeber: Aufgabeneditor
 5xicfq\t8 Drehzahlen 125 – 1400 U/min
 604k00\tVerschleißmarkenbreite VB
 61bgdj\tMagnet einschalten und versuchen, das Teil von Hand zu bewegen
 62cura\tDrahtvorschub (Rollen, Seele, Spannung)
+62lcpv\tMaschine ein
 62xlr8\tRaumtemperatur
 65qmqm\tRundtisch B
 67qomn\tSpan
@@ -653,6 +659,7 @@ export default `
 6xw79p\tZeiger über Element
 70xdr9\tSenkerodieren
 71fdi0\tVorschub 0,05 – 1 mm/U
+76k9fy\tNOT-HALT
 76r2yp\tKoordinatenmessgerät
 77ik98\tSäulenbohrmaschine
 7802pv\t1 Finger dreht, 2 Finger zoomen und verschieben
@@ -771,6 +778,7 @@ evwb4y\tIn die Zwischenablage kopiert.
 ew9em3\tAbbrechen
 exv709\tKollisionsbeispiel
 f10nwb\tSchutzhauben, Not-Halt und Sicherheitsschalter
+f172fq\tTüren geschlossen
 f2tqeh\tSteuerung C99m
 f73w87\tIn die Steuerung laden
 f7aa5i\tGespeichertes laden
@@ -793,6 +801,7 @@ g5keii\tFür TV oder Projektor übertrage den Handybildschirm (unter Android „
 g6zcb3\tTischschwenkung ±45°
 g7t8a\tDOOM.exe konnte nicht gestartet werden. Die Anwendung funktioniert nicht mehr und wurde vom Systemadministrator auf diesem Computer gesperrt.
 ggjuyh\tDatum
+ggqg12\tVorschub-Halt
 gnhgfw\tEigenfarbe des Werkstoffs
 gnil17\tMaschine in Augmented Reality
 gof1q4\t– durch Ziehen drehst du die Maschine, mit zwei Fingern oder dem Mausrad zoomst du.
@@ -874,6 +883,7 @@ l17574\tZertifikat
 l3n86w\tAlle Maschinen für die Offline-Nutzung speichern
 l8hqi2\tVerstanden
 l9q0to\tEinstechen
+l9xskz\tHauptschalter einschalten
 lag61e\tFenster für den Projektor öffnen
 lgkxtr\twendelförmig
 lkm5lg\tBlech bis 8 mm
@@ -1020,9 +1030,11 @@ ton0at\tVorschau von Kontur und Werkzeugweg
 tp36p6\tKoaxialität F – G
 tt665x\tNeuer Fehler
 tw52ka\tWaagerechtstoßmaschine für Werkstatt und Instandhaltung: Die Kurbelschwinge treibt den Rohrstößel mit Eilrücklauf an, der Meißel in der Klappe schneidet nur beim Arbeitshub. Der Kastentisch wird motorisch per Kreuzschalter bewegt – quer sowie auf und ab, im Vorschub oder Eilgang.
+twrgrm\tSTOP entriegeln
 tx45w9\tBlech / Platte
 ty5hps\thebt es hervor und zeigt seine Beschreibung im Panel
 u1pbkt\tNächste Getriebestufe
+u446mp\tZyklusstart
 u4hjml\tRutschender Keilriemen
 u6f9ej\tDas Zeitlimit muss positiv sein.
 ub8cos\tScheibe bis Ø280

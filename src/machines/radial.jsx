@@ -32,6 +32,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { dec } from '../core/format';
 
 // =====================================================================
@@ -1382,14 +1383,14 @@ function RadialSimulator({ onBack, params }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
-                  const v = !ui.power;
-                  set('power', v);
-                  if (!v) set('running', false);
-                }}
+              <StartSteps
+                steps={[
+                  powerStep(ui.power, () => {
+                    const v = !ui.power;
+                    set('power', v);
+                    if (!v) set('running', false);
+                  }),
+                ]}
               />
               <Toggle
                 on={ui.light}

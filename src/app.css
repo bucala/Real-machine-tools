@@ -344,8 +344,98 @@ body {
   border-bottom: 1px solid var(--border);
   box-shadow: 0 0 14px rgba(0, 0, 0, 0.22);
 }
-.run-dock:empty {
+.run-dock:empty,
+.start-dock:empty {
   display: none;
+}
+/* zapnutie stroja krok za krokom: hotový krok ✓, nasledujúci zvýraznený, za krokmi núdzový STOP */
+.start-dock {
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+.start-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.start-title .ok {
+  color: var(--run);
+}
+.start-grid,
+.op-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.op-grid {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  margin-bottom: 8px;
+}
+.op-grid .wide {
+  grid-column: 1 / -1;
+}
+.start-step,
+.estop-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  text-align: left;
+  line-height: 1.2;
+}
+.start-step i {
+  flex: 0 0 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font: 700 12px/1 var(--f-ui);
+}
+.start-step.next {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.start-step.next i {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.start-step.done {
+  color: var(--muted);
+}
+.start-step.done i {
+  border-color: transparent;
+  background: var(--run);
+  color: var(--on-run);
+}
+.start-step[aria-busy] i {
+  animation: start-busy 1s ease-in-out infinite alternate;
+}
+@keyframes start-busy {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-step[aria-busy] i {
+    animation: none;
+  }
+}
+.start-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.estop-btn i {
+  flex: 0 0 22px;
+  height: 22px;
+  border: 4px solid #f2c230;
+  border-radius: 50%;
+  background: #c8201a;
+}
+.btn.estop-btn.on {
+  background: #c8201a;
+  border-color: #f2c230;
+  color: #fff;
 }
 .settings {
   position: relative;
@@ -1512,6 +1602,21 @@ html[data-mode='modern-menu'] {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
   gap: 6px;
+}
+.cnc-run.two {
+  grid-template-columns: 1.6fr 1fr;
+}
+.cnc-run i {
+  font-style: normal;
+  font-size: 0.85em;
+}
+.cnc-run .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 6px;
+  line-height: 1.2;
 }
 .cnc-run .btn-run {
   font-size: 14px;

@@ -20,6 +20,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import {
   ELECTRODES,
   FILLETS,
@@ -539,10 +540,17 @@ function WeldingSimulator({ onBack, params, process = 'mma' }) {
                     </p>
                   </SectionInfo>
                 </div>
-                <Toggle
-                  on={ui.power}
-                  label={L('Hlavný vypínač zapnutý', 'Main switch on')}
-                  onClick={() => set('power', !ui.power)}
+                <StartSteps
+                  steps={[
+                    powerStep(ui.power, () => set('power', !ui.power)),
+                    {
+                      param: L('Zemniaca svorka pripojená', 'Ground clamp attached'),
+                      off: L('Pripojiť zemniacu svorku', 'Attach the ground clamp'),
+                      done: L('Zemniaca svorka pripojená', 'Ground clamp attached'),
+                      on: ui.ground,
+                      onClick: () => set('ground', !ui.ground),
+                    },
+                  ]}
                 />
                 <SegRow
                   label={L('Proces', 'Process')}
@@ -561,11 +569,6 @@ function WeldingSimulator({ onBack, params, process = 'mma' }) {
                     ['4T', L('4-takt', '4-step')],
                   ]}
                   onChange={(v) => set('trig', v)}
-                />
-                <Toggle
-                  on={ui.ground}
-                  label={L('Zemniaca svorka pripojená', 'Ground clamp attached')}
-                  onClick={() => set('ground', !ui.ground)}
                 />
               </div>
 
@@ -723,6 +726,23 @@ function WeldingSimulator({ onBack, params, process = 'mma' }) {
                     </p>
                   </SectionInfo>
                 </div>
+                <StartSteps
+                  steps={[
+                    {
+                      off: L('Zapnúť zváračku (380 V)', 'Switch on the welder (380 V)'),
+                      done: L('Zváračka zapnutá', 'Welder on'),
+                      on: ui.mode !== 'off',
+                      onClick: () => set('mode', ui.mode === 'off' ? 'w380' : 'off'),
+                    },
+                    {
+                      param: L('Zemniaca svorka pripojená', 'Ground clamp attached'),
+                      off: L('Pripojiť zemniacu svorku', 'Attach the ground clamp'),
+                      done: L('Zemniaca svorka pripojená', 'Ground clamp attached'),
+                      on: ui.ground,
+                      onClick: () => set('ground', !ui.ground),
+                    },
+                  ]}
+                />
                 <SegRow
                   label={L('Prepínač', 'Switch')}
                   value={ui.mode}
@@ -748,11 +768,7 @@ function WeldingSimulator({ onBack, params, process = 'mma' }) {
                     </button>
                   ))}
                 </div>
-                <Toggle
-                  on={ui.ground}
-                  label={L('Zemniaca svorka pripojená', 'Ground clamp attached')}
-                  onClick={() => set('ground', !ui.ground)}
-                />
+
                 {ui.tripped && (
                   <button type="button" className="btn w-full mt-2" onClick={() => set('tripped', false)}>
                     {L('Zapnúť istič', 'Reset the breaker')}

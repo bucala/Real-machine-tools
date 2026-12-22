@@ -24,8 +24,8 @@ import {
   SoundToggle,
   useMachine,
   useTele,
-  RunDock,
 } from '../ui/common';
+import { CycleRun, StartSteps, doorStep, machineStep } from '../ui/runPanel';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { BV, buildBrevis, sheetToWorld } from './precision/brevisModel';
@@ -481,69 +481,51 @@ function AmadaSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-            <div className="grid grid-cols-3 gap-2">
-              <RunDock>
-                <div className="cnc-run">
-                  <button type="button" className="btn-run start" onClick={() => act('start')}>
-                    {L('▶ Štart', '▶ Start')}
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('hold')}>
-                    {L('Zastaviť', 'Hold')}
-                  </button>
-                  <button type="button" className="btn" onClick={() => act('reset')}>
-                    Reset
-                  </button>
-                </div>
-              </RunDock>
-              <button
-                type="button"
-                className={`btn ${ui.power ? 'on' : ''}`}
-                aria-pressed={ui.power}
-                onClick={() => act('power')}
-              >
-                {ui.power ? L('Vypnúť stroj', 'Machine off') : L('Zapnúť stroj', 'Machine on')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${ui.laser ? 'on' : ''}`}
-                aria-pressed={ui.laser}
-                onClick={() => act('laser')}
-              >
-                {ui.laser ? L('Vypnúť laser', 'Laser off') : L('Zapnúť laser', 'Laser on')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${ui.estop ? 'on' : ''}`}
-                aria-pressed={ui.estop}
-                onClick={() => act('estop')}
-              >
-                {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('door')}>
-                {ui.door ? L('Zatvoriť dvere', 'Close door') : L('Otvoriť dvere', 'Open door')}
-              </button>
-              <button type="button" className="btn" onClick={() => act('cover')}>
-                {ui.cover ? L('Zatvoriť kryty', 'Close covers') : L('Otvoriť kryty', 'Open covers')}
+            <StartSteps
+              steps={[
+                machineStep(ui.power, () => act('power')),
+                doorStep(!ui.door, () => act('door')),
+                {
+                  off: L('Zapnúť laser', 'Switch on the laser'),
+                  done: L('Laser zapnutý', 'Laser on'),
+                  on: ui.laser,
+                  onClick: () => act('laser'),
+                },
+              ]}
+              estop={ui.estop}
+              onEstop={() => act('estop')}
+            />
+            <CycleRun
+              start={L('Štart', 'Start')}
+              hold={L('Zastaviť', 'Hold')}
+              onStart={() => act('start')}
+              onHold={() => act('hold')}
+              onReset={() => act('reset')}
+            />
+            <div className="op-grid">
+              <button type="button" className="btn" disabled={ui.door} onClick={() => act('door')}>
+                {L('Otvoriť dvere', 'Open door')}
               </button>
               <button type="button" className="btn" onClick={() => act('drawer')}>
                 {ui.drawer ? L('Zasunúť paletu', 'Pallet in') : L('Vysunúť paletu', 'Pallet out')}
               </button>
-            </div>
-            <Toggle on={ui.light} label={L('Pracovné osvetlenie', 'Work light')} onClick={() => act('light')} />
-            <button type="button" className="btn w-full mt-2" onClick={() => setHmi(true)}>
-              {L('Otvoriť HMI', 'Open HMI')}
-            </button>
-            <div className="flex gap-2 mt-2">
-              <button type="button" className="btn flex-1" onClick={() => act('loadSheet')}>
+              <button type="button" className="btn" onClick={() => act('loadSheet')}>
                 {L('Naložiť plech', 'Load sheet')}
               </button>
-              <button type="button" className="btn flex-1" onClick={() => act('unload')}>
+              <button type="button" className="btn" onClick={() => act('unload')}>
                 {L('Vybrať diely', 'Unload parts')}
               </button>
-              <button type="button" className="btn flex-1" onClick={() => act('skeleton')}>
+              <button type="button" className="btn" onClick={() => act('skeleton')}>
                 {L('Odobrať zvyšok', 'Remove skeleton')}
               </button>
+              <button type="button" className="btn" onClick={() => act('cover')}>
+                {ui.cover ? L('Zatvoriť kryty', 'Close covers') : L('Otvoriť kryty', 'Open covers')}
+              </button>
+              <button type="button" className="btn wide" onClick={() => setHmi(true)}>
+                {L('Otvoriť HMI', 'Open HMI')}
+              </button>
             </div>
+            <Toggle on={ui.light} label={L('Pracovné osvetlenie', 'Work light')} onClick={() => act('light')} />
           </div>
           <div className="sec">
             <div className="section-heading">

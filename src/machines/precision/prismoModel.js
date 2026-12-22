@@ -813,23 +813,24 @@ export function buildPrismo({ kit, det, M, grp }) {
   cylZ(mainKnob, 0.15, 0.15, 0, 0.05, 0, 0, M.red, 20);
   box(mainKnob, -0.04, 0.04, -0.2, 0.2, 0.05, 0.12, M.red);
   hitProxy(mainSw, 0.35, 0, 0, 0.08);
-  // stavový maják na skrini riadenia
-  const sig = sub(ctl);
-  sig.position.set(1.65, 6.4, -0.5);
+  // stavový maják na vrchu pravého stĺpa portálu (jazdí s portálom)
+  const sig = sub(bridge);
+  sig.name = 'beacon';
+  sig.position.set(HX1 - 1.0, BEAM + 2.6, -0.35);
   cylY(sig, 0.17, 0.19, 0, 0.08, 0, 0, P.anodDark, 24);
-  cylY(sig, 0.045, 0.045, 0.08, 1.5, 0, 0, P.brushed, 16);
+  cylY(sig, 0.045, 0.045, 0.08, 0.5, 0, 0, P.brushed, 16);
   const lamps = Object.fromEntries(
     [
       ['green', 0x14501f],
       ['yellow', 0x7a6510],
       ['red', 0x6a1410],
     ].map(([k, color], i) => {
-      cylY(sig, 0.135, 0.135, 1.5 + i * 0.3, 1.53 + i * 0.3, 0, 0, P.anodDark, 24);
+      cylY(sig, 0.135, 0.135, 0.5 + i * 0.3, 0.53 + i * 0.3, 0, 0, P.anodDark, 24);
       const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.02 });
-      return [k, cylY(sig, 0.125, 0.125, 1.53 + i * 0.3, 1.8 + i * 0.3, 0, 0, mat, 24)];
+      return [k, cylY(sig, 0.125, 0.125, 0.53 + i * 0.3, 0.8 + i * 0.3, 0, 0, mat, 24)];
     }),
   );
-  cylY(sig, 0.135, 0.1, 2.4, 2.47, 0, 0, P.anodDark, 24);
+  cylY(sig, 0.135, 0.1, 1.4, 1.47, 0, 0, P.anodDark, 24);
   cable(base, [
     [HX1, 2.0, -2.0],
     [9.0, 0.06, -1.0],

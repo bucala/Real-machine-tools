@@ -20,6 +20,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { ringCut } from './slotterMath';
 import { HOV, HOV_TOOLS, arcInfo, hovBlank, hovChecks, hovToolRect, keywaysInfo, pitchErr } from './hovMath';
@@ -315,7 +316,7 @@ function HovSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
               </button>
             </RunDock>
-            <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Zdvihy/min', 'Strokes/min')}
               value={ui.sp}
