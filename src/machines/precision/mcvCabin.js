@@ -111,8 +111,21 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
   // plechy okolo zásobníka sú v samostatnej skupine: pohľad na zásobník ich skryje
   const enclosure = group('magazine-enclosure', cab);
   // biely ľavý panel: čelo, bok s oknom dvierok a tmavá zadná časť
-  box(enclosure, (L.left + L.panelRight) / 2, mid, F + 0.92, L.panelRight - L.left, hh, 0.12, M.cab);
-  box(enclosure, L.left + 0.05, mid, 1.95, 0.1, hh, 16.7, M.cab);
+  const pw = L.panelRight - L.left,
+    ph = L.panelTop - H,
+    py = (L.panelTop + H) / 2;
+  box(enclosure, (L.left + L.panelRight) / 2, py, F + 0.92, pw, ph, 0.12, M.cab).name = 'white-front-panel';
+  box(enclosure, L.left + 0.05, py, 1.68, 0.1, ph, 16.36, M.cab);
+  box(
+    enclosure,
+    (L.left + L.panelRight) / 2,
+    (L.panelTop + top) / 2,
+    1.73,
+    pw - 0.04,
+    L.panelTop - top - 0.02,
+    16.36,
+    M.cab,
+  );
   box(enclosure, L.left + 0.1, mid, -11, 0.2, hh, 9, M.anth);
   const sideDoor = group('magazine-service-door', enclosure);
   for (const [y, z, h, d] of [
@@ -142,7 +155,8 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
     box(s < 0 ? enclosure : cab, (s * (cw + L.right)) / 2, top, -0.4, L.right - cw, 0.12, 18.2, M.cab);
   box(cab, 0, top, 5.9, cw * 2 + 0.1, 0.12, 5.8, M.cab);
   for (const s of [-1, 1]) box(cab, (s * (cw + L.right)) / 2, mid, -7.5, L.right - cw, hh - 0.02, 0.1, M.cab);
-  box(cab, 0, top + 0.12, F + 0.1, W, 0.24, 1.75, M.cab2);
+  // úzka biela lišta za hornou hranou dverí: začína pri bielom paneli a pred pravým rohom končí
+  box(cab, (L.panelRight + 11.3) / 2, top + 0.1, 8.62, 11.3 - L.panelRight, 0.2, 0.6, M.cab).name = 'top-rail';
   // bočné steny výklenku vreteníka; kryt osi Z medzi nimi sa skladá podľa polohy vreteníka
   for (const s of [-1, 1]) box(cab, s * cw, 15.2, -6.8, 0.08, 15.2, 1.5, M.cab);
   const foldZ = Array.from({ length: 4 }, (_, i) => {
@@ -186,20 +200,19 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
 
   // ---------------- dvojdielne dvere ----------------
   // vodiaca lišta nad dverami uzatvára škáru pod strechou, červený lem uzatvára pravý roh kabíny
-  const dw = L.right - L.panelRight + 0.4,
-    rightTop = L.leaf.top - 0.45;
-  box(cab, L.right - dw / 2, top - 0.6, 8.78, dw, 1.2, 0.36, M.cab2).name = 'door-header';
+  const dw = L.right - L.panelRight + 0.4;
+  box(cab, L.right - dw / 2, top - 0.42, 8.78, dw, 0.94, 0.38, M.cab).name = 'door-header';
+  box(cab, L.right - dw / 2, top - 1.0, 8.78, dw, 0.22, 0.34, M.steel);
   box(cab, L.right - dw / 2, L.leaf.bottom + 0.1, 8.78, dw, 0.3, 0.36, M.steelD);
-  box(cab, L.right - 0.05, (rightTop + L.leaf.bottom) / 2, 8.94, 0.14, rightTop - L.leaf.bottom, 0.72, M.red).name =
+  box(cab, L.right - 0.05, (L.leaf.top + L.leaf.bottom) / 2, 8.94, 0.14, L.leaf.top - L.leaf.bottom, 0.72, M.red).name =
     'red-corner';
-  box(cab, L.right - 0.06, (rightTop + top) / 2, 9.0, 0.12, top - rightTop, 0.3, M.cab2);
   const doors = L.doors.map((d, i) => {
     const g = group(i ? 'door-right-leaf' : 'door-left-leaf', cab);
     g.position.set(d.x, L.leaf.bottom, d.z);
     g.userData = { s: -1, home: d.x, travel: d.travel };
     if (d.travel) g.userData.noMerge = true;
     const w = L.leaf.width,
-      h = (i ? rightTop : L.leaf.top) - L.leaf.bottom,
+      h = L.leaf.top - L.leaf.bottom, // obe polia sú rovnako vysoké
       // ľavé krídlo presahuje za biely panel aj pred pravé pole, takže nikde nie je škára
       e0 = i ? 0.02 : -L.leaf.overlap,
       edge = i ? w - 0.02 : w + L.leaf.overlap;

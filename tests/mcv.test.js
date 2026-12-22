@@ -192,6 +192,14 @@ describe('MAS MCV 1000: 3D model', () => {
     expect(corner.min.z).toBeLessThan(8.9);
     expect(header.min.y).toBeLessThan(b.max.y);
     expect(header.max.y).toBeGreaterThan(L.roof - 0.1);
+    expect(b.max.y).toBeCloseTo(a.max.y, 5); // pevné pole je rovnako vysoké ako posuvné krídlo
+    expect(b.min.y).toBeCloseTo(a.min.y, 5);
+    const rail = boxOf(root.getObjectByName('top-rail'));
+    expect(rail.max.z).toBeLessThan(b.min.z); // lišta neprečnieva pred dvere
+    expect(rail.max.y - a.max.y).toBeLessThan(0.3);
+    expect(rail.min.x).toBeGreaterThanOrEqual(L.panelRight - 0.01);
+    expect(rail.max.x).toBeLessThan(L.right - 2);
+    expect(boxOf(root.getObjectByName('white-front-panel')).max.y).toBeGreaterThan(rail.max.y);
     const [c, d] = move(1);
     expect(d.min.x).toBeCloseTo(b.min.x);
     expect(b.min.x - c.max.x).toBeGreaterThan(7); // voľný otvor

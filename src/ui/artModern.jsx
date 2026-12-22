@@ -129,16 +129,18 @@ export function McvArt() {
       <path d="M50 158v8M202 158v8" stroke="#98a3ad" strokeWidth="3" />
       <path d="M94 62h62v72H94z" fill={p.in} />
       <path d="M94 62h62l-9 8h-44zM94 134l9-7h44l9 7z" fill="#dfe6eb" fillOpacity=".4" stroke="none" />
-      <path d="M112 62h28v20h-28z" fill={p.w} />
-      <Spindle p={p} x={126} y={82} s={0.85} />
-      <Trunnion p={p} x={126} y={114} s={0.8} />
+      <path d="M117 62h28v20h-28z" fill={p.w} />
+      <Spindle p={p} x={131} y={82} s={0.85} />
+      <Trunnion p={p} x={131} y={114} s={0.7} />
       <path d="M156 60h54v74h-54z" fill={p.red} stroke="#7a0f0a" />
       <path d="M156 70h38q5 0 5 5v44q0 5-5 5h-26l-5-4h-7z" fill={K} />
       <Glass p={p} x={166} y={75} w={28} h={43} r={1.5} />
-      <path d="M161 80v34" stroke={p.mv} strokeWidth="2.6" />
-      <path d="M36 58h58v76H36z" fill={p.w} />
-      <path d="M41 63h30v10H41z" fill={p.m} />
-      <path d="M46 68h20" stroke="#dd2219" strokeWidth="2.6" />
+      <path d="M94 60h13v74H94z" fill={p.red} stroke="#7a0f0a" />
+      <path d="M94 70h13v54H94z" fill={K} />
+      <path d="M103 80v34" stroke="#d3dbe1" strokeWidth="2.6" />
+      <path d="M36 54h58v80H36z" fill={p.w} />
+      <path d="M41 60h30v10H41z" fill={p.m} />
+      <path d="M46 65h20" stroke="#dd2219" strokeWidth="2.6" />
       <g stroke="none" fontFamily="Arial, sans-serif" fontWeight="900" fontStyle="italic">
         <text transform="translate(66 131) rotate(-90)" fontSize="22" fill="#434b52" textLength="50">
           MCV
@@ -147,7 +149,6 @@ export function McvArt() {
           1000
         </text>
       </g>
-      <path d="M36 58h174" stroke={K} strokeWidth="2" />
       <Beacon x={184} y={37} />
       <path d="m222 146 26-44h14v10l-24 42z" fill={p.dk} />
       <path d="M250 116h20v36h-20z" fill={p.g} />

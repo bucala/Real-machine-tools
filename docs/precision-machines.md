@@ -536,8 +536,9 @@ s ramenom (str. 13) a technické údaje (str. 16 – 17).
 preto stôl ide opačným smerom. Simulátor stráži aj oba domčeky kolísky (`guard` v `profiles.js`); nesklápajú sa s osou A.
 
 **Dvere** podľa dodaných fotografií strojov MCV 750, 1000 a 1270: ľavé krídlo s madlom sa odsunie za biely panel a vidno
-z neho len pás s madlom, pravé pole s oknom ostáva na mieste. Pravý roh kabíny je z červeného plechu, nad dverami je vodiaca
-lišta. Katalóg (str. 9) ukazuje aj stroj s úplne odkrytým čelom; toto otvorenie na nakladanie žeriavom model nemá.
+z neho len pás s madlom, pravé pole s oknom ostáva na mieste. Obe polia sú rovnako vysoké. Biely ľavý panel je
+vyšší než dvere; úzka biela lišta leží až za hornou hranou dverí, začína pri paneli a končí pred pravým rohom. Pravý roh kabíny
+je z červeného plechu. Na snímkach je pevné pole o niekoľko centimetrov nižšie, v modeli je na pokyn používateľa zarovnané. Katalóg (str. 9) ukazuje aj stroj s úplne odkrytým čelom; toto otvorenie na nakladanie žeriavom model nemá.
 
 **Bez podkladov, teda odhad:** výška osi A nad stolom (60 mm), rozmery domčekov kolísky, lôžka a stĺpa, delenie krytov,
 poloha a dráha čakacieho miesta zásobníka, časovanie ramena, zadná strana stroja, poloha majáka (katalóg ho uvádza ako voľbu),
