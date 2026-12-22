@@ -8,6 +8,7 @@ export function workAreaFeed({ scene, camera, renderer, view, fov }) {
     out.setPixelRatio(1);
     out.setSize(800, 500, false);
     out.outputColorSpace = renderer.outputColorSpace;
+    out.localClippingEnabled = renderer.localClippingEnabled; // rez dielom
     out.toneMapping = renderer.toneMapping;
     out.toneMappingExposure = renderer.toneMappingExposure;
     if (fov) detail.fov = fov; // napr. širokouhlá kamera vnútri krytu stroja

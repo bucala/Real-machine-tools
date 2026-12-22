@@ -52,6 +52,7 @@ const PROFILES = {
   shaper: { motor: [38, 95], cut: 1500, q: 2.5, cutGain: 0.17 },
   weld: { hum: 100, arc: true },
   mig: { motor: [95, 210], arc: true }, // invertor nehučí – počuť podávač drôtu a oblúk
+  clad: { motor: [44, 78], cut: 4600, q: 0.5, cutGain: 0.06 }, // chladič a odsávanie, tiché syčanie oblúka TIG
   folder: {},
   bender: { motor: [52, 118], cut: 420, q: 1.5, cutGain: 0.1 }, // prevodovka valcov a vŕzganie profilu pri ohybe
   hammer: { motor: [32, 75], cut: 180, q: 0.7, cutGain: 0.6 },

@@ -33,7 +33,7 @@ describe('hľadanie v menu strojov', () => {
     ]);
   });
   it('každý druh stroja má svoju technológiu', () => {
-    for (const id of 'karusel hermle radialka zobrazacka pasovka buchar mag agie amada prismo'.split(' '))
+    for (const id of 'karusel hermle radialka zobrazacka pasovka buchar mag agie amada prismo navarovacka'.split(' '))
       expect(techOf(id), id).toBeTruthy();
   });
 });

@@ -137,12 +137,14 @@ export default `
 18b0lu5\tMegoldás
 18emgib\tFényvillanásokat tartalmaz. A villogás a panelen kikapcsolható (Villanási effektek).
 18fdofk\tNagyoló gyalulás
+18gejs7\tAcél alkatrészek felrakó hegesztése 625-ös nikkelötvözettel: forgóasztal, egyméteres pisztoly furatokhoz, előmelegítés, varratsorok rétegei és X-Ray View metszet. A vastagság, a felkeveredés, a vastartalom és a varrathibák ellenőrzése.
 18gn4f3\tHegesztés
 18gp95s\tegyenletes, csúszás nélkül
 18h4gpe\tHarántgyalugép
 18hksst\ta vonalon (gravírozás)
 18nqh6g\tA gép a padlóra kerül, kb. 1,2 m-re előtted, veled szemben.
 18smn1v\tESZTERGÁLÁS-MARÁS
+18vfkd6\tModern gépek: forgácsolás, szikraforgácsolás, alakítás, felrakó hegesztés és mérés
 18zg317\tKörasztal, osztás 2 – 8
 1926n4d\tHibátlan (100 %, figyelmeztetés nélkül)
 1935hyy\tA méretek a ráállás irányától függően eltérnek.
@@ -168,6 +170,7 @@ export default `
 1ai6fey\tnyugodt járás, szokatlan zaj nélkül
 1an15su\tfigyelmeztetések és ütközések
 1ankjm7\t3 kW · 1270 × 1270 × 200 mm
+1ap2i3e\tModern CNC-technológiák: 5 tengelyes marás, precíziós megmunkálás, süllyesztékes szikraforgácsolás, lézervágás, CNC élhajlítás, felrakó hegesztés és koordináta-mérés közös szimulátorkörnyezetben.
 1aquhwv\tCsúcsok között / tokmány és szegnyereg
 1ar6i3l\tkiadott hiba
 1asg78c\tGörgő
@@ -292,6 +295,7 @@ export default `
 1i8i8xo\tEgyenes Ø1,5, hossz 100
 1ibfble\tfúrás
 1ichb36\tBiztonsági ellenőrzés indítás előtt
+1id4cep\tTIG felrakó hegesztőcella
 1ij94q8\tFeszítse meg vagy cserélje ki az ékszíjakat
 1immnrw\tA munkadarab STL modellje (mm) letöltés alatt.
 1ip1hlj\tMérési jegyzőkönyv
@@ -580,6 +584,7 @@ export default `
 2b6onk\tMérés érintőképernyője
 2cwtzd\tA feladatkiadó aláírása
 2ec28h\tLeszúrás
+2j1llr\tMelegdrót ERNiCrMo-3 Ø1,2 mm
 2jzazg\tA központi kenés meghibásodása
 2kt6c\tÁllítsa merőlegesre a huzalt / elektródát
 2lgv4d\tMérőgép
@@ -639,6 +644,7 @@ export default `
 5rbzgh\tFeladatkiadóknak: feladatszerkesztő
 5xicfq\t8 fordulatszám 125 – 1400 f/perc
 604k00\tHátkopás VB
+61512d\tMelegdrótos TIG · HMI-T21
 61bgdj\tKapcsolja be a mágnest, és próbálja kézzel elmozdítani a darabot
 62cura\tHuzaladagolás (görgők, bowden, feszítés)
 62lcpv\tGép bekapcsolva
@@ -682,6 +688,7 @@ export default `
 8cs3oe\tRezgés
 8icj76\tTerv
 8j0go5\tPrizma
+8jl4lb\tFELRAKÓ HEGESZTÉS
 8kw5d8\t← Vissza a mappába
 8ms2kr\tLöket 30 – 420 mm
 8pwtpf\tHúzás
@@ -766,6 +773,7 @@ dyon55\tHosszellenőrzés
 e7j3p8\tBiztonsági kör és a burkolatok kapcsolói
 e9y2hb\tszivattyú-kavitáció (zörgés)
 eb4rzk\tA böngésző nem támogatja a WebGL-t, vagy ki van kapcsolva a hardveres grafikus gyorsítás. Kapcsolja be, vagy használjon aktuális böngészőt:
+ec29f9\tMunkadarab Ø1 000 mm-ig · 2 500 kg
 eihoq6\tDarabköltség (€)
 ejvzj\tfolyamatos
 es60cg\tIdőkorlát (perc)
@@ -778,6 +786,7 @@ evwb4y\tVágólapra másolva.
 ew9em3\tMégse
 exv709\tÜtközés példa
 f10nwb\tBurkolatok, vészleállító és biztonsági kapcsolók
+f12ydr\tFurat Ø25 mm-től · 1 m mély
 f172fq\tAjtó zárva
 f2tqeh\tC99m vezérlés
 f73w87\tBetöltés a vezérlésbe
@@ -1085,6 +1094,7 @@ y1p1g8\t5 tengelyes megmunkálóközpontok
 y68a32\tA fordulatszám vágás közben leesik, és induláskor sivítás hallható.
 y6b15c\tnem megfelelő befogás
 y6xrj8\tA gép rejtett hibát kap. A tünetek és mérések alapján keresse meg az okot és a megoldást – minden ellenőrzés időbe kerül. A feladatkiadó a hibát előírhatja a feladatban.
+ygfuyn\tForgácsolás, szikraforgácsolás, alakítás, felrakó hegesztés és mérés
 yj1wj3\tHőkiegyenlítés
 ykp2vm\tSzámítógép bekapcsolása
 ylzam9\tEredmény mentése

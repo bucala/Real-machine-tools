@@ -449,6 +449,26 @@ Program hĺbenia prepína medzi pôvodnými operáciami a **G-kód / ISO**. Edit
 
 Skrinka obsahuje štyri grafitové hranoly **8 × 8, 12 × 12, 20 × 15 a 30 × 20 mm**, všetky L100 mm. Doplňujú sa aj do už uložených knižníc; pôvodné záznamy sa nemažú. JSON v1 rozširuje nepovinné `material: "copper" | "graphite"`; staré záznamy bez materiálu ostávajú medené. Materiál sa prenáša pri uložení, importe a osadení. Grafit má tmavý matný povrch, Cu pôvodný kovový medený. Nie sú zavedené neoverené technologické rozdiely úberu alebo opotrebenia grafitu. `edmGcode.test.js` overuje kompiláciu, zamietnutie nebezpečných blokov, reálny úber a doplnenie grafitu do starých knižníc.
 
+## Fronius Compact Cladding Cell
+
+Navarovacia bunka TIG s horúcim drôtom. Tvar je podľa šiestich dodaných fotografií; údaje výrobcu: diel do Ø1 000 mm
+a 2 500 kg, otvory od Ø25 mm do hĺbky 1 m, plocha asi 6 m² ([stránka výrobcu](https://www.fronius.com/en/welding/products/automated-welding-systems/cladding),
+[The Fabricator](https://www.thefabricator.com/thewelder/product/arcwelding/fronius-compact-cladding-cell-helps-simplify-overlay-welding)).
+Z dodaného listu väčšieho systému ETR-S HMI-T21 sú prevzaté len spoločné prvky: riadenie HMI-T21 a X-Ray View, ovládač
+HMI-RC, záznam skutočných hodnôt a pracovná dĺžka horáka 1 m. Rozmery jeho pojazdu ani elektrické údaje sa nepoužívajú.
+
+Bez podkladov, teda **odhad**: neokótované rozmery, zdvihy osí (X 0 – 480 mm, Z do 1 000 mm), rýchloposuv 150 mm/s, vnútro
+zdrojov, účel dvoch čiernych hlavíc na zadnej stene a rozloženie obrazoviek HMI. Diely (ventil, blok, príruba) sú vlastné.
+
+Proces (`cladProcess.js`, bez three.js): hrúbka vrstvy = objem drôtu / (rýchlosť × krok), zriedenie rastie s prúdom a klesá
+s podávaním a s teplotou drôtu, obsah Fe ďalšej vrstvy vychádza z vrstvy pod ňou, teplota dielu z príkonu, hmotnosti a strát
+do okolia. Otáčky stola sa rátajú z rýchlosti navárania a polomeru. Konštanty sú **výučbové**, naladené tak, aby odporúčané
+nastavenie dalo jednu vrstvu 3 mm s obsahom Fe pod 10 %; nie sú to údaje výrobcu ani schválený postup (WPS). Triedy FE 5
+a FE 10 (Fe najviac 5 % a 10 %) sú podľa API 6A.
+
+Rez X-Ray View používa orezávaciu rovinu v osi stola; návar sa neexportuje do STEP. Testy: `tests/clad.test.js` (proces)
+a `tests/cladModel.test.js` (kinematika, rez, húsenice).
+
 ## Kryty a servisné detaily
 
 Hermle, Röders, OSCARMAX, Bystronic, INTEGREX, Amada, Agie a PRISMO majú v `src/machines/precision/cladding.js` spoločnú sadu

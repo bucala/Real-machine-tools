@@ -137,12 +137,14 @@ export default `
 18b0lu5\tAbhilfe
 18emgib\tEnthält Lichtblitze. Das Flackern kann im Panel ausgeschaltet werden (Blitzeffekte).
 18fdofk\tSchruppstoßen
+18gejs7\tAuftragschweißen von Stahlteilen mit der Nickellegierung 625: Drehtisch, ein Meter langer Brenner für Bohrungen, Vorwärmen, Raupenlagen und der Schnitt X-Ray View. Prüfung von Dicke, Aufmischung, Eisengehalt und Schweißfehlern.
 18gn4f3\tSchweißen
 18gp95s\tgleichmäßig, ohne Durchrutschen
 18h4gpe\tWaagerechtstoßmaschine
 18hksst\tauf der Linie (Gravieren)
 18nqh6g\tDie Maschine steht auf dem Boden, etwa 1,2 m vor dir, mit der Front zu dir.
 18smn1v\tDREH-FRÄSEN
+18vfkd6\tModerne Maschinen: Zerspanen, Erodieren, Umformen, Auftragschweißen und Messen
 18zg317\tRundtisch, Teilung 2 – 8
 1926n4d\tFehlerfrei (100 %, ohne Warnungen)
 1935hyy\tDie Maße hängen von der Anfahrrichtung ab.
@@ -168,6 +170,7 @@ export default `
 1ai6fey\truhiger Lauf, keine ungewöhnlichen Geräusche
 1an15su\tWarnungen und Kollisionen
 1ankjm7\t3 kW · 1.270 × 1.270 × 200 mm
+1ap2i3e\tModerne CNC-Technologien: 5-Achs-Fräsen, Präzisionsbearbeitung, Senkerodieren, Laserschneiden, CNC-Abkanten, Auftragschweißen und Koordinatenmesstechnik in einer gemeinsamen Simulatorumgebung.
 1aquhwv\tZwischen Spitzen / Futter und Reitstock
 1ar6i3l\tvorgegebener Fehler
 1asg78c\tMausrad
@@ -292,6 +295,7 @@ export default `
 1i8i8xo\tGerade Ø1,5, Länge 100
 1ibfble\tBohren
 1ichb36\tSicherheitsprüfung vor dem Start
+1id4cep\tWIG-Auftragschweißzelle
 1ij94q8\tKeilriemen spannen oder tauschen
 1immnrw\tDas STL-Modell des Werkstücks (mm) wird heruntergeladen.
 1ip1hlj\tMessprotokoll
@@ -580,6 +584,7 @@ export default `
 2b6onk\tTouchscreen der Messung
 2cwtzd\tUnterschrift des Auftraggebers
 2ec28h\tAbstechen
+2j1llr\tHeißdraht ERNiCrMo-3 Ø1,2 mm
 2jzazg\tAusfall der Zentralschmierung
 2kt6c\tDraht / Elektrode senkrecht ausrichten
 2lgv4d\tMessmaschine
@@ -639,6 +644,7 @@ export default `
 5rbzgh\tFür Auftraggeber: Aufgabeneditor
 5xicfq\t8 Drehzahlen 125 – 1400 U/min
 604k00\tVerschleißmarkenbreite VB
+61512d\tWIG-Heißdraht · HMI-T21
 61bgdj\tMagnet einschalten und versuchen, das Teil von Hand zu bewegen
 62cura\tDrahtvorschub (Rollen, Seele, Spannung)
 62lcpv\tMaschine ein
@@ -682,6 +688,7 @@ export default `
 8cs3oe\tRattern
 8icj76\tPlan
 8j0go5\tPrisma
+8jl4lb\tAUFTRAGSCHWEISSEN
 8kw5d8\t← Zurück zum Ordner
 8ms2kr\tHub 30 – 420 mm
 8pwtpf\tZiehen
@@ -766,6 +773,7 @@ dyon55\tLängenprüfung
 e7j3p8\tSicherheitskreis und Schutztürschalter
 e9y2hb\tPumpenkavitation (Rattern)
 eb4rzk\tDer Browser unterstützt kein WebGL oder die Hardware-Grafikbeschleunigung ist ausgeschaltet. Schalten Sie sie ein oder verwenden Sie einen aktuellen Browser:
+ec29f9\tWerkstück bis Ø1.000 mm · 2.500 kg
 eihoq6\tKosten pro Stück (€)
 ejvzj\tflüssig
 es60cg\tZeitlimit (min)
@@ -778,6 +786,7 @@ evwb4y\tIn die Zwischenablage kopiert.
 ew9em3\tAbbrechen
 exv709\tKollisionsbeispiel
 f10nwb\tSchutzhauben, Not-Halt und Sicherheitsschalter
+f12ydr\tBohrung ab Ø25 mm · 1 m tief
 f172fq\tTüren geschlossen
 f2tqeh\tSteuerung C99m
 f73w87\tIn die Steuerung laden
@@ -1085,6 +1094,7 @@ y1p1g8\t5-Achs-Bearbeitungszentren
 y68a32\tDie Drehzahl fällt im Schnitt ab und beim Anlauf ist ein Quietschen zu hören.
 y6b15c\tungeeignete Spannung
 y6xrj8\tDie Maschine erhält einen verdeckten Fehler. Finden Sie anhand von Symptomen und Messungen Ursache und Abhilfe – jede Prüfung kostet Zeit. Der Auftraggeber kann den Fehler in einer Aufgabe vorgeben.
+ygfuyn\tZerspanen, Erodieren, Umformen, Auftragschweißen und Messen
 yj1wj3\tTemperieren
 ykp2vm\tComputer einschalten
 ylzam9\tErgebnis speichern

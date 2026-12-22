@@ -137,12 +137,14 @@ export default `
 18b0lu5\tNáprava
 18emgib\tObsahuje světelné záblesky. Blikání lze vypnout v panelu (Efekty záblesků).
 18fdofk\tHrubé obrážení
+18gejs7\tNavařování niklové slitiny 625 na ocelové díly: otočný stůl, metrový hořák do otvorů, předehřev, vrstvy housenek a řez X-Ray View. Kontrola tloušťky, zředění, obsahu železa a vad návaru.
 18gn4f3\tSvařování
 18gp95s\trovnoměrné, bez prokluzu
 18h4gpe\tVodorovná obrážečka
 18hksst\tpo čáře (gravírování)
 18nqh6g\tStroj se postaví na podlahu asi 1,2 m před tebe, čelem k tobě.
 18smn1v\tSOUSTRUŽENÍ-FRÉZOVÁNÍ
+18vfkd6\tModerní stroje: obrábění, elektroeroze, tváření, navařování a měření
 18zg317\tOtočný stůl, dělení 2 – 8
 1926n4d\tBez chyby (100 %, bez varování)
 1935hyy\tRozměry se liší podle směru najetí.
@@ -168,6 +170,7 @@ export default `
 1ai6fey\tklidný chod, bez neobvyklého zvuku
 1an15su\tvarování a kolize
 1ankjm7\t3 kW · 1 270 × 1 270 × 200 mm
+1ap2i3e\tModerní CNC technologie: 5osé frézování, přesné obrábění, hloubicí elektroeroze, laserové řezání, CNC ohraňování plechu, navařování a souřadnicové měření ve společném prostředí simulátorů.
 1aquhwv\tMezi hroty / sklíčidlo a koník
 1ar6i3l\tzadaná porucha
 1asg78c\tKolečko
@@ -292,6 +295,7 @@ export default `
 1i8i8xo\tPřímý Ø1,5, délka 100
 1ibfble\tvrtání
 1ichb36\tBezpečnostní kontrola před startem
+1id4cep\tNavařovací buňka TIG
 1ij94q8\tNapnout nebo vyměnit klínové řemeny
 1immnrw\tStahuje se STL model obrobku (mm).
 1ip1hlj\tProtokol o měření
@@ -580,6 +584,7 @@ export default `
 2b6onk\tDotyková obrazovka měření
 2cwtzd\tPodpis zadavatele
 2ec28h\tUpichování
+2j1llr\tHorký drát ERNiCrMo-3 Ø1,2 mm
 2jzazg\tPorucha centrálního mazání
 2kt6c\tVyrovnat drát / elektrodu kolmo
 2lgv4d\tMěřicí stroj
@@ -639,6 +644,7 @@ export default `
 5rbzgh\tPro zadavatele: editor úloh
 5xicfq\t8 otáček 125 – 1400 ot/min
 604k00\tOpotřebení hřbetu VB
+61512d\tTIG s horkým drátem · HMI-T21
 61bgdj\tZapnout magnet a zkusit dílem pohnout rukou
 62cura\tPodávání drátu (kladky, bovden, napnutí)
 62lcpv\tStroj zapnutý
@@ -682,6 +688,7 @@ export default `
 8cs3oe\tChvění
 8icj76\tPostup
 8j0go5\tPrizma
+8jl4lb\tNAVAŘOVÁNÍ
 8kw5d8\t← Zpět do složky
 8ms2kr\tZdvih 30 – 420 mm
 8pwtpf\tTažení
@@ -766,6 +773,7 @@ dyon55\tKontrola délky
 e7j3p8\tBezpečnostní okruh a spínače krytů
 e9y2hb\tkavitace čerpadla (rachocení)
 eb4rzk\tProhlížeč nepodporuje WebGL nebo je vypnutá hardwarová akcelerace grafiky. Zapněte ji nebo použijte aktuální prohlížeč:
+ec29f9\tDíl do Ø1 000 mm · 2 500 kg
 eihoq6\tNáklad na kus (€)
 ejvzj\tplynulé
 es60cg\tČasový limit (min)
@@ -778,6 +786,7 @@ evwb4y\tZkopírováno do schránky.
 ew9em3\tZrušit
 exv709\tUkázka kolize
 f10nwb\tKryty, nouzové zastavení a bezpečnostní spínače
+f12ydr\tOtvor od Ø25 mm · hloubka 1 m
 f172fq\tDveře zavřené
 f2tqeh\tŘízení C99m
 f73w87\tNačíst do řídicího systému
@@ -1085,6 +1094,7 @@ y1p1g8\t5osá obráběcí centra
 y68a32\tOtáčky v řezu klesají a při rozběhu je slyšet pískání.
 y6b15c\tnevhodné upnutí
 y6xrj8\tStroj dostane skrytou poruchu. Podle příznaků a měření najděte příčinu a nápravu – každá kontrola stojí čas. Zadavatel může poruchu předepsat v úloze.
+ygfuyn\tObrábění, elektroeroze, tváření, navařování a měření
 yj1wj3\tTemperování
 ykp2vm\tZapnout počítač
 ylzam9\tUložit výsledek
