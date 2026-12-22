@@ -1347,7 +1347,7 @@ html[data-mode='modern-menu'] {
   color: #aebbc8;
 }
 .modern-category-visual svg {
-  width: min(560px, 100%);
+  width: min(640px, 100%);
   height: auto;
 }
 .modern-category-visual > div {

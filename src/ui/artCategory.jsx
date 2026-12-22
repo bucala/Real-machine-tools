@@ -96,23 +96,14 @@ const Spindle = ({ p, x, y, s = 1, tool = '#f2d489' }) => (
     <path d="M-1.5 13h3v8L0 23l-1.5-2z" fill={tool} stroke="none" />
   </g>
 );
-// kolískový stôl 5-osového stroja s obrobkom; x je stred, y horná hrana stola
-const Trunnion = ({ p, x, y, s = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <path d="M-34-4h9v10q4 14 25 14T25 6V-4h9V9Q28 30 0 30T-34 9z" fill={p.g} />
-    <circle cx="-29.5" cy="0" r="6.5" fill={p.mv} />
-    <circle cx="29.5" cy="0" r="6.5" fill={p.mv} />
-    <path d="M-20 0h40v5h-40z" fill={p.m} />
-    <path d="M-14 2.5h.01M-7 2.5h.01M7 2.5h.01M14 2.5h.01" stroke={K} strokeWidth="1.6" />
-    <path d="M-9-8H9v8H-9zM-6-13H5v5H-6z" fill="#b9d3e2" stroke="#6d8798" />
-  </g>
-);
 
-// Spoločná ilustrácia kategórie: 5-osové frézovanie, vysokorýchlostné frézovanie a hĺbiaca elektroerózia.
-// Všeobecné stroje bez značiek, farby ladia s kartami: červená, karmínová, žlto-modrá s medenou elektródou.
+// Spoločná ilustrácia kategórie: sústruženie s frézovaním, vysokorýchlostné frézovanie a hĺbiaca elektroerózia.
+// Všeobecné stroje bez značiek, farby ladia s kartami: oranžová, karmínová, žlto-modrá s medenou elektródou.
 export function PrecisionArt() {
+  const or = '#f0601f';
   const extra = {
-    red: ['v', '#ff5a5f', '#e1252f', '#a5141d'],
+    door: ['v', '#ff8d42', '#d9430f', '#17191c'],
+    fold: ['v', '#dce2e7', '#b3bdc6', '#8f9aa5'],
     wine: ['v', '#d8325a', '#a80f35', '#6d0820'],
     wineh: ['h', '#c41c46', '#a80f35', '#7a0a26'],
     oil: ['v', '#7fc4ea', '#3f8dc0', '#1f5880'],
@@ -121,109 +112,145 @@ export function PrecisionArt() {
   };
   const p = paint('kategoria', extra);
   return (
-    <Svg id="kategoria" extra={extra} width={480}>
-      <ellipse cx="240" cy="167" rx="232" ry="6" fill="#0a0d10" fillOpacity=".4" stroke="none" />
-      <path d="M6 167h468" stroke="#6f7b88" />
-      {/* 5-osové centrum */}
-      <path d="M52 26h34V12H52z" fill={p.g} />
-      <path d="M46 6h46v9H46z" fill={p.w} />
-      <path d="M92 11q12 0 12 16" stroke={K} strokeWidth="3.5" />
-      <path d="m118 30 26 6v112l-26 9z" fill={p.side} />
-      <path d="m124 62 13-11v38l-13 4z" fill={p.glass} stroke={K} />
-      <path d="M124 104h14M124 109h14M124 114h14" stroke="#77828d" strokeWidth="1.4" />
-      <path d="M12 148h106v18H12zM118 157l26-9v13l-26 5z" fill={p.k} />
-      <path d="M8 36q0-8 8-8h102v121H8z" fill={p.w} />
-      <path d="M30 38h70v102H30z" fill={p.in} />
-      <path d="M30 38h70L90 49H40zM30 140l10-9h50l10 9z" fill="#8c98a3" fillOpacity=".5" stroke="none" />
-      <path d="M51 38h28v30H51z" fill={p.w} />
-      <path d="M56 42v22M74 42v22" stroke="#a9b4be" />
-      <Spindle p={p} x={65} y={68} />
-      <Trunnion p={p} x={65} y={109} s={0.8} />
-      <path d="M16 32h20v110l-6 8H16zM94 32h16v118H99l-5-8z" fill={p.w} />
-      <Glass p={p} x={19} y={56} w={12} h={64} />
-      <Glass p={p} x={98} y={56} w={9} h={64} r={2} />
-      <path d="M14 32h98" stroke={K} strokeWidth="2.4" />
-      <path d="M36 86h3.5v28H36zM90.5 86H94v28h-3.5z" fill="#e1252f" stroke="none" />
-      <path d="M111.5 28h5v52h-5zM111.5 98h5v51h-5z" fill={p.red} stroke="none" />
-      <Beacon x={128} y={12} />
-      <path d="M136 130h6v32h-6z" fill={p.k} />
-      <path d="M130 162h18v4h-18z" fill={p.k} />
-      <path d="m124 90 28-4 3 26-28 4z" fill={p.k} stroke="#e1252f" strokeWidth="2" />
-      <path d="m128 94 21-3 2 17-21 3z" fill={p.lcd} stroke="none" />
-      <path d="m128 94 21-3 .4 3.5-21 3z" fill="#35a35a" stroke="none" />
-      <path d="m126 117 30-4 5 10-33 5z" fill={p.w} stroke="#e1252f" strokeWidth="1.8" />
-      <path
-        d="m131 120 24-3.5M132 124l25-4"
-        stroke="#3b444d"
-        strokeWidth="1.8"
-        strokeDasharray="2.4 2"
-        strokeLinecap="butt"
-      />
-      {/* vysokorýchlostná fréza */}
-      <path d="M176 32 194 10h104v132H176z" fill={p.w} />
-      <path d="M176 32 194 10v132h-18z" fill={p.g} />
-      <path d="M208 17h18v11h-18zM268 17h18v11h-18z" stroke="#97a2ad" />
-      <path d="M212 21h10M212 24h10M272 21h10M272 24h10" stroke="#97a2ad" />
-      <path d="M194 36h104v106H194z" fill={p.w} />
-      <path d="M206 42h64v94h-64z" fill={p.in} />
-      <path d="M206 42h64l-10 10h-44zM206 136l10-9h44l10 9z" fill="#dfe6eb" fillOpacity=".5" stroke="none" />
-      <path d="M212 54h50v9h-50z" fill={p.m} />
-      <path d="M224 46h28v32h-28z" fill={p.w} />
-      <path d="M230 52h16" stroke="#a80f35" strokeWidth="2" />
-      <path d="M230 58v16M246 58v16" stroke="#a9b4be" />
-      <Spindle p={p} x={238} y={78} />
-      <path d="M212 118h52v7h-52z" fill={p.m} />
-      <path d="M218 121.5h.01M228 121.5h.01M238 121.5h.01M248 121.5h.01M258 121.5h.01" stroke={K} strokeWidth="1.8" />
-      <path d="M222 125h32v9h-32z" fill={p.g} />
-      <path d="M222 110h32v8h-32z" fill="#b9d3e2" stroke="#6d8798" />
-      <path d="M228 110q10-9 20 0z" fill="#dceaf2" stroke="#6d8798" />
-      <path d="m235 102-7-3M241 102l7-3M234 105l-8 1" stroke="#ffe27a" strokeWidth="1.4" />
-      <Glass p={p} x={197} y={54} w={7} h={64} r={2} />
-      <path d="M266 34h34q4 0 4 4v104h-38z" fill={p.wineh} stroke="#5d0a1e" />
-      <Glass p={p} x={274} y={56} w={22} h={62} frame="#5d0a1e" />
-      <path d="M270 74v32" stroke={K} strokeWidth="2.4" />
-      <path d="M170 140h140v24q0 3-3 3H173q-3 0-3-3z" fill={p.wine} stroke="#5d0a1e" />
-      <path d="M194 140v27" stroke="#6d0820" />
-      <Vents x={284} y={151} w={18} n={3} c="#5d0a1e" />
-      <path d="M212 154h28" stroke="#f0c9d3" strokeWidth="1.6" />
-      <path d="M304 84h8" stroke={K} strokeWidth="4" />
-      <path d="M308 66h26v36h-26z" fill={p.wine} stroke="#5d0a1e" />
-      <Screen p={p} x={310} y={69} w={22} h={19} bar="#2a4fae" />
-      <Keys x={312} y={92} w={18} />
-      <path d="M306 102h30l3 7h-36z" fill={p.wineh} stroke="#5d0a1e" />
-      {/* hĺbiaca elektroerózia */}
-      <path d="M350 160h112v7H350z" fill={p.k} />
-      <path d="m428 48 24 26v30h-24z" fill={p.side} />
-      <path d="M426 66q16-8 24 10" stroke={K} strokeWidth="3" />
-      <path d="M430 76h32v84h-32z" fill={p.w} />
-      <path d="M434 82h24v70h-24z" stroke="#a5b0ba" />
-      <Vents x={438} y={132} w={16} n={5} />
-      <path d="M390 6h30v62h-30z" fill={p.w} />
-      <path d="m420 6 12 4v60l-12-2z" fill={p.side} />
-      <path d="M390 6h30v6l-30 8z" fill={p.yel} stroke="none" />
-      <path d="m390 24 30-8v7l-30 8z" fill="#2459b5" stroke="none" />
-      <path d="m390 34 30-8v5l-30 8z" fill={p.yel} stroke="none" />
-      <path d="M390 6h30v62h-30z" />
-      <path d="M352 82h14v34h-14zM366 86h64v28h-64z" fill={p.w} />
-      <path d="M367 87h63v27h-63z" fill={p.in} />
-      <path d="M392 68h32v16h-32z" fill={p.k} />
-      <path d="M394 72h28M394 76h28M394 80h28" stroke="#59646f" />
-      <path d="M399 84h18v5h-18z" fill={p.mv} />
-      <path d="M401 89h14v13h-14z" fill={p.cu} stroke="#7a3c14" />
-      <path d="M380 104h48v8h-48z" fill={p.m} />
-      <path d="M367 98h63v16h-63z" fill={p.oil} fillOpacity=".6" stroke="none" />
-      <path d="M367 98q7-2.5 14 0t14 0 14 0 21 0" stroke="#c8ecff" />
-      <path d="m402 102-4 4m8-4-1 4m6-4 1 4m3-4 4 4" stroke="#ffe27a" strokeWidth="1.8" />
-      <path d="M352 114h78v46h-78z" fill={p.w} />
-      <path d="M362 122h58v30h-58z" stroke="#b2bcc5" />
-      <path d="M366 127h12v3h-12z" fill="#2459b5" stroke="none" />
-      <path d="M452 126h8v36h-8z" fill={p.w} />
-      <path d="M444 162h24v5h-24z" fill={p.k} />
-      <path d="M440 84h34v32h-34z" fill={p.k} />
-      <Screen p={p} x={442} y={86} w={30} h={27} bar="#2459b5" />
-      <path d="M438 117h38l2 9h-42z" fill={p.w} />
-      <Keys x={441} y={120} w={24} c="#3b444d" />
-      <circle cx="471" cy="121" r="2" fill="#e2303a" stroke="none" />
+    <Svg id="kategoria" extra={extra} width={562}>
+      <ellipse cx="281" cy="167" rx="273" ry="6" fill="#0a0d10" fillOpacity=".4" stroke="none" />
+      <path d="M6 167h550" stroke="#6f7b88" />
+      {/* sústružnícko-frézovacie centrum */}
+      <g transform="translate(-8 33.4) scale(.8)">
+        <Beacon x={34} y={5} />
+        <path d="M120 22h26v14h-26z" fill={p.w} />
+        <path d="M146 26q14 0 14 10" stroke={K} strokeWidth="3" />
+        <path d="M20 40q0-10 10-10h30v110H20z" fill={p.w} />
+        <path d="M26 31.5q10-2 32-1.5" stroke={or} strokeWidth="2" />
+        <path d="M26 62h22" stroke={or} strokeWidth="3" />
+        <path d="M26 68h12" stroke="#97a2ad" strokeWidth="1.5" />
+        <Vents x={27} y={114} w={10} n={5} c={K} />
+        <path d="M80 34h126v106H80z" fill={p.in} />
+        <path d="M80 34h126v12H80z" fill={p.k} />
+        <path d="M84 48h118v4H84z" fill={p.w} />
+        <path d="M84 52h118v58H84z" fill={p.fold} />
+        <path
+          d={`M${Array.from({ length: 11 }, (_, i) => `${94 + i * 10} 52v58`).join('M')}`}
+          stroke="#7d8893"
+          strokeOpacity=".7"
+        />
+        <path d="M80 122l8-12h112l6 12v18H80z" fill={p.g} />
+        <path d="M84 124h118" stroke="#59646f" strokeWidth="3" strokeDasharray="2 1.5" strokeLinecap="butt" />
+        <path d="M80 72h22l6 8v30H80z" fill={p.w} />
+        <path d="M126 34h20v36h-20z" fill={p.w} />
+        <path d="M146 46h6v58h-6z" fill={p.k} />
+        <circle cx="136" cy="72" r="11" fill={p.w} />
+        <circle cx="136" cy="72" r="5.5" fill={p.k} />
+        <path d="M131 82h10v5h-10z" fill={p.mv} />
+        <path d="M134.5 87h3v6h-3z" fill="#f2d489" stroke="none" />
+        <path d="m128 85-5 7M144 85l3 7" stroke="#4aa3ff" strokeWidth="1.6" />
+        <path d="M100 86h9v24h-9z" fill={p.m} />
+        <path d="M109 88h5v6h-5zM109 102h5v6h-5z" fill={p.k} />
+        <path d="M109 94h50v8h-50z" fill={p.m} />
+        <path d="M122 94v8M140 94v8" stroke="#8a95a0" />
+        <path d="M178 80h22v30h-22z" fill={p.w} />
+        <path d="M170 86h8v24h-8z" fill={p.m} />
+        <path d="M54 40q0-12 12-12h18v112H54zM200 28h30v112h-30z" fill={p.door} stroke="#3a1c0f" />
+        <path d="M58 40q0-8 9-8h14" stroke="#ffc79a" strokeOpacity=".8" />
+        <Glass p={p} x={62} y={74} w={13} h={42} r={1.5} frame="#e9edf0" />
+        <Glass p={p} x={209} y={74} w={13} h={42} r={1.5} frame="#e9edf0" />
+        <path d="M81 78v26M203.5 78v26" stroke="#e9edf0" strokeWidth="1.8" />
+        <path d="M230 28h60q6 0 6 6v106h-66z" fill={p.w} />
+        <path d="M230 28h60q5 0 6 5h-66z" fill="#fff" />
+        <path d="M238 50h42v48h-42z" fill={K} />
+        <path d="M241 53h36v42h-36z" fill={p.glass} stroke="none" />
+        <circle cx="259" cy="74" r="14" stroke="#dfe5ea" strokeWidth="5" strokeDasharray="4 1.9" strokeLinecap="butt" />
+        <circle cx="259" cy="74" r="8" fill={p.k} />
+        <circle cx="259" cy="74" r="3" fill={p.mv} />
+        <path d="M250 43h18" stroke="#97a2ad" strokeWidth="1.6" />
+        <Vents x={238} y={120} w={12} n={5} c={K} />
+        <path d="M278 104h11v14h-11z" fill={p.k} />
+        <path d="M281 108h.01M286 108h.01M281 113h.01M286 113h.01" stroke="#35b45c" strokeWidth="2.2" />
+        <path d="M296 88h10v5h-10z" fill={p.w} />
+        <path d="M20 138h276v27H20z" fill={p.k} />
+        <path d="M62 148h120" stroke="#59646f" strokeWidth="2" />
+        <path d="M230 138v27" stroke="#e9edf0" />
+        <path d="M187 148h4v16h-4zM181 163h16v4h-16z" fill={p.k} />
+        <rect x="174" y="78" width="30" height="72" rx="2" fill={p.k} stroke="#87929d" />
+        <path d="M177 82h24v13h-24z" fill="#16324a" stroke="none" />
+        <circle cx="182" cy="88" r="3" stroke="#35d07a" strokeWidth="1.6" />
+        <path d="M188 92v-3m3 3v-6m3 6v-4m3 4v-7" stroke="#6fc1ff" strokeWidth="1.8" strokeLinecap="butt" />
+        <path d="M177 96.5h24" stroke={or} strokeWidth="2" />
+        <path d="M177 99h24v21h-24z" fill={p.lcd} stroke="none" />
+        <path d="M181 104h9M181 108h13M181 112h7" stroke="#7a8b99" />
+        <path d="M190 111h8v6h-8z" fill={or} fillOpacity=".8" stroke="none" />
+        <Keys x={178} y={126} w={14} n={3} />
+        <circle cx="198" cy="127" r="3" fill="#e2303a" stroke="none" />
+        <path d="M180 143h.01M186 143h.01M192 143h.01" stroke="#35b45c" strokeWidth="3.5" />
+        <circle cx="198.5" cy="142.5" r="3" stroke={or} fill={K} />
+      </g>
+      <g transform="translate(78)">
+        {/* vysokorýchlostná fréza */}
+        <path d="M176 32 194 10h104v132H176z" fill={p.w} />
+        <path d="M176 32 194 10v132h-18z" fill={p.g} />
+        <path d="M208 17h18v11h-18zM268 17h18v11h-18z" stroke="#97a2ad" />
+        <path d="M212 21h10M212 24h10M272 21h10M272 24h10" stroke="#97a2ad" />
+        <path d="M194 36h104v106H194z" fill={p.w} />
+        <path d="M206 42h64v94h-64z" fill={p.in} />
+        <path d="M206 42h64l-10 10h-44zM206 136l10-9h44l10 9z" fill="#dfe6eb" fillOpacity=".5" stroke="none" />
+        <path d="M212 54h50v9h-50z" fill={p.m} />
+        <path d="M224 46h28v32h-28z" fill={p.w} />
+        <path d="M230 52h16" stroke="#a80f35" strokeWidth="2" />
+        <path d="M230 58v16M246 58v16" stroke="#a9b4be" />
+        <Spindle p={p} x={238} y={78} />
+        <path d="M212 118h52v7h-52z" fill={p.m} />
+        <path d="M218 121.5h.01M228 121.5h.01M238 121.5h.01M248 121.5h.01M258 121.5h.01" stroke={K} strokeWidth="1.8" />
+        <path d="M222 125h32v9h-32z" fill={p.g} />
+        <path d="M222 110h32v8h-32z" fill="#b9d3e2" stroke="#6d8798" />
+        <path d="M228 110q10-9 20 0z" fill="#dceaf2" stroke="#6d8798" />
+        <path d="m235 102-7-3M241 102l7-3M234 105l-8 1" stroke="#ffe27a" strokeWidth="1.4" />
+        <Glass p={p} x={197} y={54} w={7} h={64} r={2} />
+        <path d="M266 34h34q4 0 4 4v104h-38z" fill={p.wineh} stroke="#5d0a1e" />
+        <Glass p={p} x={274} y={56} w={22} h={62} frame="#5d0a1e" />
+        <path d="M270 74v32" stroke={K} strokeWidth="2.4" />
+        <path d="M170 140h140v24q0 3-3 3H173q-3 0-3-3z" fill={p.wine} stroke="#5d0a1e" />
+        <path d="M194 140v27" stroke="#6d0820" />
+        <Vents x={284} y={151} w={18} n={3} c="#5d0a1e" />
+        <path d="M212 154h28" stroke="#f0c9d3" strokeWidth="1.6" />
+        <path d="M304 84h8" stroke={K} strokeWidth="4" />
+        <path d="M308 66h26v36h-26z" fill={p.wine} stroke="#5d0a1e" />
+        <Screen p={p} x={310} y={69} w={22} h={19} bar="#2a4fae" />
+        <Keys x={312} y={92} w={18} />
+        <path d="M306 102h30l3 7h-36z" fill={p.wineh} stroke="#5d0a1e" />
+        {/* hĺbiaca elektroerózia */}
+        <path d="M350 160h112v7H350z" fill={p.k} />
+        <path d="m428 48 24 26v30h-24z" fill={p.side} />
+        <path d="M426 66q16-8 24 10" stroke={K} strokeWidth="3" />
+        <path d="M430 76h32v84h-32z" fill={p.w} />
+        <path d="M434 82h24v70h-24z" stroke="#a5b0ba" />
+        <Vents x={438} y={132} w={16} n={5} />
+        <path d="M390 6h30v62h-30z" fill={p.w} />
+        <path d="m420 6 12 4v60l-12-2z" fill={p.side} />
+        <path d="M390 6h30v6l-30 8z" fill={p.yel} stroke="none" />
+        <path d="m390 24 30-8v7l-30 8z" fill="#2459b5" stroke="none" />
+        <path d="m390 34 30-8v5l-30 8z" fill={p.yel} stroke="none" />
+        <path d="M390 6h30v62h-30z" />
+        <path d="M352 82h14v34h-14zM366 86h64v28h-64z" fill={p.w} />
+        <path d="M367 87h63v27h-63z" fill={p.in} />
+        <path d="M392 68h32v16h-32z" fill={p.k} />
+        <path d="M394 72h28M394 76h28M394 80h28" stroke="#59646f" />
+        <path d="M399 84h18v5h-18z" fill={p.mv} />
+        <path d="M401 89h14v13h-14z" fill={p.cu} stroke="#7a3c14" />
+        <path d="M380 104h48v8h-48z" fill={p.m} />
+        <path d="M367 98h63v16h-63z" fill={p.oil} fillOpacity=".6" stroke="none" />
+        <path d="M367 98q7-2.5 14 0t14 0 14 0 21 0" stroke="#c8ecff" />
+        <path d="m402 102-4 4m8-4-1 4m6-4 1 4m3-4 4 4" stroke="#ffe27a" strokeWidth="1.8" />
+        <path d="M352 114h78v46h-78z" fill={p.w} />
+        <path d="M362 122h58v30h-58z" stroke="#b2bcc5" />
+        <path d="M366 127h12v3h-12z" fill="#2459b5" stroke="none" />
+        <path d="M452 126h8v36h-8z" fill={p.w} />
+        <path d="M444 162h24v5h-24z" fill={p.k} />
+        <path d="M440 84h34v32h-34z" fill={p.k} />
+        <Screen p={p} x={442} y={86} w={30} h={27} bar="#2459b5" />
+        <path d="M438 117h38l2 9h-42z" fill={p.w} />
+        <Keys x={441} y={120} w={24} c="#3b444d" />
+        <circle cx="471" cy="121" r="2" fill="#e2303a" stroke="none" />
+      </g>
     </Svg>
   );
 }
