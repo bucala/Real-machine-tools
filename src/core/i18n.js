@@ -6,17 +6,19 @@ import React from 'react';
 
 // ---------- jazyk a vzhľad (skin) ----------
 const LANGS = ['sk', 'en', 'cs', 'hu', 'de'];
-const PREFS = { lang: 'sk', skin: 'green', sound: false };
+const PREFS = { lang: 'sk', skin: 'green', sound: false, hall: false };
 try {
   const s = JSON.parse(localStorage.getItem('rmt-prefs') || '{}');
   if (LANGS.includes(s.lang)) PREFS.lang = s.lang;
   if (['green', 'dark', 'light'].includes(s.skin)) PREFS.skin = s.skin;
+  PREFS.hall = s.hall === true; // okolie stroja: hala namiesto jednofarebného pozadia
   // Every new application session starts muted, including previously saved sound=true.
 } catch (err) {
   /* bez uložených nastavení */
 }
 try {
   document.documentElement.dataset.skin = PREFS.skin;
+  if (PREFS.hall) document.documentElement.dataset.hall = '1';
   document.documentElement.lang = PREFS.lang;
 } catch (err) {
   /* ignorované */

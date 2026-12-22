@@ -22,6 +22,7 @@ const SCOPE = [
   'src/core/maintenance.js',
   'src/core/taskFile.js',
   'src/core/cam.js',
+  'src/core/menuFilter.js',
   'src/ui/common.jsx',
   'src/ui/tools.jsx',
   'src/ui/workshop.jsx',
@@ -32,6 +33,7 @@ const SCOPE = [
   'src/ui/guide.jsx',
   'src/ui/sectionInfo.jsx',
   'src/ui/machineDownload.jsx',
+  'src/ui/menuGrid.jsx',
   'src/ui/workResume.jsx',
 ];
 

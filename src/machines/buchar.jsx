@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { createSparks } from '../core/particles';
 import { L, LL } from '../core/i18n';
 import { TAU, approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
@@ -17,6 +18,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { FORGE, KHZ, blank, blow, bucharChecks, bucharTask, cool, heat, turn } from './bucharMath';
@@ -184,7 +186,6 @@ function BucharSimulator({ onBack, params }) {
         brick: [0x9b5a3c, 0.9, 0],
         fire: new THREE.MeshBasicMaterial({ color: 0xff8a2a, toneMapped: false }),
         die: [0x4b5055, 0.45, 0.7],
-        spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       },
       name: L('Kovací buchar Šmeral KHZ 2', 'Šmeral KHZ 2 forging hammer'),
       sound: 'hammer',
@@ -270,9 +271,15 @@ function BucharSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Buchar', 'Hammer')}</h2>
-            <button type="button" className="btn-run w-full" onClick={() => apiRef.current.toggleRun?.()}>
-              {ui.running ? L('■ Stop čerpadla', '■ Stop pump') : L('▶ Štart čerpadla', '▶ Start pump')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => apiRef.current.toggleRun?.()}
+              >
+                {ui.running ? L('■ Stop čerpadla', '■ Stop pump') : L('▶ Štart čerpadla', '▶ Start pump')}
+              </button>
+            </RunDock>
             <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
             <SegRow
               label={L('Energia úderu', 'Blow energy')}
@@ -534,9 +541,7 @@ function buildBuchar(x) {
     0.04,
     M.black,
   );
-  const sparks = [],
-    sparkG = new THREE.Group();
-  x.scene.add(sparkG);
+  const sparks = createSparks(x.scene);
   // ---------- stav ----------
   Object.assign(st, {
     pump: 0,
@@ -822,15 +827,12 @@ function buildBuchar(x) {
             const r = blow(st.b, c.lev, st.T);
             st.b = { h: r.h, w: r.w, L: r.L };
           }
-          for (let k = 0; k < 14 && sparks.length < 120; k++) {
-            const sp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), M.spark);
-            sp.position.set((Math.random() - 0.5) * 0.4, DIE + st.b.h / 100, ZB + (Math.random() - 0.5) * 0.6);
-            sparkG.add(sp);
-            sparks.push({
-              m: sp,
-              v: v3((Math.random() - 0.5) * 6, 1 + Math.random() * 3, (Math.random() - 0.2) * 5),
-              life: 0.6,
-            });
+          for (let k = 0; k < 14; k++) {
+            sparks.spawn(
+              v3((Math.random() - 0.5) * 0.4, DIE + st.b.h / 100, ZB + (Math.random() - 0.5) * 0.6),
+              v3((Math.random() - 0.5) * 6, 1 + Math.random() * 3, (Math.random() - 0.2) * 5),
+              0.6,
+            );
           }
         } else {
           st.dry++;
@@ -842,17 +844,7 @@ function buildBuchar(x) {
       }
       if (st.blowT >= 1) st.blowT = -1;
     }
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const sp = sparks[i];
-      sp.life -= dt;
-      sp.v.y -= 9 * dt;
-      sp.m.position.addScaledVector(sp.v, dt);
-      if (sp.life <= 0) {
-        sparkG.remove(sp.m);
-        sp.m.geometry.dispose();
-        sparks.splice(i, 1);
-      }
-    }
+    sparks.update(dt);
     glowColor(st.T, M.hot);
     if (st.crack) M.hot.color.multiplyScalar(0.8);
     M.fire.color.setHex(st.Tfur > 1000 ? 0xffa040 : st.Tfur > 700 ? 0xd04010 : 0x3a1a10);

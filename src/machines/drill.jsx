@@ -7,10 +7,11 @@ import { createControls } from '../core/controls';
 import { L, LL, RPM } from '../core/i18n';
 import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
+import { makeDetail } from '../core/detail';
 import { baseMats, makeKit, std } from '../core/kit';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp, logNear } from '../core/util';
+import { TAU, approach, clamp, logNear, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { createSound } from '../core/sound';
 import { CutCalc, ExportSection, TaskSection } from '../ui/tools';
@@ -31,6 +32,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 
 // =====================================================================
@@ -220,7 +222,8 @@ function DrillSimulator({ onBack, params }) {
       bit: std(0x2f3236, 0.32, 0.8),
       chip: std(0xa6adb4, 0.3, 0.85),
     };
-    const { add, box, cylX, cylY, cylZ, ball, lever, hitProxy, pivotLever, detents, crank, face } = makeKit(M);
+    const kit = makeKit(M);
+    const { add, box, cylX, cylY, cylZ, ball, lever, hitProxy, pivotLever, detents, crank, face } = kit;
     const root = new THREE.Group();
     scene.add(root);
     apiRef.current.machineModel = { root, name: L('Stĺpová vŕtačka', 'Pillar drill') };
@@ -260,7 +263,17 @@ function DrillSimulator({ onBack, params }) {
     box(head, -1.5, 1.3, 12.0, 15.2, -3.3, 1.2, M.green);
     box(head, -1.62, 1.42, 15.2, 15.6, -3.45, 1.35, M.green);
     cylY(head, 0.45, 0.45, 11.4, 12.0, SX, SZ, M.green, 28); // puzdro pinoly
-    box(head, -1.2, -0.45, 14.0, 14.55, 1.2, 1.22, M.panel); // výrobný štítok
+    makeDetail(kit, M).tablePlate(
+      head,
+      -0.72,
+      14.1,
+      1.206,
+      0,
+      1.25,
+      0.66,
+      'n  [1/min]',
+      ['I', 'II'].map((r, i) => [r, ...DRILL_SPEEDS.slice(i * 4, i * 4 + 4)]),
+    );
     box(head, 0.2, 1.0, 12.7, 14.7, 1.2, 1.24, M.panel); // ovládací panel
     ball(head, 0.07, 0.38, 14.45, 1.26, M.lamp);
     const pbtn = (x, y, m) => {
@@ -757,7 +770,7 @@ function DrillSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       st.rpm = approach(st.rpm, c.running && c.power ? c.rpm : 0, 1600 * dt);
@@ -1039,16 +1052,18 @@ function DrillSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Hlavný chod', 'Main drive')}</h2>
-            <button
-              type="button"
-              className={`btn-run ${ui.running ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.running && !ui.power) set('power', true);
-                set('running', !ui.running);
-              }}
-            >
-              {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.running && !ui.power) set('power', true);
+                  set('running', !ui.running);
+                }}
+              >
+                {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

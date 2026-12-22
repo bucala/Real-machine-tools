@@ -18,13 +18,13 @@ import {
   unmapPoint,
   wrapX,
 } from './weldShape';
-import { TAU, clamp, logNear } from '../core/util';
+import { TAU, clamp, logNear, frameStep } from '../core/util';
 import * as THREE from 'three';
-import { baseMats, makeKit, std } from '../core/kit';
+import { baseMats, makeKit, mkTex, std } from '../core/kit';
 import { buildFronius } from './fronius';
 import { createControls } from '../core/controls';
 import { createInspector } from '../core/inspector';
-import { createParticles } from '../core/particles';
+import { createSmoke, createSparks } from '../core/particles';
 import { createSound } from '../core/sound';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStep } from '../core/step';
@@ -52,8 +52,6 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     core: std(0x9aa1a7, 0.35, 0.85),
     handle: std(0x111213, 0.6, 0.05),
     arc: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
-    spatter: new THREE.MeshBasicMaterial({ color: 0xffa233, toneMapped: false }),
-    smoke: new THREE.MeshBasicMaterial({ color: 0x9a9da1, transparent: true, opacity: 0.1, depthWrite: false }),
   };
   const kit = makeKit(M);
   const { add, box, cylY, cylZ, hitProxy, face } = kit;
@@ -82,6 +80,90 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     [4.6, 2.6],
   ].forEach(([x, z]) => box(tbl, x - 0.15, x + 0.15, 0, TT - 0.25, z - 0.15, z + 0.15, M.table));
   box(tbl, -4.6, 4.6, 1.0, 1.15, -2.6, 2.6, M.table);
+  // doska zváracieho stola: raster otvorov Ø 28 po 100 mm, stopy po zváraní a rozstreku
+  const topTex = mkTex(
+    1500,
+    900,
+    (g, w, h) => {
+      g.fillStyle = '#6b7075';
+      g.fillRect(0, 0, w, h);
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1400; i++) {
+        g.strokeStyle = `rgba(${rnd() < 0.5 ? '20,22,24' : '190,196,202'},${0.03 + rnd() * 0.06})`;
+        g.beginPath();
+        const x = rnd() * w,
+          y = rnd() * h,
+          a = rnd() * TAU,
+          l = 10 + rnd() * 90;
+        g.moveTo(x, y);
+        g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+        g.stroke();
+      }
+      for (let i = 0; i < 26; i++) {
+        const x = rnd() * w,
+          y = rnd() * h,
+          r = 18 + rnd() * 60,
+          q = g.createRadialGradient(x, y, 0, x, y, r);
+        q.addColorStop(0, rnd() < 0.35 ? 'rgba(92,60,38,.34)' : 'rgba(18,19,21,.36)');
+        q.addColorStop(1, 'rgba(20,20,22,0)');
+        g.fillStyle = q;
+        g.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+      for (let i = 0; i < 260; i++) {
+        g.fillStyle = rnd() < 0.5 ? 'rgba(25,25,27,.7)' : 'rgba(165,168,172,.55)';
+        g.beginPath();
+        g.arc(rnd() * w, rnd() * h, 1 + rnd() * 2.4, 0, TAU);
+        g.fill();
+      }
+      for (let x = 75; x < w; x += 150)
+        for (let y = 75; y < h; y += 150) {
+          g.fillStyle = '#a4a9ae';
+          g.beginPath();
+          g.arc(x, y, 25, 0, TAU);
+          g.fill();
+          g.fillStyle = '#0b0c0d';
+          g.beginPath();
+          g.arc(x, y + 1.5, 21, 0, TAU);
+          g.fill();
+        }
+    },
+    1,
+    1,
+  );
+  const top = add(
+    tbl,
+    new THREE.PlaneGeometry(9.9, 5.9),
+    new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.5, metalness: 0.45 }),
+    0,
+    TT + 0.001,
+    0,
+  );
+  top.rotation.x = -Math.PI / 2;
+  top.castShadow = false;
+  // rýchloupínky držiace plechy položené na stole: stĺpik v otvore, rameno s prítlakom, červená páka
+  const clamps = [0, 1].map(() => {
+    const g = new THREE.Group();
+    tbl.add(g);
+    cylY(g, 0.14, 0.14, 0, 0.62, 0, 0, M.steelDark, 20);
+    cylY(g, 0.2, 0.2, 0, 0.06, 0, 0, M.steel, 20);
+    const arm = new THREE.Group();
+    arm.position.y = 0.46;
+    g.add(arm);
+    box(arm, -0.09, 0.09, -0.07, 0.07, -0.2, 0.86, M.steelDark);
+    const screw = new THREE.Group();
+    screw.position.z = 0.78;
+    arm.add(screw);
+    cylY(screw, 0.05, 0.05, -0.4, 0.3, 0, 0, M.steel, 12);
+    cylY(screw, 0.11, 0.09, -0.46, -0.38, 0, 0, M.steelDark, 16);
+    cylY(screw, 0.06, 0.06, 0.3, 0.6, 0, 0, M.red, 14);
+    g.userData.set = (x, z, ry, t) => {
+      g.position.set(x, TT, z);
+      g.rotation.y = ry;
+      arm.position.y = 0.46 + t; // prítlak dosadne na hornú plochu plechu
+    };
+    return g;
+  });
   const fixture = new THREE.Group();
   tbl.add(fixture);
   cylY(fixture, 0.18, 0.18, TT, TT + 4.2, 0, -1.6, M.steelDark, 20);
@@ -768,8 +850,8 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     secMark.position.set(...mapPoint(S, cx, hgt / 2 - 3, cz, mp));
     secMark.scale.set(2 * span, hgt, 1);
   };
-  const spatter = createParticles(scene, new THREE.BoxGeometry(0.012, 0.012, 0.03), M.spatter, 220, false);
-  const smoke = createParticles(scene, new THREE.SphereGeometry(0.035, 10, 8), M.smoke, 160, false);
+  const spatter = createSparks(scene, 220, { size: 0.008, glow: 0.11 });
+  const smoke = createSmoke(scene, 160);
 
   // ---------- stav ----------
   const st = {
@@ -843,6 +925,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
       fillet = FILLETS.includes(F.type),
       post = fixture.children[0];
     if (S.R) {
+      clamps.forEach((g) => (g.visible = false));
       // rúra – rúra: os vodorovne (PH, PJ), šikmo 45° (H-L045) alebo zvislo (PC); lokálna z = os rúry, vrch rúry v počiatku
       const R = S.R / 100,
         d = (S.R - S.t) / 100,
@@ -888,6 +971,13 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     else if (raised) weldG.position.set(0, TT + 3.6, 0.2);
     else weldG.position.set(0, TT + 1.0, 0.2);
     fixture.visible = !(pos === 'PA' && !fillet) && !(pos === 'PB' && fillet);
+    // plechy ležia na stole: dve upínky vzadu, aby nezakrývali zvar
+    const flat = !fixture.visible && S.id !== 'RP' && S.id !== 'JK',
+      zb = 0.4 - W2 / 100,
+      tk = F.t / 100;
+    clamps.forEach((g) => (g.visible = flat));
+    clamps[0].userData.set(-Lw * 0.3, zb - 0.62, 0, tk);
+    clamps[1].userData.set(Lw * 0.3, zb - 0.62, 0, tk);
     const sc = raised ? 0.82 : pos === 'PF' || pos === 'PG' ? (0.6 + Lw) / 4.2 : pos === 'PC' ? 0.55 : 0.22;
     post.scale.y = sc;
     post.position.y = TT + 2.1 * sc;
@@ -942,8 +1032,8 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
         n = nrm();
       const o = n
         .clone()
-        .multiplyScalar(2.0)
-        .add(v3(0.6, 0.9, 1.8));
+        .multiplyScalar(2.3)
+        .add(v3(1.0, 1.3, 2.9));
       return [[p.x + o.x, p.y + o.y, p.z + o.z], [p.x, p.y, p.z], true];
     },
     celok: () =>
@@ -1384,7 +1474,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     flickT = 0;
   const loop = (nowMs) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (nowMs - last) / 1000);
+    const dt = frameStep(nowMs, last);
     last = nowMs;
     t += dt;
     wi.update(dt);
@@ -1885,7 +1975,6 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
           sV.set(Math.cos(a) * s, 0, Math.sin(a) * s).addScaledVector(nW, 1 + Math.random() * 2),
           0.35 + Math.random() * 0.4,
           9,
-          0,
         );
       }
       while (smAcc >= 1) {
@@ -1894,8 +1983,6 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
           sP.set((Math.random() - 0.5) * 0.1, 0.05, (Math.random() - 0.5) * 0.1).add(tipW),
           sV.set((Math.random() - 0.5) * 0.25, 0.6 + Math.random() * 0.4, (Math.random() - 0.5) * 0.25),
           2.2 + Math.random(),
-          -0.4,
-          0,
         );
       }
     }
@@ -2043,7 +2130,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
       fr.setGas(c.gas);
     }
     spatter.update(dt, () => -1);
-    smoke.update(dt, () => 99);
+    smoke.update(dt);
     updateStubs(dt);
 
     // záblesk bez kukly a sklo kukly

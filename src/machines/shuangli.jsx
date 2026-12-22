@@ -1,3 +1,4 @@
+import { frameStep } from '../core/util';
 import {
   HelpFooter,
   mkParts,
@@ -10,6 +11,8 @@ import {
   useMachine,
   useTele,
   ViewSection,
+  RunDock,
+  RunDockSlot,
 } from '../ui/common';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
@@ -143,7 +146,7 @@ export default function ShuangliSimulator({ onBack }) {
         renderer,
         snapshot,
         dispose: disposeStage,
-      } = createStage(mount, { far: 500, floorSize: 400, gridSize: 260, fogNear: 200, fogFar: 400 });
+      } = createStage(mount, { far: 500, floorSize: 400, reach: 130 });
     const dom = renderer.domElement,
       root = new THREE.Group();
     scene.add(root);
@@ -417,7 +420,7 @@ export default function ShuangliSimulator({ onBack }) {
     const sceneOpt = optimizeMachine({ root, scene, renderer, refs: { model, G }, controls: ctrl });
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = frameStep(now, last);
       last = now;
       tick(dt);
     };
@@ -558,6 +561,7 @@ export default function ShuangliSimulator({ onBack }) {
                   : L('Pripravený', 'Ready'))}
           </div>
         </div>
+        <RunDockSlot />
         <div className="sec">
           <div className="section-heading">
             <h2 className="sec-title">{L('Prevádzka', 'Operation')}</h2>
@@ -570,17 +574,19 @@ export default function ShuangliSimulator({ onBack }) {
               </p>
             </SectionInfo>
           </div>
-          <div className="cnc-run mt-2">
-            <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
-              ▶ {L('Štart cyklu', 'Cycle start')}
-            </button>
-            <button className="btn" onClick={() => apiRef.current.hold?.()}>
-              ❚❚ {L('Stop posuvu', 'Feed hold')}
-            </button>
-            <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
-              ↺ Reset
-            </button>
-          </div>
+          <RunDock>
+            <div className="cnc-run">
+              <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
+                ▶ {L('Štart cyklu', 'Cycle start')}
+              </button>
+              <button className="btn" onClick={() => apiRef.current.hold?.()}>
+                ❚❚ {L('Stop posuvu', 'Feed hold')}
+              </button>
+              <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
+                ↺ Reset
+              </button>
+            </div>
+          </RunDock>
           <div className="flex gap-2 flex-wrap mt-2">
             <button
               className={`btn ${ui.estop ? 'active' : ''}`}

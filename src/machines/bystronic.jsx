@@ -1,3 +1,4 @@
+import { frameStep } from '../core/util';
 import { Guide } from '../ui/guide';
 import { BRAKE_GUIDE } from './guides';
 import { WorkResume } from '../ui/workResume';
@@ -13,6 +14,8 @@ import {
   useMachine,
   useTele,
   ViewSection,
+  RunDock,
+  RunDockSlot,
 } from '../ui/common';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
@@ -285,7 +288,7 @@ export default function BystronicSimulator({ onBack, params }) {
         renderer,
         snapshot,
         dispose: disposeStage,
-      } = createStage(mount, { far: 700, floorSize: 400, gridSize: 250, fogNear: 180, fogFar: 500 });
+      } = createStage(mount, { far: 700, floorSize: 400, reach: 140 });
     const dom = renderer.domElement,
       root = new THREE.Group();
     scene.add(root);
@@ -532,7 +535,7 @@ export default function BystronicSimulator({ onBack, params }) {
     const sceneOpt = optimizeMachine({ root, scene, renderer, refs: { model, G }, controls: ctrl });
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000),
+      const dt = frameStep(now, last),
         real = Math.min(0.5, Math.max(0, (now - last) / 1000));
       last = now;
       tick(dt, true, real);
@@ -702,20 +705,23 @@ export default function BystronicSimulator({ onBack, params }) {
                     : L('Pripravený na ohyb.', 'Ready to bend.'))}
           </div>
         </div>
+        <RunDockSlot />
         <div className="sec">
           <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-          <div className="cnc-run" data-running={String(!!tele.run)}>
-            <button
-              className="btn-run brake-start"
-              disabled={ui.unclamped || !!setup.error}
-              onClick={() => apiRef.current.hmiAction('start')}
-            >
-              ▶ {L('Spustiť ohyb', 'Start bend')}
-            </button>
-            <button className="btn" onClick={() => apiRef.current.hmiAction('hold')}>
-              {L('Pozastaviť', 'Pause')}
-            </button>
-          </div>
+          <RunDock>
+            <div className="cnc-run" data-running={String(!!tele.run)}>
+              <button
+                className="btn-run brake-start"
+                disabled={ui.unclamped || !!setup.error}
+                onClick={() => apiRef.current.hmiAction('start')}
+              >
+                ▶ {L('Spustiť ohyb', 'Start bend')}
+              </button>
+              <button className="btn" onClick={() => apiRef.current.hmiAction('hold')}>
+                {L('Pozastaviť', 'Pause')}
+              </button>
+            </div>
+          </RunDock>
           {tele.program && <TurnButton program={tele.program} onTurn={() => apiRef.current.hmiAction('turn')} />}
           <div className="flex flex-wrap gap-2 mt-2">
             <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.hmiAction('retract')}>

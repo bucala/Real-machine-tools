@@ -8,7 +8,7 @@ import { createInspector } from '../core/inspector';
 import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { createStage } from '../core/stage';
 import { createWorkInspect } from '../core/workInspect';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { exportStl } from '../core/export';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection, fromB64, toB64 } from '../ui/tools';
@@ -27,6 +27,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import {
   BEND_A,
@@ -895,7 +896,7 @@ function BenderSimulator({ onBack, params }) {
       roll = 0;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1173,14 +1174,16 @@ function BenderSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Chod valcov', 'Roll drive')}</h2>
-            <DirRun
-              value={ui.drive}
-              onChange={(d) => {
-                if (d && ui.unclamped) return;
-                if (d && !ui.power) set('power', true);
-                set('drive', d);
-              }}
-            />
+            <RunDock>
+              <DirRun
+                value={ui.drive}
+                onChange={(d) => {
+                  if (d && ui.unclamped) return;
+                  if (d && !ui.power) set('power', true);
+                  set('drive', d);
+                }}
+              />
+            </RunDock>
             <div className="mt-2" />
             <Toggle
               on={ui.power}

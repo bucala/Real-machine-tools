@@ -28,6 +28,7 @@ import {
   WelderArt,
 } from './ui/art';
 import { PrefBar } from './ui/common';
+import { MachineGrid } from './ui/menuGrid';
 import { BystronicArt } from './ui/bystronicArt';
 import {
   BenchGrinderArt,
@@ -1090,39 +1091,13 @@ function Menu({ onOpen }) {
         <h2 className="sec-title" style={{ fontSize: 15, marginTop: 34 }}>
           {L('Konvenčné stroje', 'Conventional machines')}
         </h2>
-        <div className="grid gap-5 mt-4 md:grid-cols-2 xl:grid-cols-3">
-          {MACHINES.filter((m) => !m.hidden).map((m) => {
-            const tx = m.t();
-            return (
-              <button key={m.id} type="button" className="card" onClick={() => onOpen(m.id)}>
-                <div className="card-art">
-                  <m.Art />
-                </div>
-                <div className="card-body">
-                  <span className="card-meta">{tx.meta}</span>
-                  <span className="card-name">{tx.name}</span>
-                  <span className="text-sm muted" style={{ lineHeight: 1.45 }}>
-                    {tx.desc}
-                  </span>
-                  <span className="text-sm">
-                    <span className="muted">{L('Predloha', 'Modelled after')}:</span> <b>{tx.model}</b>
-                  </span>
-                  <span className="spec">
-                    {tx.specs.map((s) => (
-                      <span key={s}>{s}</span>
-                    ))}
-                  </span>
-                  {tx.note && (
-                    <span className="text-xs" style={{ color: 'var(--warn)' }}>
-                      ⚠ {tx.note}
-                    </span>
-                  )}
-                  <span className="card-cta">{L('Spustiť simulátor →', 'Open simulator →')}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <MachineGrid
+          machines={MACHINES.filter((m) => !m.hidden)}
+          other={MODERN.filter((m) => !m.hidden)}
+          otherLabel={L('V moderných strojoch', 'Among modern machines')}
+          onOpen={onOpen}
+          gridClass="grid gap-5 mt-4 md:grid-cols-2 xl:grid-cols-3"
+        />
         {SOON.length > 0 && (
           <h2 className="sec-title mb-4" style={{ fontSize: 15, marginTop: 40 }}>
             {L('Pripravujeme', 'Coming soon')}
@@ -1195,31 +1170,14 @@ function ModernMenu({ onOpen, onBack }) {
             <span>07 · {L('SÚSTRUŽENIE-FRÉZOVANIE', 'TURN-MILL')}</span>
           </div>
         </div>
-        <div className="modern-machine-grid grid gap-6 mt-8 lg:grid-cols-2">
-          {MODERN.filter((m) => !m.hidden).map((m) => {
-            const tx = m.t();
-            return (
-              <button key={m.id} type="button" className="card modern-card" onClick={() => onOpen(m.id)}>
-                <div className="card-art">
-                  <m.Art />
-                </div>
-                <div className="card-body">
-                  <span className="card-meta">{tx.meta}</span>
-                  <span className="card-name">{tx.name}</span>
-                  <span className="text-sm muted" style={{ lineHeight: 1.5 }}>
-                    {tx.desc}
-                  </span>
-                  <span className="spec">
-                    {tx.specs.map((sp) => (
-                      <span key={sp}>{sp}</span>
-                    ))}
-                  </span>
-                  <span className="card-cta">{L('Spustiť simulátor →', 'Open simulator →')}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <MachineGrid
+          machines={MODERN.filter((m) => !m.hidden)}
+          other={MACHINES.filter((m) => !m.hidden)}
+          otherLabel={L('V konvenčných strojoch', 'Among conventional machines')}
+          onOpen={onOpen}
+          gridClass="modern-machine-grid grid gap-6 mt-4 lg:grid-cols-2"
+          cardClass="modern-card"
+        />
         <p className="text-xs muted mt-8">
           {L(
             'Simulácia je výučbová – rozmery a dynamika stroja vychádzajú z katalógových údajov, riadiaci systém je zjednodušený.',
@@ -1254,6 +1212,8 @@ function App() {
     }
     try {
       document.documentElement.dataset.skin = n.skin;
+      if (n.hall) document.documentElement.dataset.hall = '1';
+      else delete document.documentElement.dataset.hall;
       document.documentElement.lang = n.lang;
     } catch (err) {
       /* ignorované */

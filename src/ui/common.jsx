@@ -1,6 +1,8 @@
 // Spoločné prvky rozhrania simulátorov.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { L, PrefsCtx } from '../core/i18n';
+import { dec } from '../core/format';
 import { logNear } from '../core/util';
 import { MachineDownload } from './machineDownload';
 import { SectionInfo } from './sectionInfo';
@@ -133,17 +135,17 @@ function useMachine(init) {
 const pl = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : undefined); // popis pre protokol
 function Slider({ id, label, value, min, max, step, unit, onChange, actual, disabled, digits = 0 }) {
   return (
-    <div className="mb-3" data-param={pl(label)} data-val={`${Number(value).toFixed(digits)} ${unit || ''}`.trim()}>
+    <div className="mb-3" data-param={pl(label)} data-val={`${dec(value, digits)} ${unit || ''}`.trim()}>
       <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-semibold">{label}</span>
         <span className="tnum muted text-xs">
           {actual != null && (
             <span>
-              {L('skut.', 'act.')} {actual.toFixed(digits)} ·{' '}
+              {L('skut.', 'act.')} {dec(actual, digits)} ·{' '}
             </span>
           )}
           <span className="ink font-semibold text-sm">
-            {Number(value).toFixed(digits)} {unit}
+            {dec(value, digits)} {unit}
           </span>
         </span>
       </label>
@@ -347,8 +349,81 @@ function SoundToggle({ className = 'btn' }) {
   );
 }
 
+// nastavenia v lište scény: vzhľad, jazyk a okolie stroja (moderné stroje majú vlastný čierny vzhľad)
+function SettingsButton() {
+  const { prefs, setPref } = React.useContext(PrefsCtx);
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const modern = document.documentElement.dataset.mode === 'modern';
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false);
+    };
+    const key = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      ref.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="settings pointer-events-auto">
+      <button
+        type="button"
+        className={`scene-btn settings-btn ${open ? 'on' : ''}`}
+        aria-expanded={open}
+        aria-label={L('Nastavenia: vzhľad, jazyk, okolie', 'Settings: skin, language, surroundings')}
+        title={L('Nastavenia', 'Settings')}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+          style={{ display: 'block' }}
+        >
+          <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+          <circle cx="16" cy="7" r="2.6" />
+          <circle cx="8" cy="17" r="2.6" />
+        </svg>
+      </button>
+      {open && (
+        <div className="settings-pop" role="group" aria-label={L('Nastavenia', 'Settings')}>
+          {!modern && (
+            <div className="settings-row">
+              <span>{L('Vzhľad', 'Skin')}</span>
+              <SkinSwatches />
+            </div>
+          )}
+          <div className="settings-row">
+            <span>{L('Jazyk', 'Language')}</span>
+            <LangSeg />
+          </div>
+          <Toggle
+            noParam
+            on={!!prefs.hall}
+            label={L('Výrobná hala okolo stroja', 'Workshop hall around the machine')}
+            onClick={() => setPref('hall', !prefs.hall)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 // prepínač vzhľadu (skin) a jazyka
-function PrefBar({ sound = true }) {
+function SkinSwatches() {
   const { prefs, setPref } = React.useContext(PrefsCtx);
   const skins = [
     ['green', '#4f7f3b', L('Zelený', 'Green')],
@@ -356,34 +431,39 @@ function PrefBar({ sound = true }) {
     ['light', '#e9ece5', L('Svetlý', 'Light')],
   ];
   return (
+    <div className="flex items-center gap-1.5" role="group" aria-label={L('Vzhľad', 'Skin')}>
+      {skins.map(([k, col, name]) => (
+        <button
+          key={k}
+          type="button"
+          className={`swatch ${prefs.skin === k ? 'on' : ''}`}
+          style={{ background: col }}
+          aria-pressed={prefs.skin === k}
+          aria-label={name}
+          title={name}
+          onClick={() => setPref('skin', k)}
+        />
+      ))}
+    </div>
+  );
+}
+function LangSeg() {
+  const { prefs, setPref } = React.useContext(PrefsCtx);
+  return (
+    <Seg
+      label={L('Jazyk', 'Language')}
+      value={prefs.lang}
+      options={['sk', 'cs', 'en', 'de', 'hu'].map((k) => [k, k.toUpperCase()])}
+      onChange={(v) => setPref('lang', v)}
+    />
+  );
+}
+function PrefBar() {
+  return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1.5" role="group" aria-label={L('Vzhľad', 'Skin')}>
-        {skins.map(([k, col, name]) => (
-          <button
-            key={k}
-            type="button"
-            className={`swatch ${prefs.skin === k ? 'on' : ''}`}
-            style={{ background: col }}
-            aria-pressed={prefs.skin === k}
-            aria-label={name}
-            title={name}
-            onClick={() => setPref('skin', k)}
-          />
-        ))}
-      </div>
-      <Seg
-        label={L('Jazyk', 'Language')}
-        value={prefs.lang}
-        options={[
-          ['sk', 'SK'],
-          ['cs', 'CS'],
-          ['en', 'EN'],
-          ['de', 'DE'],
-          ['hu', 'HU'],
-        ]}
-        onChange={(v) => setPref('lang', v)}
-      />
-      {sound && <SoundToggle />}
+      <SkinSwatches />
+      <LangSeg />
+      <SoundToggle />
     </div>
   );
 }
@@ -633,6 +713,7 @@ function SceneView({
             </button>
             <SoundToggle className="scene-btn" />
             <SceneShare />
+            <SettingsButton />
           </div>
           {help && (
             <SceneHelp
@@ -796,46 +877,59 @@ function PartLabelsButton({ ui, set }) {
   );
 }
 
+// Lišta chodu: hlavné tlačidlá Štart / Stop zostávajú viditeľné pri posúvaní panela (na mobile aj pod scénou).
+// Stroj zabalí svoje tlačidlá do <RunDock>, zobrazia sa na mieste <RunDockSlot> hneď pod hlavičkou panela.
+function RunDockSlot() {
+  return <div className="run-dock" data-run-dock="" />;
+}
+function RunDock({ children }) {
+  const [host, setHost] = useState(null);
+  useLayoutEffect(() => {
+    setHost(document.querySelector('.machine-app [data-run-dock]'));
+  });
+  return host ? createPortal(children, host) : null;
+}
+
 function PanelHeader({ kicker, title, sub, rows, foot, status, ui, set }) {
   return (
-    <div className="sec">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
+    <>
+      <div className="sec">
         <p className="sec-title" style={{ letterSpacing: '.12em' }}>
           {kicker}
         </p>
-        <PrefBar sound={false} />
-      </div>
-      <div className="section-heading mt-3">
-        <h1 className="app-title" tabIndex={-1}>
-          {title}
-        </h1>
-        <PartLabelsButton ui={ui} set={set} />
-        <SectionInfo title={title}>
-          <p>{sub}</p>
-        </SectionInfo>
-      </div>
-      <div className="dro mt-3 tnum">
-        {rows.map(([l, v]) => (
-          <div key={l} className="dro-row">
-            <span>{l}</span>
-            <b>{v}</b>
-          </div>
-        ))}
-        <div className="dro-sub">
-          {foot.map((s) => (
-            <span key={s}>{s}</span>
+        <div className="section-heading mt-2">
+          <h1 className="app-title" tabIndex={-1}>
+            {title}
+          </h1>
+          <PartLabelsButton ui={ui} set={set} />
+          <SectionInfo title={title}>
+            <p>{sub}</p>
+          </SectionInfo>
+        </div>
+        <div className="dro mt-3 tnum">
+          {rows.map(([l, v]) => (
+            <div key={l} className="dro-row">
+              <span>{l}</span>
+              <b>{v}</b>
+            </div>
           ))}
+          <div className="dro-sub">
+            {foot.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+        </div>
+        <div
+          className={`msg msg-${status.kind}`}
+          role="status"
+          aria-live={status.kind === 'run' || status.kind === 'idle' ? 'off' : 'polite'}
+        >
+          <span className="lamp" />
+          {status.text}
         </div>
       </div>
-      <div
-        className={`msg msg-${status.kind}`}
-        role="status"
-        aria-live={status.kind === 'run' || status.kind === 'idle' ? 'off' : 'polite'}
-      >
-        <span className="lamp" />
-        {status.text}
-      </div>
-    </div>
+      <RunDockSlot />
+    </>
   );
 }
 
@@ -960,6 +1054,8 @@ export {
   PanelHeader,
   PartsSection,
   PrefBar,
+  RunDock,
+  RunDockSlot,
   SceneView,
   Seg,
   SegRow,

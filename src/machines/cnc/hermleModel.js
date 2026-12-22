@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bevelBox } from '../../core/bevel';
+import { std as kitStd } from '../../core/kit';
 import { createHmiPanel } from './hmiPanel';
 import { CHIP_DRAWER, createAccessories } from './accessories';
 import { createToolModel } from './toolModel';
@@ -20,13 +22,7 @@ export function createHermleModel({ root, G, M, tex, MC, PY }) {
     PY0 = PY,
     U = 0.01,
     FIX = { r: 35, h: 50 };
-  const std = (col, rough = 0.5, metal = 0.2, extra = {}) =>
-    new THREE.MeshStandardMaterial({
-      color: new THREE.Color(col).convertSRGBToLinear(),
-      roughness: rough,
-      metalness: metal,
-      ...extra,
-    });
+  const std = (col, rough = 0.5, metal = 0.2, extra = {}) => kitStd(col, rough, metal, extra);
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const grp = (k, parent = root) => {
     const g = new THREE.Group();
@@ -38,7 +34,7 @@ export function createHermleModel({ root, G, M, tex, MC, PY }) {
   const box = (p, xa, xb, y0, y1, z0, z1, m) => {
     const x0 = Math.min(xa, xb),
       x1 = Math.max(xa, xb);
-    const me = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m);
+    const me = new THREE.Mesh(bevelBox(x1 - x0, y1 - y0, z1 - z0), m);
     me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     me.castShadow = true;
     me.receiveShadow = true;

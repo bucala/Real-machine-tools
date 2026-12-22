@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bevelBox } from '../../core/bevel';
 
 // Shared 3D / full-screen control positions on the 6.04 × 4.7 keyboard plate.
 export const HMI_CONTROL_LAYOUT = {
@@ -112,7 +113,7 @@ export function hmiKeyLayout() {
 // keyboard plate, separate lower housing and red grab rails outside the enclosure.
 export function createHmiPanel(parent, M, tex, { brand = 'HERMLE' } = {}) {
   const box = (g, x, y, z, w, h, d, mat = M.brush) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const o = new THREE.Mesh(bevelBox(w, h, d), mat);
     o.position.set(x, y, z);
     o.castShadow = true;
     g.add(o);

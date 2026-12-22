@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bevelBox } from '../../core/bevel';
 export function modelKit(root, M, tex) {
   const group = (name, parent = root) => {
     const g = new THREE.Group();
@@ -7,7 +8,7 @@ export function modelKit(root, M, tex) {
     return g;
   };
   const box = (p, x, y, z, w, h, d, m = M.cab) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    const o = new THREE.Mesh(bevelBox(w, h, d), m);
     o.position.set(x, y, z);
     o.castShadow = true;
     o.receiveShadow = true;

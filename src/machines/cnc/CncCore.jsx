@@ -12,6 +12,8 @@ import {
   useMachine,
   useTele,
   ViewSection,
+  RunDock,
+  RunDockSlot,
 } from '../../ui/common';
 import { SectionInfo } from '../../ui/sectionInfo';
 import { useEffect, useRef, useState } from 'react';
@@ -779,6 +781,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
             </div>
           </div>
 
+          <RunDockSlot />
           <div className="sec">
             <div className="section-heading">
               <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
@@ -797,24 +800,26 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 </p>
               </SectionInfo>
             </div>
-            <div className="cnc-run" data-running={String(!!tele.run)}>
-              <button type="button" className="btn-run start" onClick={start}>
-                ▶ {L('Štart cyklu', 'Cycle start')}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  apiRef.current.hold && apiRef.current.hold();
-                  set('running', false);
-                }}
-              >
-                ❚❚ {L('Stop posuvu', 'Feed hold')}
-              </button>
-              <button type="button" className="btn" onClick={() => reload()}>
-                ■ Reset
-              </button>
-            </div>
+            <RunDock>
+              <div className="cnc-run" data-running={String(!!tele.run)}>
+                <button type="button" className="btn-run start" onClick={start}>
+                  ▶ {L('Štart cyklu', 'Cycle start')}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    apiRef.current.hold && apiRef.current.hold();
+                    set('running', false);
+                  }}
+                >
+                  ❚❚ {L('Stop posuvu', 'Feed hold')}
+                </button>
+                <button type="button" className="btn" onClick={() => reload()}>
+                  ■ Reset
+                </button>
+              </div>
+            </RunDock>
             <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" className="btn" onClick={() => apiRef.current.ffwd && apiRef.current.ffwd()}>
                 ⏭ {L('Rýchlo na koniec', 'Fast to the end')}

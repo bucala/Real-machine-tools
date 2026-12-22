@@ -1,12 +1,12 @@
 import { DIR_ANG, MILL, MILL_FEEDS, MILL_SPEEDS, MILL_TOOLS, S3_ANG, S6_ANG, millToolName } from './millData';
 import { DIV_RATIO, barCut, createBar, indexPlan } from './millIndex';
 import { L, LL, RPM } from '../core/i18n';
-import { TAU, approach, clamp, logNear } from '../core/util';
+import { TAU, approach, clamp, logNear, frameStep } from '../core/util';
 import * as THREE from 'three';
 import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { makeDetail } from '../core/detail';
 import { createControls } from '../core/controls';
-import { createDrops, createParticles } from '../core/particles';
+import { createDrops, createParticles, chipHeat } from '../core/particles';
 import { createHeightField } from '../core/heightField';
 import { createInspector } from '../core/inspector';
 import { createSound } from '../core/sound';
@@ -164,7 +164,17 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
   };
   const sp = face(col, 1.5, 0, -3.0, Math.PI / 2); // panel pák otáčok na pravom boku
   box(sp, -0.95, 0.95, 6.15, 7.95, 0, 0.02, M.greenDark);
-  box(sp, -0.7, 0.7, 6.3, 6.68, 0.02, 0.035, M.white); // tabuľka otáčok
+  makeDetail(kit, M).tablePlate(
+    sp,
+    0,
+    6.52,
+    0.026,
+    0,
+    1.7,
+    0.6,
+    'n  [1/min]',
+    ['I', 'II', 'III'].map((r, i) => [r, ...MILL_SPEEDS.slice(i * 6, i * 6 + 6)]),
+  );
   [
     [-0.45, 7.3],
     [0.4, 7.3],
@@ -366,7 +376,17 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
   box(knee, -1.3, -0.9, 0, 0.05, -1.5, 3.3, M.ways);
   box(knee, 0.9, 1.3, 0, 0.05, -1.5, 3.3, M.ways);
   box(knee, -1.55, 1.55, -0.14, 0, 3.4, 3.44, M.greenDark);
-  box(knee, -1.3, -0.1, -0.24, -0.16, 3.4, 3.42, M.white); // tabuľka posuvov
+  makeDetail(kit, M).tablePlate(
+    knee,
+    0.75,
+    -0.47,
+    3.406,
+    0,
+    1.3,
+    0.55,
+    's  [mm/min]',
+    ['I', 'II', 'III'].map((r, i) => [r, ...MILL_FEEDS.slice(i * 6, i * 6 + 6)]),
+  );
   [
     [-1.0, -0.6],
     [-0.4, -0.6],
@@ -741,7 +761,9 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
     stream.scale.set(1, dir.length(), 1);
     stream.quaternion.setFromUnitVectors(v3(0, 1, 0), dir.normalize());
   };
-  const chipsP = createParticles(scene, new THREE.BoxGeometry(0.05, 0.012, 0.08), M.chip, 160);
+  const chipsP = createParticles(scene, new THREE.BoxGeometry(0.05, 0.012, 0.08), M.chip, 160, true, {
+    glow: { size: 0.2, time: 0.5 },
+  });
   const drops = createDrops(scene);
   let chipAcc = 0,
     dropAcc = 0;
@@ -1466,7 +1488,7 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
   let raf;
   const loop = (nowMs) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (nowMs - last) / 1000);
+    const dt = frameStep(nowMs, last);
     last = nowMs;
     t += dt;
 
@@ -1749,6 +1771,7 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
           ((pr.ap * Math.min(tl.d, 20) * c.feed * 2000) / 60e6 / 4) * 100 * wearEffects(pw.VB).loadK,
         );
         M.chip.color.setHex(pr.chip.color).convertSRGBToLinear();
+        chipsP.heat = chipHeat(look.temp);
         sayOnce(
           'chatterMill',
           pw.chatter > 0.15,

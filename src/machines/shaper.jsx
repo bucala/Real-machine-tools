@@ -9,7 +9,7 @@ import { createInspector } from '../core/inspector';
 import { baseMats, createLamp, makeKit, mkTex, std } from '../core/kit';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp, fanAngles, logNear } from '../core/util';
+import { TAU, approach, clamp, fanAngles, logNear, frameStep } from '../core/util';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { grooveInfo, hfInfo } from '../core/hfMath';
@@ -30,6 +30,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import {
   SHAPER,
@@ -425,7 +426,6 @@ function ShaperSimulator({ onBack, params }) {
     const box2 = grp('rozvadzac', col);
     box(box2, -2.85, -1.05, 4.95, 6.6, 1.5, 1.64, M.green);
     box(box2, -2.8, -1.1, 5.0, 6.55, 1.64, 1.65, M.greenDark);
-    box(box2, -2.15, -1.45, 6.38, 6.5, 1.65, 1.66, M.white); // štítok
     const pbtn = (x, y, m) => {
       const g = new THREE.Group();
       g.position.set(x, y, 1.7);
@@ -978,7 +978,7 @@ function ShaperSimulator({ onBack, params }) {
     const tmp = v3(0, 0, 0);
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1385,16 +1385,18 @@ function ShaperSimulator({ onBack, params }) {
                 </p>
               </SectionInfo>
             </div>
-            <button
-              type="button"
-              className={`btn-run ${ui.run ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.run && !ui.power) set('power', true);
-                set('run', !ui.run);
-              }}
-            >
-              {ui.run ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.run ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.run && !ui.power) set('power', true);
+                  set('run', !ui.run);
+                }}
+              >
+                {ui.run ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

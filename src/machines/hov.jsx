@@ -18,6 +18,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { ringCut } from './slotterMath';
@@ -305,9 +306,15 @@ function HovSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Chod', 'Run')}</h2>
-            <button type="button" className="btn-run w-full" onClick={() => apiRef.current.toggleRun?.()}>
-              {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => apiRef.current.toggleRun?.()}
+              >
+                {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
+              </button>
+            </RunDock>
             <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
             <SegRow
               label={L('Zdvihy/min', 'Strokes/min')}

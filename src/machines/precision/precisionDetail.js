@@ -3,6 +3,7 @@
 // teleskopické kryty, vetracie mriežky a kruhy skrutiek. Mierka 1 = 100 mm. Bez DOM (testy) vracajú textúry null.
 import * as THREE from 'three';
 import { canvasTex } from '../../core/canvasTex';
+import { std } from '../../core/kit';
 
 export { canvasTex };
 // kópia zdieľanej textúry s vlastným opakovaním (mechy rôznej dĺžky)
@@ -84,9 +85,6 @@ export const makeWrapDecal =
     m.renderOrder = 2;
     return m;
   };
-
-const std = (hex, roughness, metalness, o = {}) =>
-  new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness, metalness, ...o });
 
 // brúsený povrch: jemné pozdĺžne ryhy (hliník, nerez)
 const brushedTex = () =>

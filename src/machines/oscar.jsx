@@ -1,3 +1,4 @@
+import { frameStep } from '../core/util';
 import { Guide } from '../ui/guide';
 import { EDM_GUIDE } from './guides';
 import {
@@ -12,6 +13,8 @@ import {
   useMachine,
   useTele,
   ViewSection,
+  RunDock,
+  RunDockSlot,
 } from '../ui/common';
 import { createEdmSparks } from './precision/edmSparks';
 import { drawOscarScreen, oscarHmiHit, oscarHmiKey } from '../ui/oscarScreen';
@@ -309,7 +312,7 @@ export default function OscarSimulator({ onBack, params }) {
       renderer,
       snapshot,
       dispose: disposeStage,
-    } = createStage(mount, { far: 400, floorSize: 300, gridSize: 200, fogNear: 150, fogFar: 350 });
+    } = createStage(mount, { far: 400, floorSize: 300, reach: 105 });
     const snd = createSound('mill'),
       dom = renderer.domElement,
       root = new THREE.Group();
@@ -769,7 +772,7 @@ export default function OscarSimulator({ onBack, params }) {
     const sceneOpt = optimizeMachine({ root, scene, renderer, refs: { model, G }, controls: ctrl });
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = frameStep(now, last);
       last = now;
       tick(dt);
     };
@@ -938,19 +941,22 @@ export default function OscarSimulator({ onBack, params }) {
                     ))}
           </div>
         </div>
+        <RunDockSlot />
         <div className="sec">
           <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-          <div className="cnc-run" data-running={String(!!tele.run)}>
-            <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
-              ▶ {L('Štart cyklu', 'Cycle start')}
-            </button>
-            <button className="btn" onClick={() => apiRef.current.hold?.()}>
-              ❚❚ {L('Stop posuvu', 'Feed hold')}
-            </button>
-            <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
-              ↺ Reset
-            </button>
-          </div>
+          <RunDock>
+            <div className="cnc-run" data-running={String(!!tele.run)}>
+              <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
+                ▶ {L('Štart cyklu', 'Cycle start')}
+              </button>
+              <button className="btn" onClick={() => apiRef.current.hold?.()}>
+                ❚❚ {L('Stop posuvu', 'Feed hold')}
+              </button>
+              <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
+                ↺ Reset
+              </button>
+            </div>
+          </RunDock>
           <div className="flex gap-2 flex-wrap mt-2">
             <button
               className={`btn ${ui.estop ? 'active' : ''}`}

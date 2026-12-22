@@ -7,9 +7,9 @@ import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { makeDetail, angleScaleTex } from '../core/detail';
-import { createDrops, createParticles } from '../core/particles';
+import { createDrops, createSparks } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection, fromB64, toB64 } from '../ui/tools';
 import { ShaftDrawing } from '../ui/sketch';
@@ -27,6 +27,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { dec } from '../core/format';
 
@@ -207,7 +208,6 @@ function CylGrinderSimulator({ onBack, params }) {
       ...baseMats(0x7d9aa8, 0x698694, 0x4b6370),
       work: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.85 }),
       wheelM: std(0xb9b39f, 0.95, 0.0),
-      spark: new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }),
       lampShade: std(0x698694, 0.5, 0.2),
     };
     const kit = makeKit(M);
@@ -503,7 +503,7 @@ function CylGrinderSimulator({ onBack, params }) {
     const nozzle = add(coolG, new THREE.CylinderGeometry(0.06, 0.12, 0.3, 12), M.blue, 0, AX + 0.95, RW * 0.82);
     nozzle.rotation.x = 0.7;
     const drops = createDrops(scene, 260),
-      sparks = createParticles(scene, new THREE.BoxGeometry(0.03, 0.03, 0.09), M.spark, 260, false);
+      sparks = createSparks(scene, 260);
     const lamp = createLamp(scene, bed, kit, M, {
       base: v3(-5.0, 8.0, -1.8),
       elbow: v3(-4.4, 12.6, -1.0),
@@ -822,7 +822,7 @@ function CylGrinderSimulator({ onBack, params }) {
       lastRef = 0;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -916,7 +916,6 @@ function CylGrinderSimulator({ onBack, params }) {
               v3((Math.random() - 0.5) * 1.2, -1.5 - Math.random() * 2.5, 1.2 + Math.random() * 2.2),
               0.4 + Math.random() * 0.4,
               6,
-              0,
             );
           }
           sayOnce(
@@ -1131,27 +1130,28 @@ function CylGrinderSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Pohony', 'Drives')}</h2>
-            <button
-              type="button"
-              className={`btn-run ${ui.wheel ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.power) set('power', true);
-                set('wheel', !ui.wheel);
-              }}
-            >
-              {ui.wheel ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
-            </button>
-            <div className="mt-2" />
-            <button
-              type="button"
-              className={`btn-run ${ui.work ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.power) set('power', true);
-                set('work', !ui.work);
-              }}
-            >
-              {ui.work ? L('■ Stop obrobku', '■ Stop work') : L('▶ Otáčanie obrobku', '▶ Work rotation')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.wheel ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.power) set('power', true);
+                  set('wheel', !ui.wheel);
+                }}
+              >
+                {ui.wheel ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
+              </button>
+              <button
+                type="button"
+                className={`btn-run ${ui.work ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.power) set('power', true);
+                  set('work', !ui.work);
+                }}
+              >
+                {ui.work ? L('■ Stop obrobku', '■ Stop work') : L('▶ Otáčanie obrobku', '▶ Work rotation')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

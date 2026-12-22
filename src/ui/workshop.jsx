@@ -848,7 +848,7 @@ function GaugePanel({ checks, exam, onReport }) {
 }
 
 // ---------- opotrebenie nástroja, chvenie, triesky ----------
-function WearPanel({ apiRef }) {
+function WearPanel({ apiRef, onWorn }) {
   const [p, setP] = useState(null);
   useEffect(() => {
     const tick = () => {
@@ -862,10 +862,12 @@ function WearPanel({ apiRef }) {
     const h = setInterval(tick, 500);
     return () => clearInterval(h);
   }, [apiRef]);
+  const critical = p?.level === 'critical';
+  useEffect(() => onWorn(critical), [critical]);
   if (!p) return null;
   const used = Math.min(1.5, p.used || 0);
   return (
-    <Fold title={L('Nástroj, chvenie a triesky', 'Tool, chatter and chips')} note={p.level === 'critical' ? '⚠' : ''}>
+    <Fold title={L('Nástroj, chvenie a triesky', 'Tool, chatter and chips')} note={critical ? '⚠' : ''}>
       <div className="text-sm ws-kv">
         <span>{L('Nástroj', 'Tool')}</span>
         <span>
@@ -946,12 +948,13 @@ function WearPanel({ apiRef }) {
 }
 
 // ---------- údržba ----------
-function MaintPanel({ machine, apiRef }) {
+function MaintPanel({ machine, apiRef, onDue }) {
   const items = maintItems(machine);
   const [st, setSt] = useState(() => maintState(machine));
   const due = items.filter((i) => isDue(i, st[i.id]));
   useEffect(() => {
     if (apiRef?.current?.setMaintOverdue) apiRef.current.setMaintOverdue(due.length > 0);
+    onDue(due.length);
   }, [due.length]);
   if (!items.length) return null;
   return (
@@ -1472,12 +1475,30 @@ export function ResultsOverview() {
 
 // ---------- celá dielňa pod úlohami ----------
 export function Workshop({ machine, tasks, apiRef, task, checks, exam, custom, onReport, onUseTask }) {
+  // upozornenia zo zbalených častí sa ukážu v hlavičke; povinné časti úlohy Dielňu rozbalia
+  const required = !!(custom?.plan || custom?.clamp || custom?.fault);
+  const [worn, setWorn] = useState(false),
+    [due, setDue] = useState(0);
   return (
-    <div className="ws">
-      <h3 className="sec-title mt-3 mb-1" style={{ fontSize: 12 }}>
-        {L('Dielňa', 'Workshop')}
-      </h3>
-      <WearPanel apiRef={apiRef} />
+    <details className="ws ws-main" open={required}>
+      <summary>
+        <span>{L('Dielňa', 'Workshop')}</span>
+        <span className="ws-sub">
+          {L('postup, upnutie, meradlá, údržba, poruchy', 'plan, clamping, gauges, maintenance, faults')}
+        </span>
+        {(required || worn || due > 0) && (
+          <span className="ws-note">
+            {[
+              required && L('povinné časti', 'required parts'),
+              worn && L('nástroj na výmenu', 'replace the tool'),
+              due > 0 && `${L('údržba', 'maintenance')} ${due}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        )}
+      </summary>
+      <WearPanel apiRef={apiRef} onWorn={setWorn} />
       <Fold title={L('Technologický postup', 'Process plan')} note={custom?.plan ? L('povinný', 'required') : ''}>
         <TechPlanPanel machine={machine} exam={exam} onReport={(r) => onReport('plan', r)} />
       </Fold>
@@ -1492,7 +1513,7 @@ export function Workshop({ machine, tasks, apiRef, task, checks, exam, custom, o
           <GaugePanel checks={checks} exam={exam} onReport={(r) => onReport('gauges', r)} />
         </Fold>
       )}
-      <MaintPanel machine={machine} apiRef={apiRef} />
+      <MaintPanel machine={machine} apiRef={apiRef} onDue={setDue} />
       <Fold
         title={L('Poruchy a diagnostika', 'Faults and diagnostics')}
         note={custom?.fault ? L('zadaná porucha', 'assigned fault') : ''}
@@ -1514,6 +1535,6 @@ export function Workshop({ machine, tasks, apiRef, task, checks, exam, custom, o
           <ResultsOverview />
         </Fold>
       )}
-    </div>
+    </details>
   );
 }

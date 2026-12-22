@@ -5,10 +5,11 @@ import { L, LL } from '../core/i18n';
 import { createMachineWorkInspect } from '../core/machineWorkInspect';
 import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
+import { makeDetail } from '../core/detail';
 import { baseMats, makeKit, std } from '../core/kit';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { PressDrawing } from '../ui/sketch';
@@ -35,6 +36,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { dec } from '../core/format';
 
@@ -407,7 +409,10 @@ function PressSimulator({ onBack, params }) {
     const lampOn = std(0x5a4a18, 0.4, 0.1);
     ball(cab, 0.09, 5.8, 6.5, 1.45, lampOn);
     ball(cab, 0.09, 6.3, 6.5, 1.45, lampRun);
-    box(cab, 5.6, 7.0, 3.2, 4.0, 1.4, 1.43, M.white); // štítok s parametrami
+    makeDetail(kit, M).tablePlate(cab, 6.3, 3.6, 1.406, 0, 1.4, 0.8, 'LEN 40 C', [
+      ['F', `${PRESS.Fmax} kN`],
+      ['n', `${PRESS.spm} 1/min`],
+    ]);
     const mainSw = new THREE.Group();
     mainSw.position.set(6.3, 1.6, 1.43);
     cab.add(mainSw);
@@ -822,7 +827,7 @@ function PressSimulator({ onBack, params }) {
       fwA = 0;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1148,13 +1153,15 @@ function PressSimulator({ onBack, params }) {
 
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Chod lisu', 'Press operation')}</h2>
-            <button
-              type="button"
-              className="btn-run start"
-              onClick={() => apiRef.current.pedal && apiRef.current.pedal()}
-            >
-              {L('▼ Pedál – zdvih', '▼ Pedal – stroke')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className="btn-run start"
+                onClick={() => apiRef.current.pedal && apiRef.current.pedal()}
+              >
+                {L('▼ Pedál – zdvih', '▼ Pedal – stroke')}
+              </button>
+            </RunDock>
             <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" className="btn" onClick={() => apiRef.current.stop && apiRef.current.stop()}>
                 {L('STOP zdvihu', 'Stroke STOP')}

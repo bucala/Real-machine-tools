@@ -6,7 +6,8 @@ a vyhodnotí výsledky).
 
 ## Panel „Dielňa“ pri úlohe
 
-Sekcia **Úloha** v paneli stroja má pod výberom úlohy skladacie časti. Ktoré sa zobrazia, závisí od druhu stroja
+Pod výberom úlohy v paneli stroja je jedna zbaliteľná sekcia **Dielňa**. Otvorí sa sama, keď úloha vyžaduje postup,
+upnutie alebo diagnostiku; opotrebený nástroj a údržbu po termíne hlási už v hlavičke. Ktoré časti obsahuje, závisí od druhu stroja
 (sústruh, frézka, CNC frézka, vŕtačka, obrážačka, brúska, píla, tvárnenie, zváranie, elektroerózia, laser, meranie).
 
 | Časť | Čo robí | Kde je model |

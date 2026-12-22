@@ -10,7 +10,7 @@ import { baseMats, createLamp, makeKit, std } from '../core/kit';
 import { makeDetail, angleScaleTex } from '../core/detail';
 import { createParticles } from '../core/particles';
 import { createStage } from '../core/stage';
-import { TAU, approach, clamp } from '../core/util';
+import { TAU, approach, clamp, frameStep } from '../core/util';
 import { createSound } from '../core/sound';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { BoxDrawing } from '../ui/sketch';
@@ -40,6 +40,7 @@ import {
   mkParts,
   useMachine,
   useTele,
+  RunDock,
 } from '../ui/common';
 import { dec } from '../core/format';
 
@@ -795,7 +796,7 @@ function HorizSimulator({ onBack, params }) {
     let raf;
     const loop = (nowMs) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (nowMs - last) / 1000);
+      const dt = frameStep(nowMs, last);
       last = nowMs;
       t += dt;
       wi.update(dt);
@@ -1195,17 +1196,19 @@ function HorizSimulator({ onBack, params }) {
                 </p>
               </SectionInfo>
             </div>
-            <button
-              type="button"
-              className={`btn-run ${ui.running ? 'stop' : 'start'}`}
-              onClick={() => {
-                if (!ui.running && !ui.power) set('power', true);
-                set('running', !ui.running);
-                if (ui.running) set('autoW', false);
-              }}
-            >
-              {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
-            </button>
+            <RunDock>
+              <button
+                type="button"
+                className={`btn-run ${ui.running ? 'stop' : 'start'}`}
+                onClick={() => {
+                  if (!ui.running && !ui.power) set('power', true);
+                  set('running', !ui.running);
+                  if (ui.running) set('autoW', false);
+                }}
+              >
+                {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
+              </button>
+            </RunDock>
             <div className="mt-2">
               <Toggle
                 on={ui.power}

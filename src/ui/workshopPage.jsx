@@ -2,6 +2,7 @@
 // výsledkov načítaných zo súborov (.rmt-vysledok.json). Bez servera – všetko sa ukladá do súborov.
 import { useState } from 'react';
 import { L } from '../core/i18n';
+import { dec } from '../core/format';
 import { drillTime, lineSummary, millTime, sawTime, turnTime } from '../core/prodLine';
 import { machineKind } from '../core/machineKinds';
 import { PrefBar } from './common';
@@ -34,7 +35,7 @@ const PARAMS = () => ({
     ['D', 'Ø (mm)'],
     ['allowance', L('prídavok (mm)', 'allowance (mm)')],
     ['ap', 'ap (mm)'],
-    ['f', 'f (mm/ot)'],
+    ['f', L('f (mm/ot)', 'f (mm/rev)')],
     ['vc', 'vc (m/min)'],
   ],
   mill: [
@@ -48,7 +49,7 @@ const PARAMS = () => ({
   drill: [
     ['depth', L('hĺbka (mm)', 'depth (mm)')],
     ['D', 'Ø (mm)'],
-    ['f', 'f (mm/ot)'],
+    ['f', L('f (mm/ot)', 'f (mm/rev)')],
     ['vc', 'vc (m/min)'],
     ['holes', L('diery', 'holes')],
   ],
@@ -121,7 +122,7 @@ const EXAMPLE = () => [
     rate: 45,
   },
 ];
-const n1 = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
+const n1 = (v, d = 1) => (Number.isFinite(v) ? dec(v, d) : '–');
 const hm = (min) => {
   if (!Number.isFinite(min)) return '–';
   const h = Math.floor(min / 60),
@@ -196,17 +197,17 @@ function LinePanel({ machines }) {
       r.name,
       name(r.machine),
       r.setup,
-      r.unit.toFixed(2),
-      r.total.toFixed(1),
+      dec(r.unit, 2),
+      dec(r.total, 1),
       r.rate,
-      r.costPc.toFixed(2),
+      dec(r.costPc, 2),
     ]);
     const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
     downloadText(`\ufeff${[head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n')}`, 'linka.csv', 'text/csv');
   };
 
   return (
-    <section className="sec mt-6" aria-labelledby="line-h">
+    <section className="ws-page mt-6" aria-labelledby="line-h">
       <h2 id="line-h" className="sec-title">
         {L('Výrobná linka', 'Production line')}
       </h2>
@@ -216,7 +217,7 @@ function LinePanel({ machines }) {
           'Build the routing of a part through the simulator machines. Machine times are computed from the cutting data, plus handling and machine setup. The result shows the bottleneck, takt time, batch lead time and cost per piece.',
         )}
       </p>
-      <div className="flex flex-wrap gap-3 items-end mt-2">
+      <div className="flex flex-wrap gap-3 items-end mt-4 line-batch">
         <label className="ws-cam-f">
           <span>{L('Dávka (ks)', 'Batch (pcs)')}</span>
           <input type="number" min="1" value={batch} onChange={(e) => setBatch(e.target.value)} />
@@ -478,7 +479,7 @@ export default function WorkshopPage({ onBack, machines, tab = 'linka', onTab })
           </button>
         </div>
         {tab === 'vysledky' ? (
-          <section className="sec mt-6">
+          <section className="ws-page mt-6">
             <p className="muted text-sm" style={{ maxWidth: '75ch' }}>
               {L(
                 'Zadávateľ tu načíta súbory výsledkov (.rmt-vysledok.json), ktoré používatelia uložili po vyhodnotení úlohy. Kontrolný súčet odhalí ručne upravené súbory. Prehľad sa dá uložiť ako CSV.',

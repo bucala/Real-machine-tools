@@ -1,12 +1,18 @@
 // Materiály, súprava tvarov (kolesá, páky, kľuky) a pracovná lampa.
 import * as THREE from 'three';
 import { LIGHT_K } from './stage';
+import { bevelBox } from './bevel';
+import { SurfaceMaterial, surfaceOf } from './surface';
 import { TAU } from './util';
 
 // ---------- materiály a súprava tvarov ----------
 const DIAL_IN = 0.44; // vnútorný polomer stupnice voči vonkajšiemu
-const std = (hex, roughness, metalness, o = {}) =>
-  new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness, metalness, ...o });
+// surface: druh štruktúry povrchu (core/surface.js); bez zadania sa určí podľa drsnosti a kovovosti, '' = hladký
+const std = (hex, roughness, metalness, { surface, ...o } = {}) => {
+  const p = { color: new THREE.Color(hex).convertSRGBToLinear(), roughness, metalness, ...o };
+  const kind = surface ?? surfaceOf(roughness, metalness, o, p.color);
+  return kind ? new SurfaceMaterial(p, kind) : new THREE.MeshStandardMaterial(p);
+};
 const mkTex = (w, h, draw, rx, ry) => {
   const cv = document.createElement('canvas');
   cv.width = w;
@@ -47,7 +53,7 @@ function makeKit(M) {
     return o;
   };
   const box = (p, x0, x1, y0, y1, z0, z1, m) =>
-    add(p, new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    add(p, bevelBox(x1 - x0, y1 - y0, z1 - z0), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const cylX = (p, r0, r1, x0, x1, y, z, m, seg = 32) => {
     const g = new THREE.CylinderGeometry(r1, r0, x1 - x0, seg);
     g.rotateZ(-Math.PI / 2);
