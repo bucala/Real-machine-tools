@@ -8,6 +8,17 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Nový moderný stroj – **5-osé centrum MAS MCV 1000 SPRINT 5AX** (`#mcv`):
+
+- **Model podľa dodaného katalógu:** liatinová C-konštrukcia, krížový stôl s kolískou TTC (Ø520 mm), vreteník HSK-A63,
+  dvojdielne červené dvere, zásobník 30 miest s dvojitým ramenom, dopravník triesok a pult na stojane.
+- **Skutočná kinematika:** v osiach X a Y ide stôl, vreteno len v osi Z. Pri výmene sa miesto zásobníka sklopí, rameno chytí oba
+  nástroje, vytiahne ich a otočí o 180°; pohľad na zásobník kryty skryje.
+- **Obežné koleso súvisle v piatich osiach** (M128) v jazyku Klartext je predvolený program; ostatné ukážky, editor, CAM,
+  meranie a export fungujú ako na Hermle.
+- **Kolízie s domčekmi kolísky** vrátane ukážky, v ktorej chýba zdvih vretena pred presunom stola.
+- HMI iTNC 530: displej so softvérovými klávesmi a pult s klávesnicou podľa stroja aj cez celé okno. Test `mcv`.
+
 Nový moderný stroj – **robotická bunka KUKA cell4_FSW** (`#kuka`) na trecie zváranie s premiešaním:
 
 - **Model podľa dodaných obrázkov:** šesťosový robot KR 300 R2800-2 MT s hlavou FSW, dva stoly s prípravkami, rolovacie

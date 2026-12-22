@@ -104,6 +104,7 @@ export default `
 16qx5qw\tFa, alumínium és acél vágása szalaggal: a szalag feszítése, a felső vezetés beállítása, szalagsebesség az anyag szerint.
 16swvbi\tA teljes gép háromszöghálója egy fájlban.
 16t0irr\tÚjrakezdés
+16tuv81\tC-vázas függőleges központ: X és Y tengelyen a billenőasztalos keresztasztal, Z-ben az orsófej mozog. Járókerék öt tengelyen egyidejűleg (M128) Klartext nyelven, szerszámcsere kettős karral és ütközések a billenőasztal házaival.
 16u5yhz\tTeljesítménymérés bezárása
 16us7mj\tNyelv
 16y197i\tReteszhornyok és alakos furatok vésése agyakban: függőleges tolóka kulisszás hajtással, keresztasztal kilincsműves előtolással és osztó körasztal.
@@ -466,6 +467,7 @@ export default `
 1rru8fv\tA gépalkatrészek feliratai
 1rtu6p9\tDXF / pontok betöltése…
 1rvkqip\tFeljebb
+1rvz8sa\t880 / 590 / 520 mm · asztal Ø520 mm
 1rxmin6\tKülönböző méretű és alakú rudak esztergálása: négyállású késtartó 8 késfajtával, felső szán finom előtolása, rögzíthető szegnyereg.
 1s2n0nt\tfz (mm/fog)
 1s3xh7g\tLépésről lépésre útmutató
@@ -613,6 +615,7 @@ export default `
 3nb2my\tFogja be röviden az anyagot a satuba
 3qzdj6\tÜtögetés
 3x4205\tHátsó ütköző 1050 mm-ig
+3xbn6q\t18 000 ford/perc · HSK-A63 · 30 hely
 3ybk3f\tKeményfém
 448v09\tTűz
 48it14\tÉrintés
@@ -975,6 +978,7 @@ p1uezr\tSorozatgyártás
 p22umv\tstart / stop – főhajtás gomb
 p6aww3\tmegadott idő
 p8sqx8\tAlkatrészfeliratok
+pa6do2\t5 tengelyes függőleges központ billenőasztallal
 pbd3w7\tVágás 150 mm-ig
 pbp0d8\tA motor zúg, nem indul el, és egy idő után leold a kismegszakító.
 pc0e9t\tSzalag 3 / 10 / 25 m/s

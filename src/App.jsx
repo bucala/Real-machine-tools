@@ -42,6 +42,7 @@ import {
   CladdingArt,
   CmmArt,
   FswArt,
+  McvArt,
   HermleArt,
   IntegrexArt,
   LaserArt,
@@ -82,6 +83,7 @@ const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
 const NavarovackaSimulator = lazy(() => import('./machines/navarovacka'));
+const McvSimulator = lazy(() => import('./machines/mcv'));
 const KukaSimulator = lazy(() => import('./machines/kuka'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const IntegrexSimulator = lazy(() => import('./machines/integrex'));
@@ -682,6 +684,25 @@ const MODERN = [
         '800 / 855 / 500 mm · Ø600 mm',
         'A ±115° · C 360°',
         L('24 000 ot/min · HSK-A63 · 24 miest', '24,000 rpm · HSK-A63 · 24 pockets'),
+      ],
+    }),
+  },
+  {
+    id: 'mcv',
+    Art: McvArt,
+    Comp: McvSimulator,
+    t: () => ({
+      meta: L('5-osé zvislé centrum s kolískou', '5-axis vertical centre with trunnion'),
+      name: 'MAS MCV 1000 SPRINT 5AX',
+      model: 'KOVOSVIT MAS MCV 1000 SPRINT 5AX',
+      desc: L(
+        'Zvislé centrum C-konštrukcie: v osiach X a Y ide krížový stôl s kolískou, v osi Z vreteník. Obežné koleso súvisle v piatich osiach (M128) v jazyku Klartext, výmena nástroja dvojitým ramenom a kolízie s domčekmi kolísky.',
+        'C-frame vertical centre: the cross table with the trunnion moves in X and Y, the headstock in Z. An impeller in simultaneous five axes (M128) in conversational language, double-arm tool change and collisions with the trunnion housings.',
+      ),
+      specs: [
+        L('880 / 590 / 520 mm · stôl Ø520 mm', '880 / 590 / 520 mm · table Ø520 mm'),
+        L('A ±110°, C 360° · iTNC 530', 'A ±110°, C 360° · iTNC 530'),
+        L('18 000 ot/min · HSK-A63 · 30 miest', '18,000 rpm · HSK-A63 · 30 pockets'),
       ],
     }),
   },

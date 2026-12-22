@@ -115,6 +115,7 @@ for (const route of MACHINES.filter(
     ![
       'hermle',
       'roeders',
+      'mcv',
       'shuangli',
       'oscarmax',
       'bystronic',

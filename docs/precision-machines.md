@@ -437,7 +437,7 @@ Röders používa červený terminál so strieborným rámom, PC klávesnicou, o
 
 Modely a fullscreen používajú rovnaký živý canvas bez nezávislého vykresľovania obrazovky (`machineScreens.js`). PC klávesnice zdieľajú kresbu `terminalKeyboard.js`. Fullscreen zachováva farebné rámy a ovládacie prvky oboch terminálov.
 
-Všetky fullscreen HMI (Hermle, Röders, OSCARMAX, Bystronic aj zachovaný Shuangli) majú hore tlačidlo **Priestor (▣)** s prístupným názvom Pracovný priestor. Otvorí samostatné modálne okno iba so živým obrazom a krížikom na zatvorenie. Rovnaká živá scéna sa vykresľuje vlastným rendererom s rozlíšením podľa veľkosti panela (najviac 1280 × 900 px). Obraz sa priebežne obnovuje s cieľom 30 snímok/s; skutočná frekvencia závisí od zariadenia. Otvorenie, ťahanie v okne ani zatvorenie nemení hlavnú kameru, režim ovládania, dvere či rozpracovaný cyklus. Esc zavrie najprv detail a vráti fokus do HMI; ďalší Esc zavrie HMI. Tlačidlo **Split (◫)** ponechá vedľa živého procesu ovládateľné HMI. Pri orientácii na šírku je pracovný pohľad vždy vľavo, pri orientácii na výšku vždy hore. Rozloženie sa automaticky mení pri otočení displeja. Pracovný panel obsahuje iba obraz a krížik; nadpisy ani voľby rozloženia nezaberajú miesto. Lišta HMI je vždy v jednom riadku a monitor sa zmestí do prideleného panela podľa oboch rozmerov. Štart a Hold zostávajú dostupné počas sledovania procesu. Renderer sa pri zatvorení uvoľní. OSCARMAX pracovný pohľad je vpredu v nádrži a mieri na elektródu a upnutie.
+Všetky fullscreen HMI (Hermle, Röders, MAS MCV, OSCARMAX, Bystronic aj zachovaný Shuangli) majú hore tlačidlo **Priestor (▣)** s prístupným názvom Pracovný priestor. Otvorí samostatné modálne okno iba so živým obrazom a krížikom na zatvorenie. Rovnaká živá scéna sa vykresľuje vlastným rendererom s rozlíšením podľa veľkosti panela (najviac 1280 × 900 px). Obraz sa priebežne obnovuje s cieľom 30 snímok/s; skutočná frekvencia závisí od zariadenia. Otvorenie, ťahanie v okne ani zatvorenie nemení hlavnú kameru, režim ovládania, dvere či rozpracovaný cyklus. Esc zavrie najprv detail a vráti fokus do HMI; ďalší Esc zavrie HMI. Tlačidlo **Split (◫)** ponechá vedľa živého procesu ovládateľné HMI. Pri orientácii na šírku je pracovný pohľad vždy vľavo, pri orientácii na výšku vždy hore. Rozloženie sa automaticky mení pri otočení displeja. Pracovný panel obsahuje iba obraz a krížik; nadpisy ani voľby rozloženia nezaberajú miesto. Lišta HMI je vždy v jednom riadku a monitor sa zmestí do prideleného panela podľa oboch rozmerov. Štart a Hold zostávajú dostupné počas sledovania procesu. Renderer sa pri zatvorení uvoľní. OSCARMAX pracovný pohľad je vpredu v nádrži a mieri na elektródu a upnutie.
 
 [Röders HMI](img/roeders-hmi.png) · [OSCARMAX HMI](img/oscarmax-hmi.png) · [Pracovný pohľad EX500](img/oscarmax-working-area.png)
 
@@ -513,3 +513,35 @@ porovnané s bežnými hodnotami v literatúre ([prehľad parametrov FSW](https:
 sú to údaje výrobcu ani schválený postup (WPS). Teplotná mapa je falošná farba, hliník pri 500 °C viditeľne nežiari.
 
 Testy: `tests/fsw.test.js` (kinematika, proces, úlohy) a `tests/fswModel.test.js` (model proti kinematike, dvere, stopa zvaru).
+
+## MAS MCV 1000 SPRINT 5AX
+
+Päťosové zvislé centrum KOVOSVIT MAS podľa dodaného katalógu radu MCV (PDF). Z katalógu sú prevzaté: tvar stroja (str. 1, 9
+a 11), liatinová C-konštrukcia s krížovým stolom (str. 6 – 7), kolíska TTC a výkres pracovného priestoru (str. 11), zásobník
+s ramenom (str. 13) a technické údaje (str. 16 – 17).
+
+| Parameter modelu | Hodnota |
+| --- | --- |
+| Dráhy X / Y / Z | 880 / 590 / 520 mm; v osi X 530 mm vpravo a 350 mm vľavo od osi stola |
+| Stôl | Ø520 mm, 5 × 14 mm T-drážky, 400 kg, plocha 1 250 mm nad podlahou |
+| Os A / C | ±110°, 12 ot/min / 360°, 20 ot/min |
+| Čelo vretena nad stolom | 20 – 540 mm |
+| Vreteno | HSK-A63, 18 000 ot/min, 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %) |
+| Rýchloposuv | 40 m/min |
+| Zásobník | 30 miest, nástroj do Ø125 × 350 mm, výmena 4 s |
+| Riadenie | HEIDENHAIN iTNC 530 (katalóg uvádza aj SINUMERIK 840D sl) |
+| Výška stroja / hmotnosť | 3 300 mm / 13 000 kg |
+
+**Kinematika:** v osiach X a Y sa pohybuje stôl, vreteník len v osi Z. Program je zapísaný ako pohyb nástroja voči obrobku,
+preto stôl ide opačným smerom. Simulátor stráži aj oba domčeky kolísky (`guard` v `profiles.js`); nesklápajú sa s osou A.
+
+**Bez podkladov, teda odhad:** výška osi A nad stolom (60 mm), rozmery domčekov kolísky, lôžka a stĺpa, delenie krytov,
+poloha a dráha čakacieho miesta zásobníka, časovanie ramena, zadná strana stroja, poloha majáka (katalóg ho uvádza ako voľbu),
+funkcie kláves v spodných radoch pultu a dynamika osí. Displej je výučbový, s rozložením podľa snímky iTNC v katalógu
+(str. 18); nejde o emuláciu riadenia. Znak výrobcu je nahradený jednoduchým textom.
+
+**Obežné koleso** (`cnc/impeller.js`) je vlastný diel: Ø80 mm, 6 zakrivených lopatiek, náboj aj vonkajší tvar sú rotačné
+plochy. Dráhy sa počítajú z tejto geometrie; nástroj sa nakláňa po dotyčnici lopatky o 8 – 22° a osi A, C idú súčasne s X, Y, Z.
+
+Testy: `tests/mcv.test.js` – tvar kolesa po obrobení, náraz do domčeka, pohyb stola a vretena, kolíska v krajných uhloch, dvere,
+rameno zásobníka a klávesy pultu.

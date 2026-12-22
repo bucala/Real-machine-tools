@@ -1,4 +1,5 @@
-// Živé dotykové displeje CNC: HEIDENHAIN TNC 640 (Hermle, 640 × 460) a Röders RMS6 (1024 × 768).
+// Živé dotykové displeje CNC: HEIDENHAIN TNC 640 (Hermle, 640 × 460), Röders RMS6 (1024 × 768) a HEIDENHAIN
+// iTNC 530 (MAS MCV, 1024 × 768; vzhľad podľa snímky obrazovky v katalógu, str. 18).
 // Záložky so stránkami, posuvník rýchlosti simulácie a korekcie posuvu v spodnom riadku, na RMS aj softvérové
 // tlačidlá cyklu. Ten istý obraz je v scéne aj v HMI cez celé okno; klik / ťahanie preloží cncHmiHit na akciu.
 import { L } from '../../core/i18n';
@@ -49,6 +50,31 @@ export const CNC_SCREENS = {
     ],
   },
 };
+CNC_SCREENS.itnc = {
+  w: 1024,
+  h: 768,
+  // spodný rad softvérových klávesov prepína obsah, pravý stĺpec ovláda stroj
+  tabs: [
+    ['program', 'PROGRAM'],
+    ['position', 'POSITION'],
+    ['tools', 'TOOL TABLE'],
+    ['monitor', 'MONITOR'],
+  ],
+  tab: (i) => ({ x: 6 + i * 112, y: 678, w: 106, h: 84 }),
+  content: { x: 10, y: 108, w: 868, h: 356 },
+  status: { y: 640, h: 30 },
+  speed: { x0: 180, x1: 420, y: 492, hit: { x: 6, y: 468, w: 434, h: 48 } },
+  feed: { x0: 620, x1: 860, y: 492, hit: { x: 446, y: 468, w: 434, h: 48 } },
+  keysAlways: true,
+  keys: [
+    { id: 'coolant', x: 892, y: 104, w: 126, h: 88, label: 'M8' },
+    { id: 'light', x: 892, y: 198, w: 126, h: 88, label: 'LAMP' },
+    { id: 'single', x: 892, y: 292, w: 126, h: 88, label: 'SINGLE' },
+    { id: 'reset', x: 892, y: 386, w: 126, h: 88, label: 'RESET' },
+    { id: 'hold', x: 892, y: 480, w: 126, h: 88, label: 'NC STOP' },
+    { id: 'start', x: 892, y: 574, w: 126, h: 88, label: 'NC START' },
+  ],
+};
 const speedToX = (S, v) => S.x0 + ((S.x1 - S.x0) * Math.log(clamp(v, 1, 80))) / LN80;
 function xToSpeed(S, x) {
   const p = clamp((x - S.x0) / (S.x1 - S.x0), 0, 1),
@@ -66,7 +92,8 @@ export function cncHmiHit(kind, c, x, y, drag = null) {
   for (let i = 0; i < D.tabs.length; i++) if (inside(D.tab(i), x, y)) return { id: 'tab', tab: D.tabs[i][0] };
   if (inside(D.speed.hit, x, y)) return { id: 'speed', value: xToSpeed(D.speed, x), drag: 'speed' };
   if (inside(D.feed.hit, x, y)) return { id: 'fo', value: xToFeed(D.feed, x), drag: 'fo' };
-  if ((c.scrTab || 'program') === 'program') for (const k of D.keys) if (inside(k, x, y)) return { id: k.id };
+  if (D.keysAlways || (c.scrTab || 'program') === 'program')
+    for (const k of D.keys) if (inside(k, x, y)) return { id: k.id };
   return null;
 }
 // klávesnica na displeji: číslice stránky, ← → rýchlosť, ↑ ↓ korekcia posuvu po 10 %
@@ -114,6 +141,22 @@ const THEMES = {
     s: 1.4,
   },
 };
+THEMES.itnc = {
+  bg: '#c9d0cb',
+  head: '#9fa9a2',
+  tabOn: '#e9eeea',
+  tabOff: '#aab3ad',
+  panel: '#ffffff',
+  text: '#1a1f1c',
+  dark: '#10227a',
+  muted: '#39423d',
+  cur: '#a8c4ff',
+  ok: '#c9d0cb',
+  alarm: '#d4201c',
+  bar: '#59635d',
+  font: 'monospace',
+  s: 1.4,
+};
 const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 
 function cells(g, T, x, y, w, rows, step) {
@@ -131,9 +174,9 @@ function cells(g, T, x, y, w, rows, step) {
 // stránky (obsah do obdĺžnika r)
 function pagePosition(g, T, r, s) {
   const big = [
-    ['X', s.pos.X],
-    ['Y', s.pos.Y],
-    ['Z', s.pos.Z],
+    ['X', s.wx],
+    ['Y', s.wy],
+    ['Z', s.wz],
     ['A', s.pos.A],
     ['C', s.pos.C],
   ];
@@ -386,6 +429,152 @@ function pageTncProgram(g, T, r, s) {
     g.fillText(v, 446, r.y + 26 + i * 37);
   });
 }
+// iTNC: hlavička s režimom a hlásením, softvérové klávesy vpravo a dole, veľké polohy a stavový riadok
+const signed = (v) => (Number.isFinite(v) ? (v < 0 ? '-' : '+') + Math.abs(v).toFixed(3) : '–');
+function softKey(g, r, label, on, sub) {
+  g.fillStyle = on ? '#e9eeea' : '#aab3ad';
+  g.fillRect(r.x, r.y, r.w, r.h);
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(r.x + 1, r.y + r.h - 1);
+  g.lineTo(r.x + 1, r.y + 1);
+  g.lineTo(r.x + r.w - 1, r.y + 1);
+  g.stroke();
+  g.strokeStyle = '#5c665f';
+  g.beginPath();
+  g.moveTo(r.x + r.w - 1, r.y + 1);
+  g.lineTo(r.x + r.w - 1, r.y + r.h - 1);
+  g.lineTo(r.x + 1, r.y + r.h - 1);
+  g.stroke();
+  g.fillStyle = '#121613';
+  g.font = 'bold 17px monospace';
+  label.split(' ').forEach((t, i, a) => {
+    const w = g.measureText(t).width;
+    g.fillText(t, r.x + (r.w - w) / 2, r.y + r.h / 2 + (i - (a.length - 1) / 2) * 20 + (sub ? -4 : 6));
+  });
+  if (sub) {
+    g.font = '14px monospace';
+    const w = g.measureText(sub).width;
+    g.fillStyle = on ? '#0b7a35' : '#4a544e';
+    g.fillText(sub, r.x + (r.w - w) / 2, r.y + r.h - 12);
+  }
+}
+function pageItncProgram(g, T, r, s) {
+  g.fillStyle = '#05070a';
+  g.fillRect(r.x, r.y, 452, r.h);
+  g.font = '18px monospace';
+  s.lines.slice(0, 12).forEach((ln, i) => {
+    if (ln.cur) {
+      g.fillStyle = '#1c3f9e';
+      g.fillRect(r.x + 2, r.y + 6 + i * 28, 448, 27);
+    }
+    g.fillStyle = ln.cur ? '#ffffff' : '#d9dfe6';
+    g.fillText(ln.t.slice(0, 40), r.x + 10, r.y + 26 + i * 28);
+  });
+  // stavový formulár ako záložka „Prehľad“
+  const x = r.x + 460,
+    w = r.w - 460;
+  ['OVERVIEW', 'PGM', 'LBL', 'CYC', 'M', 'POS', 'TOOL'].forEach((t, i) => {
+    const tw = i ? 48 : 104,
+      tx = x + (i ? 104 + (i - 1) * 50 : 0);
+    g.fillStyle = i ? T.tabOff : '#ffffff';
+    g.fillRect(tx, r.y, tw, 26);
+    g.fillStyle = '#121613';
+    g.font = '14px monospace';
+    g.fillText(t, tx + 6, r.y + 18);
+  });
+  g.fillStyle = '#ffffff';
+  g.fillRect(x, r.y + 26, w, r.h - 26);
+  const tl = (s.tools || []).find((t) => t.t === s.T);
+  const rows = [
+    ['X', signed(s.wx), 'A', signed(s.pos.A)],
+    ['Y', signed(s.wy), 'C', signed(s.pos.C)],
+    ['Z', signed(s.wz), 'REF', signed(s.pos.Z)],
+    ['T : ' + (s.T || 0), '', '', String(tl?.name || '').slice(0, 24)],
+    ['L', tl ? signed(tl.l) : '–', 'R', tl ? signed(tl.d / 2) : '–'],
+    ['BLOCK', `${(s.line || 0) + 1}/${s.nLines || 0}`, 'TIME', mmss(s.t || 0)],
+    ['LOAD', `${Math.round((s.load || 0) * 100)} %`, 'VOL', `${fmt(s.removed, 1)} cm³`],
+  ];
+  rows.forEach(([a, b, c, d], i) => {
+    const y = r.y + 34 + i * 46;
+    g.strokeStyle = '#b7bfba';
+    g.lineWidth = 1;
+    g.strokeRect(x + 4, y, w - 8, 42);
+    g.fillStyle = '#39423d';
+    g.font = '16px monospace';
+    g.fillText(a, x + 12, y + 27);
+    if (c) g.fillText(c, x + 214, y + 27);
+    g.fillStyle = T.dark;
+    g.font = 'bold 17px monospace';
+    g.fillText(b, x + 80, y + 27);
+    g.fillText(d, x + (c ? 262 : 100), y + 27);
+  });
+}
+function frameItnc(g, T, D, s, c, tab) {
+  g.fillStyle = T.head;
+  g.fillRect(0, 0, 884, 98);
+  g.fillStyle = s.alarm ? T.alarm : s.msg ? '#a33a00' : '#101512';
+  g.font = 'bold 26px monospace';
+  g.fillText((s.alarm || s.msg ? s.msg || s.status : s.title).slice(0, 54), 16, 38);
+  g.fillStyle = '#2b342e';
+  g.font = '19px monospace';
+  g.fillText((s.alarm || s.msg ? s.title : s.status).slice(0, 72), 16, 76);
+  g.fillStyle = '#f1f4f2';
+  g.fillRect(888, 0, 136, 98);
+  g.fillStyle = '#101512';
+  g.font = 'bold 17px monospace';
+  ['PROGRAM', 'EDITOR'].forEach((t, i) => g.fillText(t, 898, 40 + i * 24));
+  const lit = { coolant: s.cool, light: c.light, single: c.single, hold: s.paused, start: s.running };
+  for (const k of D.keys)
+    softKey(
+      g,
+      k,
+      k.label,
+      !!lit[k.id],
+      k.id in lit && !['start', 'hold'].includes(k.id) ? (lit[k.id] ? 'ON' : 'OFF') : '',
+    );
+  D.tabs.forEach(([id, t], i) => softKey(g, D.tab(i), t, id === tab));
+  for (let i = D.tabs.length; i < 8; i++) softKey(g, D.tab(i), '', false);
+  softKey(g, { x: 902, y: 678, w: 116, h: 84 }, '', false);
+  // menovité polohy (NOM) voči nulovému bodu obrobku
+  g.fillStyle = '#ffffff';
+  g.fillRect(6, 522, 874, 112);
+  const big = [
+    ['X', s.wx],
+    ['Y', s.wy],
+    ['Z', s.wz],
+    ['A', s.pos.A],
+    ['C', s.pos.C],
+  ];
+  big.forEach(([k, v], i) => {
+    const x = 14 + (i % 3) * 290,
+      y = 566 + Math.floor(i / 3) * 52;
+    g.fillStyle = i ? '#101512' : '#ffffff';
+    if (!i) {
+      g.fillStyle = '#10227a';
+      g.fillRect(x - 2, y - 26, 26, 32);
+      g.fillStyle = '#ffffff';
+    }
+    g.font = 'bold 28px monospace';
+    g.fillText(k, x + 2, y);
+    g.fillStyle = '#101512';
+    g.font = 'bold 32px monospace';
+    const t = signed(v);
+    g.fillText(t, x + 262 - g.measureText(t).width, y + 1);
+  });
+  g.fillStyle = '#e4eae6';
+  g.fillRect(6, D.status.y, 874, D.status.h);
+  g.fillStyle = '#101512';
+  g.font = '19px monospace';
+  g.fillText(
+    `NOM  ⊕: 0   T ${s.T || 0}   Z S ${s.S || 0}   F ${s.F < 0 ? 'MAX' : s.F || 0}   M ${s.S ? 3 : 5}/${s.cool ? 8 : 9}`,
+    16,
+    D.status.y + 21,
+  );
+  g.fillStyle = T.bar;
+  g.fillRect(6, 468, 874, 48);
+}
 function slider(g, T, D, label, value, x, txt) {
   g.fillStyle = 'rgba(255,255,255,0.75)';
   g.font = `bold ${Math.round(11 * T.s)}px Arial`;
@@ -431,14 +620,15 @@ export function drawCncScreen(g, w, h, kind, s, c) {
     g.fillText('Röders precision and rapid machining', 24, 31);
     g.font = '18px Arial';
     g.fillText('RMS6 · RXU 1001 DSH', 730, 31);
-  } else {
+  } else if (kind === 'itnc') frameItnc(g, T, D, s, c, tab);
+  else {
     g.fillStyle = T.head;
     g.fillRect(0, 0, D.w, 34);
     g.fillStyle = '#fff';
     g.font = 'bold 18px monospace';
     g.fillText(`${s.controller} · ${s.title}`.slice(0, 50), 12, 23);
   }
-  D.tabs.forEach(([id, t], i) => {
+  (kind === 'itnc' ? [] : D.tabs).forEach(([id, t], i) => {
     const r = D.tab(i);
     g.fillStyle = id === tab ? T.tabOn : T.tabOff;
     g.fillRect(r.x, r.y, r.w, r.h);
@@ -479,7 +669,13 @@ export function drawCncScreen(g, w, h, kind, s, c) {
       g.font = '16px monospace';
       g.fillText(ln.t.slice(0, 105), 28, 585 + i * 24);
     });
-  } else ({ program: pageTncProgram, position: pagePosition, tools: pageTools, monitor: pageMonitor })[tab](g, T, r, s);
+  } else
+    ({
+      program: kind === 'itnc' ? pageItncProgram : pageTncProgram,
+      position: pagePosition,
+      tools: pageTools,
+      monitor: pageMonitor,
+    })[tab](g, T, r, s);
   // stavový riadok a posuvníky
   if (kind === 'tnc') {
     g.fillStyle = s.alarm ? T.alarm : s.msg ? '#e0a33c' : T.ok;
@@ -489,7 +685,7 @@ export function drawCncScreen(g, w, h, kind, s, c) {
     g.fillText((s.msg || s.status).slice(0, 66), 12, D.status.y + 20);
     g.fillStyle = T.bar;
     g.fillRect(0, D.status.y + D.status.h, D.w, D.h - D.status.y - D.status.h);
-  } else {
+  } else if (kind === 'rms') {
     g.fillStyle = s.alarm ? T.alarm : s.msg ? '#c58b2c' : T.ok;
     g.fillRect(0, D.status.y, 552, D.status.h);
     g.fillStyle = 'white';

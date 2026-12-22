@@ -3,7 +3,7 @@
 const KINDS = {
   turn: ['sustruh', 'sv', 'karusel', 'integrex'],
   mill: ['freza', 'fgu', 'fnk', 'horizontalka', 'odvalovacka'],
-  cncmill: ['hermle', 'roeders'],
+  cncmill: ['hermle', 'roeders', 'mcv'],
   drill: ['vrtacka', 'radialka', 'shuangli'],
   shape: ['hov', 'obrazacka', 'zobrazacka'],
   grind: ['bruska', 'bn', 'bezhrot', 'dvojkotuc', 'gulato'],

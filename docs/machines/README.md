@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **38 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **39 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **38 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic), [Navarovačka TIG](#navarovacka), [Robotické trecie zváranie](#kuka)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [5-osé zvislé centrum s kolískou](#mcv), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic), [Navarovačka TIG](#navarovacka), [Robotické trecie zváranie](#kuka)
 
 <a id="sustruzenie"></a>
 
@@ -1019,6 +1019,7 @@ _5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stro
 </tr>
 <tr>
 <td align="center" width="33%"><a href="#kuka"><img src="../img/machines/kuka.jpg" alt="Robotické trecie zváranie" width="260"><br><sub><b>Robotické trecie zváranie</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#mcv"><img src="../img/machines/mcv.jpg" alt="5-osé zvislé centrum s kolískou" width="260"><br><sub><b>5-osé zvislé centrum s kolískou</b><br></sub></a></td>
 </tr>
 </table>
 
@@ -1079,6 +1080,37 @@ Presné vysokorýchlostné frézovanie s priamymi pohonmi, obojstranne uložený
 - **24 miest / pockets** – Štandardný rotačný zásobník. Čas výmeny v simulácii je odhad.
 - **Röders RMS6** – Výukové ISO rozhranie; nejde o emuláciu proprietárneho RMS6.
 - **Polotovar na upínači** – Polotovar na nulovom upínacom systéme. Nulový bod G54 je v strede hornej plochy.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="mcv"></a>
+
+### 5-osé zvislé centrum s kolískou – MAS MCV 1000 SPRINT 5AX
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#mcv"><img src="../img/machines/mcv.jpg" alt="MAS MCV 1000 SPRINT 5AX" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | KOVOSVIT MAS MCV 1000 SPRINT 5AX |
+| **Parametre** | 880 / 590 / 520 mm · stôl Ø520 mm · A ±110° · C 360° · 18 000 ot/min · HSK-A63 · 30 miest |
+| **Simulátor** | [▶ Otvoriť `#mcv`](https://real-machine-tools.marcel-bucala.workers.dev/#mcv) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Zvislé centrum C-konštrukcie: v osiach X a Y ide krížový stôl s kolískou, v osi Z vreteník. Obežné koleso súvisle v piatich osiach (M128) v jazyku Klartext, výmena nástroja dvojitým ramenom a kolízie s domčekmi kolísky.
+
+<details>
+<summary><b>Časti stroja (8)</b> – opis každej časti</summary>
+
+- **Kabína s dvojdielnymi dverami** – Obe červené krídla sa odsunú doľava za biely panel, takže stôl je prístupný spredu aj žeriavom. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.
+- **Liatinové lôžko a stĺp (C-konštrukcia)** – Lôžko, sane, stôl aj stĺp sú odliatky z liatiny, ktorá tlmí chvenie. Stroj váži 13 000 kg.
+- **Krížový stôl X / Y a vreteník Z** – Na rozdiel od portálových strojov sa v osiach X (880 mm) a Y (590 mm) pohybuje stôl s obrobkom, vreteno ide len v osi Z (520 mm). Valčekové vedenia, priame odmeriavanie, rýchloposuv 40 m/min.
+- **HSK-A63 · 18 000 ot/min** – Vstavaný motor Siemens 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %). Vreteno sa chladí obehom kvapaliny.
+- **Kolíska TTC s otočným stolom Ø520 mm** – Os A sklápa stôl ±110°, os C ho otáča o 360°. Päť T-drážok 14 mm, nosnosť 400 kg. Domčeky kolísky po stranách sa nesklápajú – vreteno do nich nesmie naraziť.
+- **Zásobník 30 miest s ramenom** – Miesto v kotúči sa sklopí, dvojité rameno chytí naraz starý aj nový nástroj, vytiahne ich, otočí sa o 180° a zasunie. Výmena trvá 4 s.
+- **HEIDENHAIN iTNC 530** – Pult na vlastnom stojane sa natáča na stĺpiku. Obsah obrazovky prepínajú softvérové klávesy pod ňou, funkcie stroja klávesy vpravo. Na boku visí ručné koliesko.
+- **Polotovar na upínači** – Polotovar na nulovom upínacom systéme. Nulový bod je v strede hornej plochy.
 
 </details>
 

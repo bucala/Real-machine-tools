@@ -6,18 +6,22 @@ import { L } from '../core/i18n';
 import { SoundToggle } from './common';
 import { useTouchScreen } from './touchScreen';
 import { cncScreenLabel } from '../machines/cnc/cncScreen';
-import {
-  HMI_CONTROL_LAYOUT as layout,
-  HMI_MONITOR_LAYOUT as monitor,
-  drawHmiBrand,
-  hmiKeyLayout,
-} from '../machines/cnc/hmiPanel';
+import { HMI_CONTROL_LAYOUT, HMI_MONITOR_LAYOUT, drawHmiBrand, hmiKeyLayout } from '../machines/cnc/hmiPanel';
+import { ITNC_CONTROL_LAYOUT, ITNC_MONITOR_LAYOUT, itncKeyLayout } from '../machines/cnc/itncLayout';
 import { useModalFocus } from './useModalFocus';
 
 // kým je otvorené okno pracovného priestoru, klávesy patria jemu
 const workAreaOpen = () => !!document.querySelector('.work-area-dialog[open]');
 
-const position = ({ x, z }) => ({ left: `${(x / layout.width + 0.5) * 100}%`, top: `${(z / layout.depth) * 100}%` });
+// pult podľa riadenia: TNC 640 na Hermle a iTNC 530 na MAS MCV; rozloženie je to isté ako na 3D modeli
+const PANELS = {
+  tnc: { layout: HMI_CONTROL_LAYOUT, monitor: HMI_MONITOR_LAYOUT, keys: hmiKeyLayout },
+  itnc: { layout: ITNC_CONTROL_LAYOUT, monitor: ITNC_MONITOR_LAYOUT, keys: itncKeyLayout },
+};
+const position = (layout, { x, z }) => ({
+  left: `${(x / layout.width + 0.5) * 100}%`,
+  top: `${(z / layout.depth) * 100}%`,
+});
 function Override({ label, value, min, max, onChange }) {
   const [draft, setDraft] = useState(String(value)),
     [editing, setEditing] = useState(false);
@@ -77,7 +81,7 @@ function Override({ label, value, min, max, onChange }) {
   );
 }
 
-function Brand({ brand }) {
+function Brand({ brand, layout }) {
   const ref = useRef(null);
   useEffect(() => {
     const g = ref.current.getContext('2d');
@@ -91,7 +95,7 @@ function Brand({ brand }) {
       height="80"
       className="hmi-deck-brand"
       style={{
-        ...position(layout.brand),
+        ...position(layout, layout.brand),
         width: `${(layout.brand.width / layout.width) * 100}%`,
         height: `${(layout.brand.height / layout.depth) * 100}%`,
       }}
@@ -99,7 +103,7 @@ function Brand({ brand }) {
     />
   );
 }
-function Dial({ id, value, onChange, children }) {
+function Dial({ id, layout, value, onChange, children }) {
   const [open, setOpen] = useState(false),
     p = layout.dials[id],
     label = id === 'feed' ? L('Korekcia posuvu', 'Feed override') : L('Korekcia rýchloposuvu', 'Rapid override');
@@ -107,7 +111,7 @@ function Dial({ id, value, onChange, children }) {
     <div
       className="hmi-override-position"
       style={{
-        ...position(p),
+        ...position(layout, p),
         width: `${((p.r * 2) / layout.width) * 100}%`,
         height: `${((p.r * 2) / layout.depth) * 100}%`,
       }}
@@ -149,7 +153,9 @@ export function HmiFullscreen({
   brand = 'HERMLE',
   controller = 'HEIDENHAIN · TNC 640',
   compactOnly = false,
+  variant = 'tnc',
 }) {
+  const { layout, monitor, keys } = PANELS[variant];
   const rootRef = useRef(null),
     closeRef = useRef(null),
     canvasRef = useRef(null);
@@ -252,7 +258,9 @@ export function HmiFullscreen({
         </button>
       </header>
       <section className="hmi-live-display" aria-label={L('Displej HMI', 'HMI display')}>
-        <div className={`hmi-screen-bezel ${compactOnly ? 'rms-reference-bezel' : 'hermle-screen-bezel'}`}>
+        <div
+          className={`hmi-screen-bezel ${compactOnly ? 'rms-reference-bezel' : `hermle-screen-bezel ${variant}-bezel`}`}
+        >
           {!compactOnly &&
             monitor.keys.map((k, i) => (
               <span
@@ -309,10 +317,10 @@ export function HmiFullscreen({
           className={`hmi-full-controls ${compactOnly ? 'rms-controls' : ''}`}
           aria-label={L('Ovládacie prvky HMI', 'HMI controls')}
         >
-          <div className="hmi-console-deck">
-            {hmiKeyLayout().map((k, i) => {
+          <div className={`hmi-console-deck ${variant}-deck`}>
+            {keys().map((k, i) => {
               const style = {
-                ...position(k),
+                ...position(layout, k),
                 width: `${(k.w / layout.width) * 100}%`,
                 height: `${(k.d / layout.depth) * 100}%`,
               };
@@ -335,13 +343,13 @@ export function HmiFullscreen({
                 </span>
               );
             })}
-            <Brand brand={brand} />
+            <Brand brand={brand} layout={layout} />
             {Object.entries(layout.buttons).map(([id, p]) => (
               <div
                 key={id}
                 className="hmi-control-position"
                 style={{
-                  ...position(p),
+                  ...position(layout, p),
                   width: `${((p.r * 2) / layout.width) * 100}%`,
                   height: `${((p.r * 2) / layout.depth) * 100}%`,
                 }}
@@ -353,6 +361,7 @@ export function HmiFullscreen({
               <Dial
                 key={id}
                 id={id}
+                layout={layout}
                 value={ui[id === 'feed' ? 'fo' : 'ro']}
                 onChange={(v) => apiRef.current.setHmiOverride?.(id === 'feed' ? 'fo' : 'ro', v)}
               >
@@ -361,12 +370,13 @@ export function HmiFullscreen({
             ))}
             {['selector', 'keySwitch', 'blank', 'trackball'].map((id) => {
               const p = layout[id];
+              if (!p) return null;
               return (
                 <span
                   key={id}
                   className={`hmi-decoration hmi-${id}`}
                   style={{
-                    ...position(p),
+                    ...position(layout, p),
                     width: `${((p.r * 2) / layout.width) * 100}%`,
                     height: `${((p.r * 2) / layout.depth) * 100}%`,
                   }}

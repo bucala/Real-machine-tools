@@ -104,6 +104,7 @@ export default `
 16qx5qw\tSägen von Holz, Aluminium und Stahl mit dem Band: Bandspannung, Einstellung der oberen Führung, Bandgeschwindigkeit nach Werkstoff.
 16swvbi\tEin Dreiecksnetz der gesamten Maschine in einer Datei.
 16t0irr\tNeu beginnen
+16tuv81\tVertikalzentrum in C-Bauweise: In X und Y fährt der Kreuztisch mit der Schwenkbrücke, in Z der Spindelkopf. Laufrad in fünf Achsen simultan (M128) im Klartext, Werkzeugwechsel mit Doppelarm und Kollisionen mit den Gehäusen der Schwenkbrücke.
 16u5yhz\tLeistungsmessung schließen
 16us7mj\tSprache
 16y197i\tStoßen von Passfedernuten und Formbohrungen in Naben: senkrechter Stößel mit Kurbelschwinge, Kreuztisch mit Klinkenvorschub und Teil-Rundtisch.
@@ -466,6 +467,7 @@ export default `
 1rru8fv\tBeschriftung der Maschinenteile
 1rtu6p9\tDXF / Punkte laden…
 1rvkqip\tNach oben
+1rvz8sa\t880 / 590 / 520 mm · Tisch Ø520 mm
 1rxmin6\tDrehen von Stangen verschiedener Größen und Formen: Vierfach-Stahlhalter mit 8 Werkzeugarten, Feinvorschub des Oberschlittens, klemmbarer Reitstock.
 1s2n0nt\tfz (mm/Zahn)
 1s3xh7g\tSchritt-für-Schritt-Anleitung
@@ -613,6 +615,7 @@ export default `
 3nb2my\tMaterial kurz im Schraubstock spannen
 3qzdj6\tKlopfen
 3x4205\tHinteranschlag bis 1.050 mm
+3xbn6q\t18 000 U/min · HSK-A63 · 30 Plätze
 3ybk3f\tHartmetall
 448v09\tFeuern
 48it14\tTouch
@@ -975,6 +978,7 @@ p1uezr\tSerienfertigung
 p22umv\tStart / Stopp – Taste Hauptantrieb
 p6aww3\tvorgegebene Zeit
 p8sqx8\tTeilebeschriftung
+pa6do2\t5-Achs-Vertikalzentrum mit Schwenkbrücke
 pbd3w7\tSchnitt bis 150 mm
 pbp0d8\tDer Motor brummt, läuft nicht an und nach einer Weile löst der Schutzschalter aus.
 pc0e9t\tBand 3 / 10 / 25 m/s

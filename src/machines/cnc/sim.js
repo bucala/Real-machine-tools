@@ -80,6 +80,17 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
       );
       return 0;
     }
+    // domčeky kolísky (rám stroja, nesklápajú sa s osou A): nástroj, držiak a čelo vretena
+    for (const g of MC.guard || []) {
+      const dx = Math.max(g.x[0] - p.m[0], 0, p.m[0] - g.x[1]),
+        dy = Math.max(Math.abs(p.m[1]) - g.y, 0),
+        d = Math.hypot(dx, dy);
+      const low = t && d < t.d / 2 ? p.m[2] : t && d < t.dh / 2 ? p.m[2] + t.s : d < 80 ? nose : Infinity;
+      if (low < g.top) {
+        alarm(tx('Kolízia: vreteno narazilo do domčeka kolísky', 'Collision: the spindle hit the trunnion housing'));
+        return 0;
+      }
+    }
     if (!t) return 0;
     // stôl a upínač (rám stola): špička a spodok držiaka
     const pts = [p.pT, add(p.pT, mul(p.vT, t.s))];

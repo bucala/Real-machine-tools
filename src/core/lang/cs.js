@@ -104,6 +104,7 @@ export default `
 16qx5qw\tŘezání dřeva, hliníku a oceli pásem: napnutí pásu, nastavení horního vedení, rychlost pásu podle materiálu.
 16swvbi\tTrojúhelníková síť celého stroje v jednom souboru.
 16t0irr\tZačít znovu
+16tuv81\tVertikální centrum C-konstrukce: v osách X a Y jede křížový stůl s kolébkou, v ose Z vřeteník. Oběžné kolo souvisle v pěti osách (M128) v jazyku Klartext, výměna nástroje dvojitým ramenem a kolize s domečky kolébky.
 16u5yhz\tZavřít měření výkonu
 16us7mj\tJazyk
 16y197i\tObrážení drážek pro pero a tvarových otvorů v nábojích: svislé smykadlo s kulisovým pohonem, křížový stůl s rohatkovým posuvem a dělicí otočný stůl.
@@ -466,6 +467,7 @@ export default `
 1rru8fv\tPopisky dílů stroje
 1rtu6p9\tNačíst DXF / body…
 1rvkqip\tPosunout výš
+1rvz8sa\t880 / 590 / 520 mm · stůl Ø520 mm
 1rxmin6\tSoustružení tyčí různých velikostí a tvarů: čtyřpolohová nožová hlava s 8 druhy nožů, jemný posuv horních saní, aretovatelný koník.
 1s2n0nt\tfz (mm/zub)
 1s3xh7g\tPrůvodce krok za krokem
@@ -613,6 +615,7 @@ export default `
 3nb2my\tUpnout materiál nakrátko do svěráku
 3qzdj6\tPoklepat
 3x4205\tZadní doraz do 1 050 mm
+3xbn6q\t18 000 ot/min · HSK-A63 · 30 míst
 3ybk3f\tSlinutý karbid
 448v09\tStřílet
 48it14\tDotyk
@@ -975,6 +978,7 @@ p1uezr\tSériová výroba
 p22umv\tstart / stop – tlačítko hlavního chodu
 p6aww3\tzadaný čas
 p8sqx8\tPopisky dílů
+pa6do2\t5osé vertikální centrum s kolébkou
 pbd3w7\tŘez do 150 mm
 pbp0d8\tMotor bručí, nerozběhne se a po chvíli vypadne jistič.
 pc0e9t\tPás 3 / 10 / 25 m/s

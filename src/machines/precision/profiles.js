@@ -43,6 +43,55 @@ export function validateRxuTool(tool) {
       L('Výukový profil RXU: dĺžka nástroja max. 250 mm.', 'RXU training profile: tool length max. 250 mm.'),
     );
 }
+// KOVOSVIT MAS, katalóg MCV str. 11, 13, 16 – 17. Stôl s kolískou ide v osiach X a Y (krížový stôl), vreteník len
+// v osi Z. Kinematika programu je preto rovnaká ako pri strojoch, kde sa hýbe nástroj, len pohyb ukazuje stôl.
+// Výkres pracovného priestoru: X 880 mm, z toho 530 mm vpravo od osi otočného stola; čelo vretena 20 – 540 mm nad stolom.
+const MCV_AXIS = 60; // výška osi kolísky nad plochou stola – odhad z výkresu
+export const MCV = {
+  id: 'mcv1000',
+  brand: 'KOVOSVIT MAS',
+  name: 'MCV 1000 SPRINT 5AX',
+  controller: 'HEIDENHAIN · iTNC 530',
+  K: 1,
+  screen: 'itnc',
+  pivotY: 12.5 + MCV_AXIS / 100, // plocha stola 1 250 mm nad podlahou
+  table: 520,
+  mag: 30,
+  hA: MCV_AXIS,
+  X: [-350, 530],
+  Y: [-295, 295],
+  nose: [20 - MCV_AXIS, 540 - MCV_AXIS],
+  A: [-110, 110],
+  rapid: 40000,
+  rapidZ: 40000,
+  vA: (12 * 360) / 60,
+  vC: (20 * 360) / 60, // 12 a 20 ot/min
+  smax: 18000,
+  pmax: 35,
+  mmax: 120, // Siemens 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %)
+  tc: 4,
+  tcY: 250,
+  maxToolDiameter: 125,
+  maxToolLength: 350,
+  maxWorkpiece: 400,
+  weight: 13000,
+  // domčeky kolísky v súradniciach stroja (mm od osi stola a osi A): vreteno ani nástroj do nich nesmú naraziť
+  guard: [
+    { x: [-640, -330], y: 200, top: 135 },
+    { x: [330, 690], y: 200, top: 135 },
+  ],
+};
+export function validateMcvTool(tool) {
+  if (tool.d > MCV.maxToolDiameter)
+    throw new Error(
+      L('MCV 1000: nástroj max. Ø125 mm (susedné miesta prázdne).', 'MCV 1000: tool max. Ø125 mm (neighbours empty).'),
+    );
+  if (tool.l > MCV.maxToolLength)
+    throw new Error(L('MCV 1000: dĺžka nástroja max. 350 mm.', 'MCV 1000: tool length max. 350 mm.'));
+}
+// kontrola nástroja podľa stroja; Hermle nemá v simulátore obmedzenie
+export const validateTool = (id, tool) =>
+  id === RXU.id ? validateRxuTool(tool) : id === MCV.id ? validateMcvTool(tool) : undefined;
 export const RXU_PROGRAM = `%
 O1001 (ROEDERS - ISO TRAINING POST)
 (T3 D=10. CR=0. - flat end mill)

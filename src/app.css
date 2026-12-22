@@ -2872,6 +2872,20 @@ html[data-machine='oscarmax'] .seg button.on {
   box-shadow: 0 1px #42494d;
 }
 
+/* iTNC 530 (MAS MCV): sivý plech v tmavej skrinke; pomery strán sú v ui/workAreaWindow.css */
+.hmi-console-deck.itnc-deck {
+  border-inline: 6px solid #2b3136;
+}
+.itnc-deck .hmi-key-orange {
+  background: #e2622c;
+  color: #fff;
+}
+.hermle-screen-bezel.itnc-bezel {
+  box-shadow:
+    -5px 0 #2b3136,
+    5px 0 #2b3136;
+}
+
 html[data-mode='modern'][data-machine='shuangli'] {
   --accent: #008e96;
   --accent-soft: #123b40;

@@ -34,12 +34,13 @@ import { CncToolPreview } from '../../ui/cncToolPreview';
 import { ToolLibrary } from '../../ui/toolLibrary';
 import { ToolPicker } from '../../ui/toolPicker';
 import { installTool, MAX_FILE_BYTES } from './toolLibrary';
-import { RXU, validateRxuTool, RXU_PROGRAM } from '../precision/profiles';
+import { MCV, RXU, validateTool, RXU_PROGRAM } from '../precision/profiles';
+import { HOUSING_CRASH, progImpeller } from './impeller';
 import { downloadBlob, downloadText } from '../../core/download';
 import { mmss } from '../../core/format';
 
 // =====================================================================
-// 5-OSÉ CNC JADRO (HERMLE C 32 / C 42, RÖDERS RXU) – panel: program, nástroje, polotovar, úlohy, prevádzka.
+// 5-OSÉ CNC JADRO (HERMLE C 32 / C 42, RÖDERS RXU, MAS MCV) – panel: program, nástroje, polotovar, úlohy, prevádzka.
 // 3D scénu a beh programu stavia cncScene.js, úlohy a ich kontroly sú v cncTasks.js.
 // =====================================================================
 const hermleParts = () =>
@@ -117,6 +118,36 @@ const hermleParts = () =>
       'The blank on the zero-point clamping system. Datum G54 is at the centre of the top face.',
     ],
   ]);
+// texty ukážky kolízie: vynechaný zdvih nad obrobkom a na MCV náraz do domčeka kolísky
+const POCKET_CRASH = () => ({
+  happens: L(
+    'Program vyfrézuje kapsu a potom ide rýchloposuvom k okraju obrobku, ale programátor zabudol na zdvih v osi Z.',
+    'The program mills a pocket and then moves at rapid towards the edge of the workpiece, but the programmer forgot the Z retract.',
+  ),
+  cause: L(
+    'Pred blokom G0 X42. chýba G0 Z30. – fréza je 4 mm pod povrchom a rýchloposuvom vletela do steny kapsy.',
+    'G0 Z30. is missing before the block G0 X42. – the mill is 4 mm below the surface and hit the pocket wall at rapid.',
+  ),
+  prevent: L(
+    'Pred každým prejazdom G0 v rovine XY zdvihni nástroj nad obrobok. Nový program najprv prejdi po blokoch (Single block) so zníženým rýchloposuvom alebo v grafickej simulácii.',
+    'Lift the tool above the workpiece before every G0 move in the XY plane. Run a new program block by block with reduced rapid, or check it in the graphic simulation first.',
+  ),
+});
+const MCV_CRASH = () => ({
+  happens: L(
+    'Program vyfrézuje kapsu a potom odsúva stôl doľava na meranie. Vreteno ostalo len 5 mm nad obrobkom, takže doň vrazí pravý domček kolísky.',
+    'The program mills a pocket and then moves the table left for measuring. The spindle stayed only 5 mm above the workpiece, so the right trunnion housing runs into it.',
+  ),
+  cause: L(
+    'Pred blokom L X+420 FMAX chýba odchod vretena nahor, napríklad L Z+150 FMAX. Domček kolísky je vyšší ako plocha obrobku.',
+    'The block L X+420 FMAX is not preceded by an upward spindle retract, for example L Z+150 FMAX. The trunnion housing is higher than the top of the workpiece.',
+  ),
+  prevent: L(
+    'Pred každým dlhým presunom stola zdvihni vreteník; na skutočnom stroji sa používa poloha v súradniciach stroja (M91). Pri päťosom stole kontroluj nielen obrobok, ale aj domčeky a sklopenú dosku.',
+    'Before every long table move, retract the headstock; a real machine uses a position in machine coordinates (M91). With a 5-axis table check not only the workpiece but also the housings and the tilted plate.',
+  ),
+});
+
 // úlohy s hodnotením (kontroly a pripravené programy v cncTasks.js)
 const CNC_TASKS = (samples) =>
   [
@@ -174,18 +205,21 @@ const CNC_TASKS = (samples) =>
 
 const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 
-// Spoločné CNC jadro pre Hermle aj Röders. Geometriu stroja dodá createModel (každý stroj vo vlastnom chunku).
+// Spoločné CNC jadro pre Hermle, Röders aj MAS MCV. Geometriu stroja dodá createModel (každý stroj vo vlastnom chunku).
 function CncCore({ onBack, model, setModel, text, setText, tools, setTools, progId, setProgId, createModel, params }) {
   const rxu = model === RXU.id,
-    MC = rxu ? RXU : MODELS[model] || MODELS.c32;
-  const brand = rxu ? 'Röders' : 'Hermle',
-    controller = rxu ? 'RMS6' : 'HEIDENHAIN · TNC 640';
+    mcv = model === MCV.id,
+    hermle = !rxu && !mcv,
+    MC = rxu ? RXU : mcv ? MCV : MODELS[model] || MODELS.c32;
+  const brand = rxu ? 'Röders' : mcv ? 'MAS' : 'Hermle',
+    controller = rxu ? 'RMS6' : mcv ? MCV.controller : 'HEIDENHAIN · TNC 640',
+    crashSample = mcv ? HOUSING_CRASH : CRASH_SAMPLE;
   const mountRef = useRef(null),
     layerRef = useRef(null),
     tipRef = useRef(null),
     fileRef = useRef(null);
   const init = {
-    door: true,
+    door: model !== MCV.id,
     cabin: true,
     panelAngle: 0,
     panelYaw: 0,
@@ -229,7 +263,23 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
         ...SAMPLES().filter((s) => !['p3', 'ph', 'cx5'].includes(s.id)),
         CRASH_SAMPLE(),
       ]
-    : [...SAMPLES(), CRASH_SAMPLE()];
+    : mcv
+      ? [
+          {
+            id: 'wheel',
+            name: L(
+              'Obežné koleso: 6 lopatiek súvisle v 5 osiach – M128 (Klartext, dlhý)',
+              'Impeller: 6 blades in simultaneous 5-axis – M128 (conversational, long)',
+            ),
+            get text() {
+              return progImpeller();
+            },
+          },
+          // Klartext je domáci jazyk iTNC 530, preto ide pred ISO programami
+          ...SAMPLES().sort((a, b) => (b.id === 'ph') - (a.id === 'ph')),
+          HOUSING_CRASH(),
+        ]
+      : [...SAMPLES(), CRASH_SAMPLE()];
   const [check, setCheck] = useState({
     errors: [],
     warns: [],
@@ -397,7 +447,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
   };
   const installSavedTool = (tool, pocket) => {
     requireStopped();
-    if (rxu) validateRxuTool(tool);
+    validateTool(MC.id, tool);
     setTools((ts) => installTool(ts, tool, pocket, MC.mag));
   };
   const freePocket = Array.from({ length: MC.mag }, (_, i) => i + 1).find((t) => !tools.some((tool) => tool.t === t));
@@ -429,13 +479,13 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
     set('speed', 1);
     if (ctl.current.estop) set('estop', false);
     if (ctl.current.door) set('door', false);
-    const s = CRASH_SAMPLE();
+    const s = crashSample();
     setProgId(s.id);
     setText(s.text);
     apiRef.current.crashDemo?.(s.text);
   };
   const parts = hermleParts();
-  if (!rxu) {
+  if (hermle) {
     const dims = MC.id === 'c42' ? '800 × 800 × 550' : '650 × 650 × 500',
       depth = MC.id === 'c42' ? 630 : 540;
     const axis = parts.find((p) => p.key === 'osi');
@@ -503,6 +553,63 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
         part.name = v[0];
         part.desc = L(v[1], v[2]);
       }
+    }
+  }
+  if (mcv) {
+    const detail = {
+      kabina: [
+        L('Kabína s dvojdielnymi dverami', 'Cabin with two-leaf doors'),
+        L(
+          'Obe červené krídla sa odsunú doľava za biely panel, takže stôl je prístupný spredu aj žeriavom. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.',
+          'Both red leaves slide left behind the white panel, so the table is accessible from the front and by crane. The chip conveyor with its bin and the electrical cabinet are on the right, the column and magazine covers on top.',
+        ),
+      ],
+      lozko: [
+        L('Liatinové lôžko a stĺp (C-konštrukcia)', 'Cast bed and column (C-frame)'),
+        L(
+          'Lôžko, sane, stôl aj stĺp sú odliatky z liatiny, ktorá tlmí chvenie. Stroj váži 13 000 kg.',
+          'The bed, saddle, table and column are iron castings that damp vibration. The machine weighs 13,000 kg.',
+        ),
+      ],
+      osi: [
+        L('Krížový stôl X / Y a vreteník Z', 'X / Y cross table and Z headstock'),
+        L(
+          'Na rozdiel od portálových strojov sa v osiach X (880 mm) a Y (590 mm) pohybuje stôl s obrobkom, vreteno ide len v osi Z (520 mm). Valčekové vedenia, priame odmeriavanie, rýchloposuv 40 m/min.',
+          'Unlike gantry machines, the table with the workpiece moves in X (880 mm) and Y (590 mm) while the spindle only moves in Z (520 mm). Roller guideways, direct measuring, 40 m/min rapid.',
+        ),
+      ],
+      vreteno: [
+        'HSK-A63 · 18 000 ot/min',
+        L(
+          'Vstavaný motor Siemens 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %). Vreteno sa chladí obehom kvapaliny.',
+          'Built-in Siemens motor 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %). The spindle is cooled by circulating liquid.',
+        ),
+      ],
+      stol: [
+        L('Kolíska TTC s otočným stolom Ø520 mm', 'TTC trunnion with Ø520 mm rotary table'),
+        L(
+          'Os A sklápa stôl ±110°, os C ho otáča o 360°. Päť T-drážok 14 mm, nosnosť 400 kg. Domčeky kolísky po stranách sa nesklápajú – vreteno do nich nesmie naraziť.',
+          'The A axis tilts the table ±110°, the C axis rotates it 360°. Five 14 mm T-slots, 400 kg load. The trunnion housings on the sides do not tilt – the spindle must not hit them.',
+        ),
+      ],
+      zasobnik: [
+        L('Zásobník 30 miest s ramenom', '30-pocket magazine with arm'),
+        L(
+          'Miesto v kotúči sa sklopí, dvojité rameno chytí naraz starý aj nový nástroj, vytiahne ich, otočí sa o 180° a zasunie. Výmena trvá 4 s.',
+          'The drum pocket swings down, the double arm grips the old and the new tool at once, pulls them out, turns 180° and inserts them. A change takes 4 s.',
+        ),
+      ],
+      panel: [
+        'HEIDENHAIN iTNC 530',
+        L(
+          'Pult na vlastnom stojane sa natáča na stĺpiku. Obsah obrazovky prepínajú softvérové klávesy pod ňou, funkcie stroja klávesy vpravo. Na boku visí ručné koliesko.',
+          'The console on its own stand swivels on the post. Soft keys below the screen switch its content, keys on the right control the machine. A handwheel hangs on the side.',
+        ),
+      ],
+    };
+    for (const [key, [name, desc]] of Object.entries(detail)) {
+      const part = parts.find((p) => p.key === key);
+      if (part) Object.assign(part, { name, desc });
     }
   }
   const status = ui.unclamped
@@ -627,7 +734,15 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
             'Dvere v ručnom režime otvoríš alebo zatvoríš kliknutím na madlo či ťahaním do strany. Tlačidlo HMI zaistí aktuálnu polohu ramena a panela; ďalším kliknutím ju odistíš.',
             'In manual mode, click a door handle or drag it sideways to open or close the doors. HMI locks the current arm and panel position; click again to unlock.',
           ),
-          ...(!rxu
+          ...(mcv
+            ? [
+                L(
+                  'V osiach X a Y sa pohybuje stôl, nie vreteno: kladné X nástroja znamená, že stôl ide doľava. Sleduj to v pohľade Pracovný priestor.',
+                  'The table moves in X and Y, not the spindle: positive tool X means the table travels left. Watch it in the Working area view.',
+                ),
+              ]
+            : []),
+          ...(hermle
             ? [
                 L(
                   'Zásuvku na triesky vysunieš kliknutím; zastavený vozík vyklopíš kliknutím na jeho vaňu. Servisné dvere na bokoch a vzadu otvoríš kliknutím v ručnom režime. Pred spustením programu ich zatvor; pohyb sa zastaví aj počas ich otvárania.',
@@ -693,11 +808,16 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
           brand={brand}
           controller={controller}
           compactOnly={rxu}
+          variant={mcv ? 'itnc' : 'tnc'}
           onClose={() => setHmiOpen(false)}
         />
       )}
       <aside className="panel">
-        <WorkResume machine={rxu ? 'roeders' : `hermle-${MC.id}`} apiRef={apiRef} skip={!!params?.uloha} />
+        <WorkResume
+          machine={rxu ? 'roeders' : mcv ? 'mcv' : `hermle-${MC.id}`}
+          apiRef={apiRef}
+          skip={!!params?.uloha}
+        />
         <fieldset className="hermle-settings" disabled={ui.unclamped}>
           <div className="sec">
             <p className="sec-title" style={{ letterSpacing: '.14em' }}>
@@ -715,15 +835,20 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                         'QUADROGUIDE · X 800 / Y 855 / Z 500 mm · A ±115° · stôl Ø600 mm (katalógový variant), 800 kg · HSK-A63, 24 000 ot/min, 67 Nm S1 · 24 miest. Výučbové ISO rozhranie pre RMS6; čas výmeny, dynamika rotačných osí a zaťaženie sú odhady.',
                         'QUADROGUIDE · X 800 / Y 855 / Z 500 mm · A ±115° · Ø600 mm table (catalogue variant), 800 kg · HSK-A63, 24,000 rpm, 67 Nm S1 · 24 pockets. Educational ISO interface for RMS6; change time, rotary dynamics and load are estimates.',
                       )
-                    : L(
-                        `5-osé obrábacie centrum: dráhy ${MC.X[1] * 2} × ${MC.Y[1] * 2} × ${MC.nose[1] - MC.nose[0]} mm, otočno-sklopný stôl Ø${MC.table} (A ±130°, C 360°), vreteno ${MC.smax} ot/min HSK-A63, ${MC.pmax} kW, ${MC.mag} miest v zásobníku, Heidenhain TNC 640. Prídavné zariadenia sa zapínajú samostatne nižšie.`,
-                        `5-axis machining centre: travels ${MC.X[1] * 2} × ${MC.Y[1] * 2} × ${MC.nose[1] - MC.nose[0]} mm, swivelling rotary table Ø${MC.table} (A ±130°, C 360°), ${MC.smax} rpm HSK-A63 spindle, ${MC.pmax} kW, ${MC.mag} magazine pockets, Heidenhain TNC 640. Optional equipment can be enabled separately below.`,
-                      )}
+                    : mcv
+                      ? L(
+                          'Zvislé centrum C-konštrukcie: X 880 / Y 590 / Z 520 mm (X a Y stôl, Z vreteník) · kolíska TTC s doskou Ø520 mm, A ±110° (12 ot/min), C 360° (20 ot/min), 400 kg · HSK-A63, 18 000 ot/min, 35 kW, 120 Nm · 30 miest s ramenom, výmena 4 s · iTNC 530 · 13 000 kg. Údaje sú z katalógu KOVOSVIT MAS; výška osi A nad stolom a dynamika sú odhady.',
+                          'Vertical C-frame centre: X 880 / Y 590 / Z 520 mm (X and Y table, Z headstock) · TTC trunnion with Ø520 mm plate, A ±110° (12 rpm), C 360° (20 rpm), 400 kg · HSK-A63, 18,000 rpm, 35 kW, 120 Nm · 30 pockets with arm, 4 s change · iTNC 530 · 13,000 kg. Data from the KOVOSVIT MAS catalogue; A-axis height above the table and dynamics are estimates.',
+                        )
+                      : L(
+                          `5-osé obrábacie centrum: dráhy ${MC.X[1] * 2} × ${MC.Y[1] * 2} × ${MC.nose[1] - MC.nose[0]} mm, otočno-sklopný stôl Ø${MC.table} (A ±130°, C 360°), vreteno ${MC.smax} ot/min HSK-A63, ${MC.pmax} kW, ${MC.mag} miest v zásobníku, Heidenhain TNC 640. Prídavné zariadenia sa zapínajú samostatne nižšie.`,
+                          `5-axis machining centre: travels ${MC.X[1] * 2} × ${MC.Y[1] * 2} × ${MC.nose[1] - MC.nose[0]} mm, swivelling rotary table Ø${MC.table} (A ±130°, C 360°), ${MC.smax} rpm HSK-A63 spindle, ${MC.pmax} kW, ${MC.mag} magazine pockets, Heidenhain TNC 640. Optional equipment can be enabled separately below.`,
+                        )}
                   {MC.approx ? L(' Údaje C 42 U sú orientačné.', ' C 42 U data are approximate.') : ''}
                 </p>
               </SectionInfo>
             </div>
-            {!rxu && (
+            {hermle && (
               <div className="mt-2">
                 <SegRow
                   label={L('Model', 'Model')}
@@ -806,10 +931,12 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 <p className="text-xs muted mb-2">
                   {rxu
                     ? L('Rameno 0–180°.', '0–180° arm swing.')
-                    : L(
-                        'Poloha 0–100 % medzi krajnými polohami pevného ramena.',
-                        'Position 0–100% between the rigid arm endpoints.',
-                      )}{' '}
+                    : mcv
+                      ? L('Pult sa natáča na stĺpiku svojho stojana.', 'The console swivels on the post of its stand.')
+                      : L(
+                          'Poloha 0–100 % medzi krajnými polohami pevného ramena.',
+                          'Position 0–100% between the rigid arm endpoints.',
+                        )}{' '}
                   {L(
                     'Panel sa natočí k operátorovi automaticky. Korekcia umožňuje vlastné natočenie o 360°. V ručnom ovládaní potiahni panel; Shift + potiahnutie otáča iba panel. Dvojklik na displej otvorí HMI cez celé okno.',
                     'The panel automatically faces the operator. Trim allows a full 360° manual adjustment. In manual mode, drag the panel; Shift + drag rotates only the panel. Double-click the display for full-screen HMI.',
@@ -900,7 +1027,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                   options={[
                     [0, L('Obsluha', 'Operator')],
                     [90, L('Bok', 'Side')],
-                    [180, L('Zásobník', 'Magazine')],
+                    ...(mcv ? [] : [[180, L('Zásobník', 'Magazine')]]),
                   ]}
                   onChange={(v) => set('panelAngle', v)}
                 />
@@ -990,7 +1117,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
               </button>
             </div>
           )}
-          {!rxu && (
+          {hermle && (
             <>
               <div className="sec">
                 <div className="section-heading">
@@ -1043,21 +1170,10 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
             onRun={runCrash}
             disabled={tele.run || ui.unclamped}
             hit={progId === 'crash' && tele.alarm?.kind === 'crash'}
-            happens={L(
-              'Program vyfrézuje kapsu a potom ide rýchloposuvom k okraju obrobku, ale programátor zabudol na zdvih v osi Z.',
-              'The program mills a pocket and then moves at rapid towards the edge of the workpiece, but the programmer forgot the Z retract.',
-            )}
-            cause={L(
-              'Pred blokom G0 X42. chýba G0 Z30. – fréza je 4 mm pod povrchom a rýchloposuvom vletela do steny kapsy.',
-              'G0 Z30. is missing before the block G0 X42. – the mill is 4 mm below the surface and hit the pocket wall at rapid.',
-            )}
-            prevent={L(
-              'Pred každým prejazdom G0 v rovine XY zdvihni nástroj nad obrobok. Nový program najprv prejdi po blokoch (Single block) so zníženým rýchloposuvom alebo v grafickej simulácii.',
-              'Lift the tool above the workpiece before every G0 move in the XY plane. Run a new program block by block with reduced rapid, or check it in the graphic simulation first.',
-            )}
+            {...(mcv ? MCV_CRASH() : POCKET_CRASH())}
           />
           <TaskSection
-            machine={rxu ? 'roeders' : 'hermle'}
+            machine={rxu ? 'roeders' : mcv ? 'mcv' : 'hermle'}
             tasks={tasks}
             apiRef={apiRef}
             params={params}
