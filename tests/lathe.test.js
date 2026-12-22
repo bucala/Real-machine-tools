@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { latheChecks, profileInfo, threadDepth, threadRadius } from '../src/machines/latheMath';
 
 // rovnaké konštanty ako v sústruhu: obrobok začína v skľučovadle (x0), čelo čeľustí je nula osi Z
-const W_N = 340,
+const W_N = 6800,
   x0 = -4.2,
   jaw = -3.45;
 const blank = (D, len) => {

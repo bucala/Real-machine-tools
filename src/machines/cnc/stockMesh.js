@@ -2,6 +2,7 @@
 // posiela zlúčený po 2 × 2 × 2 blokoch – osemkrát menej vykreslení, pričom pri zmene jedného bloku sa
 // len skopírujú už spočítané polia susedných blokov (bez nového výpočtu povrchu).
 import * as THREE from 'three';
+import { sleeveArrays, tappedSleeve } from '../../core/thread';
 
 export function createStockMesh({
   group,
@@ -15,7 +16,9 @@ export function createStockMesh({
   const data = new Map(), // id bloku → { pos, nor, raw, idx }
     supers = new Map(), // kľúč skupiny blokov → Mesh
     members = new Map(); // kľúč → Set id blokov
-  let mat = material,
+  const threads = []; // siete vyrezaných závitov (core/thread.js)
+  let source = stock,
+    mat = material,
     dims = stock.chunks;
   const keyOf = (id) => {
     const [cx, cy] = dims,
@@ -100,6 +103,30 @@ export function createStockMesh({
       dirty.add(key);
     }
     dirty.forEach(rebuild);
+    const list = source.threads;
+    while (threads.length > list.length) dropThread();
+    while (threads.length < list.length) addThread(list[threads.length]);
+  };
+  const dropThread = () => {
+    const me = threads.pop();
+    group.remove(me);
+    me.geometry.dispose();
+  };
+  const addThread = (t) => {
+    // dno drážky o 0,03 mm pred stenou diery, aby sa plochy v zobrazení neprekrývali
+    const { pos, nor } = sleeveArrays(tappedSleeve({ ...t, d: t.d - 0.06 })),
+      geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    if (color) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.length), 3));
+    if (color) for (let i = 0, c = color()[1]; i < pos.length; i++) geo.attributes.color.array[i] = c[i % 3];
+    geo.setIndex([...Array(pos.length / 3).keys()]);
+    const me = new THREE.Mesh(geo, mat);
+    me.receiveShadow = true;
+    me.userData.part = part;
+    me.userData.noMerge = true;
+    group.add(me);
+    threads.push(me);
   };
   const clear = () => {
     supers.forEach((me) => {
@@ -107,16 +134,18 @@ export function createStockMesh({
       me.geometry.dispose();
     });
     supers.clear();
+    while (threads.length) dropThread();
     members.clear();
     data.clear();
   };
   return {
     apply,
     clear,
-    meshes: () => [...supers.values()],
+    meshes: () => [...supers.values(), ...threads],
     // nový polotovar (iné rozmery bloku) alebo nový materiál
     reset: (nextStock, nextMaterial = mat) => {
       clear();
+      source = nextStock;
       dims = nextStock.chunks;
       mat = nextMaterial;
     },

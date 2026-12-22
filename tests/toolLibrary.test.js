@@ -51,7 +51,7 @@ describe('Portable CNC tool cabinet', () => {
     const map = new Map(),
       storage = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
     const seeded = readCabinet(storage, defaultTools());
-    expect(seeded).toHaveLength(10);
+    expect(seeded).toHaveLength(13);
     expect(map.size).toBe(0);
     const loaded = loadCabinet(storage, defaultTools());
     expect(loadCabinet(storage, defaultTools())).toEqual(loaded);
@@ -59,11 +59,11 @@ describe('Portable CNC tool cabinet', () => {
     expect(readCabinet(storage, defaultTools())).toEqual(seeded);
     const original = tools(),
       next = installTool(original, seeded[2], 12, 36);
-    expect(original).toHaveLength(10);
+    expect(original).toHaveLength(13);
     expect(next.find((t) => t.t === 12).d).toBe(10);
     expect(next.find((t) => t.t === 12).libraryId).toBe(seeded[2].id);
     expect(readCabinet(storage, defaultTools())).toEqual(seeded);
-    expect(installTool(original, seeded[2], 1, 36)).toHaveLength(10);
+    expect(installTool(original, seeded[2], 1, 36)).toHaveLength(13);
     expect(() => installTool(original, seeded[2], 37, 36)).toThrow();
     storage.setItem(LIBRARY_KEY, 'broken');
     expect(() => readCabinet(storage, defaultTools())).toThrow();
@@ -90,7 +90,7 @@ describe('NC tool detection / PowerMill postprocessor exchange', () => {
   it('roundtrips installed metadata exactly, including drill angles', () => {
     const original = tools(),
       rows = detectNcTools(encodeToolComments(original));
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(13);
     rows.forEach((r, i) => {
       expect(r.missing).toEqual([]);
       expect(r.conflicts).toEqual([]);

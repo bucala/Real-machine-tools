@@ -13,8 +13,8 @@ export const MILL = {
   X0: -4,
   Y0: 0,
   H0: 4.2, // nulové polohy: posun stola, stred saní, výška stola
-  CELL: 1.2,
-  MAXV: 40000, // bunka výškovej mapy v mm, najviac vrcholov siete
+  CELL: 0.8,
+  MAXV: 60000, // bunka výškovej mapy v mm, najviac vrcholov siete
 };
 export const MILL_SPEEDS = [40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000]; // 3 × 6
 export const MILL_FEEDS = [19, 24, 30, 37.5, 47.5, 60, 75, 95, 118, 150, 190, 235, 300, 375, 475, 600, 750, 950]; // 3 × 6, mm/min

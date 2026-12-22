@@ -142,7 +142,7 @@ export function createClassicScene({
       const why = m.canInspect?.();
       if (why) throw new Error(why);
       m.prepareInspect?.();
-      return exportStep(m.workObj());
+      return m.exportStep?.() || exportStep(m.workObj());
     };
   insp.goView('celok', true);
   // zlúčenie statických sietí, menej vrhačov tieňa a jednoduchšie malé valce (?noopt vypne); čo sa hýbe, sa naučí za behu

@@ -3,7 +3,12 @@ import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { L, LL } from '../core/i18n';
 import { approach, clamp } from '../core/util';
+import { beaconState, createBeacon } from '../core/beacon';
+import { createCrash } from '../core/crash';
+import { shaftBrep, shaftFeatures, shaftMesh } from '../core/shaftModel';
+import { exportExactStep } from '../core/step';
 import { createParticles } from '../core/particles';
+import { CrashDemo } from '../ui/crashDemo';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { SectionInfo } from '../ui/sectionInfo';
 import { WorkAreaButton } from '../ui/workAreaWindow';
@@ -25,7 +30,15 @@ import {
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { IM, MAZAK_ORANGE, buildIntegrex, m2w } from './precision/integrexModel';
-import { BLANKS, MATERIAL, PROGRAMS, createIntegrex, integrexChecks, measurePart } from './precision/integrexProcess';
+import {
+  BLANKS,
+  CRASHES,
+  MATERIAL,
+  PROGRAMS,
+  createIntegrex,
+  integrexChecks,
+  measurePart,
+} from './precision/integrexProcess';
 import { downloadText } from '../core/download';
 
 // =====================================================================
@@ -258,6 +271,14 @@ const ALARMS = () => ({
     'The spindle is in C-axis mode – switch it off with M202.',
   ),
   cnotmode: L('Polohovanie osi C bez režimu M200.', 'C-axis positioning without M200 mode.'),
+  headpart: L(
+    'Kolízia: držiak nástroja alebo frézovacia hlava narazila do obrobku.',
+    'Collision: the tool holder or the milling head hit the workpiece.',
+  ),
+  headchuck: L(
+    'Kolízia: držiak nástroja alebo frézovacia hlava narazila do skľučovadla.',
+    'Collision: the tool holder or the milling head hit the chuck.',
+  ),
   chuck1: L('Kolízia nástroja so skľučovadlom hlavného vretena.', 'Tool collision with the main spindle chuck.'),
   chuck2: L('Kolízia nástroja so skľučovadlom druhého vretena.', 'Tool collision with the second spindle chuck.'),
   limit: L('Koncový spínač – cieľ mimo zdvihu osí.', 'Travel limit – target outside the axis strokes.'),
@@ -499,6 +520,23 @@ function IntegrexSimulator({ onBack, params }) {
               `B ${tele.pos.b.toFixed(1)}°`,
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={running}
+            hit={ui.prog === 'kolizia' && CRASHES.includes(tele.alarm)}
+            happens={L(
+              'Program O3000 vŕta diery v prírube hotového hriadeľa. Vrták T08 je v krátkom držiaku, takže sa k prírube dostane len tak, že hlava príde až k čelu hriadeľa.',
+              'Program O3000 drills holes in the flange of a finished shaft. Drill T08 sits in a short holder, so it can reach the flange only if the head comes right up to the end face of the shaft.',
+            )}
+            cause={L(
+              'Vrták s držiakom má vyloženie 230 mm, čap pred prírubou je dlhý 360 mm – držiak a hlava už nemajú kam ísť.',
+              'The drill with its holder reaches 230 mm, the journal in front of the flange is 360 mm long – the holder and head have nowhere to go.',
+            )}
+            prevent={L(
+              'V programe prepíš T08 na T07 (predĺžený štíhly držiak, vyloženie 500 mm) a pred spustením porovnaj vyloženie nástroja s hĺbkou, do ktorej má dosiahnuť. O1000 ho už používa.',
+              'Change T08 to T07 in the program (extended slim holder, 500 mm reach) and compare the tool reach with the required depth before starting. O1000 already uses it.',
+            )}
           />
           <TaskSection
             machine="integrex"
@@ -1041,91 +1079,69 @@ function drawSmoothAi(g, W, H, d) {
 }
 
 // ---------- obrobok: valcové pole polomerov → sieť ----------
-function createStockView(parent, mat, holeMat) {
-  let geo = null,
-    mesh = null,
+// Presné prvky (core/shaftModel.js); keď sa rozpracovaný tvar nedá zapísať prvkami, kreslí sa pole polomerov
+// v riadkoch, kde sa profil mení.
+function createStockView(parent, mat) {
+  let mesh = null,
     part = null,
-    rev = -1,
-    holes = null;
-  const mtx = new THREE.Matrix4(),
-    q = new THREE.Quaternion(),
-    sc = new THREE.Vector3(),
-    ps = new THREE.Vector3();
-  const xAxis = new THREE.Euler(0, 0, 0);
-  const build = (P) => {
-    if (mesh) {
-      parent.remove(mesh);
-      geo.dispose();
-    }
-    const J = P.ns + 2,
-      K = P.NT + 1;
-    geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(J * K * 3), 3));
-    const idx = [];
-    for (let j = 0; j < J - 1; j++)
-      for (let k = 0; k < P.NT; k++) {
-        const a = j * K + k,
-          b = a + K;
-        idx.push(a, b, a + 1, b, b + 1, a + 1);
-      }
-    geo.setIndex(idx);
-    mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.userData.noMerge = true;
-    mesh.frustumCulled = false;
-    parent.add(mesh);
-    part = P;
     rev = -1;
-    P.dirty = [0, P.ns - 1];
+  const raw = (P) => {
+    const j0 = Math.max(0, Math.round((P.faceA - P.blank.s0) / P.ds)),
+      j1 = Math.min(P.ns - 1, Math.round((P.faceB - P.blank.s0) / P.ds)),
+      rows = new Set([j0, j1]);
+    for (let j = j0 + 1, last = j0; j <= j1; j++)
+      if (Math.abs(P.rmax[j] - P.rmax[last]) > 0.05 || j - last >= 60) (rows.add(j - 1), rows.add(j), (last = j));
+    for (const h of P.holes)
+      if (h.radial) for (let x = -h.d; x <= h.d; x++) rows.add(Math.round((h.s + x - P.blank.s0) / P.ds));
+    for (const h of P.slots)
+      for (let x = h.s0 - h.d; x <= h.s1 + h.d; x += 2) rows.add(Math.round((x - P.blank.s0) / P.ds));
+    const js = [...rows].filter((j) => j >= j0 && j <= j1).sort((a, b) => a - b),
+      K = P.NT + 1,
+      pos = [],
+      idx = [];
+    [js[0], ...js, js.at(-1)].forEach((j, q, all) => {
+      const pad = !q || q === all.length - 1;
+      for (let k = 0; k < K; k++) {
+        const r = pad ? 0 : P.R[j * P.NT + (k % P.NT)] / 100,
+          th = (k / P.NT) * Math.PI * 2,
+          i = q * K + k;
+        pos.push(-(P.blank.s0 + j * P.ds) / 100, r * Math.cos(th), r * Math.sin(th));
+        if (q < all.length - 1 && k < P.NT) idx.push(i, i + K, i + 1, i + K, i + K + 1, i + 1);
+      }
+    });
+    return { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
   };
   const update = (P) => {
-    if (P !== part) build(P);
-    if (P.rev === rev) return false;
+    if (P === part && P.rev === rev) return false;
+    part = P;
     rev = P.rev;
-    const pos = geo.attributes.position.array,
-      K = P.NT + 1;
-    const [d0, d1] = P.dirty || [0, P.ns - 1];
-    const s0 = P.blank.s0;
-    for (let j = Math.max(-1, d0 - 1); j <= Math.min(P.ns, d1 + 1); j++) {
-      const jj = clamp(j, 0, P.ns - 1),
-        s = s0 + jj * P.ds;
-      const pad = j < 0 || j >= P.ns;
-      for (let k = 0; k <= P.NT; k++) {
-        const r = pad ? 0 : P.R[jj * P.NT + (k % P.NT)] / 100,
-          th = (k / P.NT) * Math.PI * 2;
-        const o = ((j + 1) * K + k) * 3;
-        pos[o] = -s / 100;
-        pos[o + 1] = r * Math.cos(th);
-        pos[o + 2] = r * Math.sin(th);
-      }
+    const F = shaftFeatures(P),
+      g = F ? shaftMesh(F, P.faceA) : raw(P);
+    if (!mesh) {
+      mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.noMerge = true;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
     }
-    P.dirty = null;
-    geo.attributes.position.needsUpdate = true;
-    geo.computeVertexNormals();
+    mesh.geometry.dispose();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+    if (g.nor) geo.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3));
+    else geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    // axiálne diery
-    if (!holes) {
-      holes = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 18).rotateZ(Math.PI / 2), holeMat, 24);
-      holes.userData.noMerge = true;
-      holes.frustumCulled = false;
-      parent.add(holes);
-    }
-    const ax = P.holes.filter((h) => !h.radial);
-    holes.count = Math.min(24, ax.length);
-    ax.slice(0, 24).forEach((h, i) => {
-      const r = h.d / 200,
-        len = (h.s1 - h.s0) / 100 + 0.008;
-      ps.set(-(h.s0 + h.s1) / 200, (h.rho / 100) * Math.cos(h.theta), (h.rho / 100) * Math.sin(h.theta));
-      sc.set(len, r, r);
-      q.setFromEuler(xAxis);
-      mtx.compose(ps, q, sc);
-      holes.setMatrixAt(i, mtx);
-    });
-    holes.instanceMatrix.needsUpdate = true;
+    mesh.geometry = geo;
     return true;
   };
-  return { update, mesh: () => mesh };
+  // presný STEP; null = tvar sa nedá zapísať prvkami a vyvezie sa sieť
+  const step = () => {
+    const F = part && shaftFeatures(part),
+      model = F && shaftBrep(F);
+    return model ? exportExactStep(model, { description: 'Machined steel shaft' }) : null;
+  };
+  return { update, step, mesh: () => mesh };
 }
 
 function buildIntegrexScene(x) {
@@ -1137,8 +1153,7 @@ function buildIntegrexScene(x) {
   cnc.S.ovr = 1;
   Object.assign(st, { doorU: c.door ? 1 : 0, rot: [0, 0], toolRot: 0, lastTool: null, chipT: 0, scrT: 0, meshT: 0 });
   const partMat = new THREE.MeshStandardMaterial({ color: 0xbfc4c8, roughness: 0.3, metalness: 0.85 });
-  const holeMat = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.8, metalness: 0.1 });
-  const stock = createStockView(model.partG, partMat, holeMat);
+  const stock = createStockView(model.partG, partMat);
   // triesky
   const chips = createParticles(
     x.scene,
@@ -1147,6 +1162,8 @@ function buildIntegrexScene(x) {
     260,
     false,
   );
+  const beacon = createBeacon({ red: model.lamps[0], yellow: model.lamps[1], green: model.lamps[2] });
+  const crash = createCrash(x.scene, { scale: 1.3 });
   const running = () => cnc.S.phase === 'run';
   const toolLen = () => (IM.NOSE + (cnc.S.tool?.len || 150)) / 100;
   // displej SmoothAi
@@ -1221,6 +1238,22 @@ function buildIntegrexScene(x) {
         cnc.newPart(p.blank);
       }
     },
+    // ukážka kolízie: pripraví stroj, upne predsústružený hriadeľ a spustí O3000
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) act.reset();
+      cnc.reset();
+      push('power', true);
+      cnc.S.power = true;
+      push('door', false);
+      cnc.setDoor(false);
+      act.prog('kolizia');
+      cnc.newPart(progById('kolizia').blank);
+      push('ts', 1);
+      st.demoView = true;
+      apiRef.current.view?.('priestor');
+      act.start();
+    },
     loadProg: () => {
       if (running()) return;
       const errs = cnc.load({ id: c.prog, text: c.text });
@@ -1280,10 +1313,10 @@ function buildIntegrexScene(x) {
         P = S.part;
       const zp = P ? (S.sel === 1 ? P.z0 - P.blank.len - S.pos.z : S.pos.z - P.z0) : S.pos.z;
       const profile = [];
-      if (P) for (let j = 0; j < P.ns; j += 10) profile.push([P.z0 - cnc.sOfCol(j), P.rmax[j]]);
+      if (P) for (let j = 0; j < P.ns; j += 50) profile.push([P.z0 - cnc.sOfCol(j), P.rmax[j]]);
       const T = S.tool;
       drawSmoothAi(g, 600, 800, {
-        prog: S.prog ? `O${S.prog.id === 'cap' ? '2000' : '1000'}` : '----',
+        prog: S.prog ? `O${{ cap: 2000, kolizia: 3000 }[S.prog.id] || 1000}` : '----',
         mode: S.sel ? 'SP2 G55' : 'SP1 G54',
         phase: S.phase,
         status: { idle: 'READY', run: 'AUTO RUN', hold: 'FEED HOLD', stop: 'M0 STOP', done: 'M30' }[S.phase],
@@ -1435,7 +1468,9 @@ function buildIntegrexScene(x) {
   });
   // Pozrieť obrobok: pri stojacom stroji
   const inspect = {
+    cnc,
     workObj: () => model.partG,
+    exportStep: () => stock.step(),
     workSpot: () => v3(-2, 15, 16),
     canInspect: () =>
       running() || cnc.S.phase === 'hold'
@@ -1529,9 +1564,26 @@ function buildIntegrexScene(x) {
     }
     chips.update(dt, () => IM.OPY0 + 0.05);
     // signálny stĺpik a tlačidlá
-    model.lamps[0].material.emissive?.setHex(S.alarm || c.estop ? 0xff2a1a : 0);
-    model.lamps[1].material.emissive?.setHex(!S.alarm && ['hold', 'stop', 'done'].includes(S.phase) ? 0xffc21a : 0);
-    model.lamps[2].material.emissive?.setHex(running() ? 0x2aff5a : 0);
+    beacon.set(
+      beaconState({
+        power: c.power,
+        alarm: !!S.alarm || c.estop,
+        run: running(),
+        wait: ['hold', 'stop'].includes(S.phase),
+        done: S.phase === 'done',
+      }),
+      dt,
+    );
+    // náraz: iskry a značka v mieste dotyku
+    if ((S.crash?.n || 0) !== (st.crashN || 0)) {
+      st.crashN = S.crash?.n || 0;
+      if (S.crash?.at) {
+        crash.bang(v3(...m2w(...S.crash.at)));
+        if (st.demoView) apiRef.current.view?.('hlava');
+        st.demoView = false;
+      } else crash.clear();
+    }
+    crash.update(dt);
     model.estop.position.z = c.estop ? -0.06 : 0;
     model.mainKnob.rotation.z = c.power ? -Math.PI / 2 : 0;
     if (scr && t - st.scrT > 0.25) {

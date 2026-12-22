@@ -650,7 +650,7 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
       hf.dispose();
     }
     const R = wk.WZ / 2;
-    // rozlíšenie podľa rozmeru kusu: ~1,2 mm na bunku, pri veľkom kuse hrubšie, aby sieť nemala viac ako MAXV vrcholov
+    // rozlíšenie podľa rozmeru kusu: ~0,8 mm na bunku, pri veľkom kuse hrubšie, aby sieť nemala viac ako MAXV vrcholov
     const k = Math.max(1, Math.sqrt((((wk.WX * 100) / MILL.CELL) * ((wk.WZ * 100) / MILL.CELL)) / MILL.MAXV));
     const NX = Math.max(40, Math.round((wk.WX * 100) / MILL.CELL / k)),
       NZ = Math.max(20, Math.round((wk.WZ * 100) / MILL.CELL / k));
@@ -698,8 +698,8 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
     } else G.obrobok = hf.mesh;
   };
   makeWork();
-  const eachIn = (rx, rz, r, fn, write) =>
-    (write ? hf.cutRect : hf.eachRect)(rx - r, rx + r, rz - r, rz + r, (k, x, z) => {
+  const eachIn = (rx, rz, r, fn) =>
+    hf.eachRect(rx - r, rx + r, rz - r, rz + r, (k, x, z) => {
       const d2 = (x - rx) * (x - rx) + (z - rz) * (z - rz);
       if (d2 <= r * r) fn(k, d2);
     });
@@ -713,23 +713,20 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
     });
     return p;
   };
-  const cut = (rx, rz, wy, tl) => {
-    let removed = 0;
-    eachIn(
-      rx,
-      rz - wzc(),
-      tl.r,
-      (k, d2) => {
-        const lim = Math.max(0, limOf(tl, wy, d2));
-        if (hf.hgt[k] > lim + 1e-4) {
-          removed += hf.hgt[k] - lim;
-          hf.hgt[k] = lim;
-          hf.mask[k] = 1;
-        }
+  const cut = (rx, rz0, wy, tl) => {
+    const rz = rz0 - wzc(),
+      r = tl.r;
+    return hf.cut(
+      rx - r,
+      rx + r,
+      rz - r,
+      rz + r,
+      (x, z) => {
+        const d2 = (x - rx) * (x - rx) + (z - rz) * (z - rz);
+        return d2 <= r * r ? limOf(tl, wy, d2) : Infinity;
       },
-      true,
+      1e-4,
     );
-    return removed;
   };
   // tyč: fréza s rovným čelom vo výške ry nad stolom, os tyče DIV.AY nad stolom (guľovú frézu berieme ako rovnú)
   const penAt = (rx, rz, ry, tl, phi = st.phi) =>
@@ -921,7 +918,15 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
       );
       return null;
     }
-    return { v: 1, wk: { ...wk }, NX: hf.NX, NZ: hf.NZ, hgt: toB64(hf.hgt), mask: toB64(hf.mask) };
+    return {
+      v: 1,
+      wk: { ...wk },
+      NX: hf.NX,
+      NZ: hf.NZ,
+      hgt: toB64(hf.hgt),
+      mask: toB64(hf.mask),
+      walls: toB64(hf.walls),
+    };
   };
   apiRef.current.load = (r) => {
     if (!r || r.v !== 1 || !r.wk) return false;
@@ -938,6 +943,7 @@ export function createMillScene({ apiRef, ctl, layerRef, mountRef, setTele, setU
     if (hf.NX !== r.NX || hf.NZ !== r.NZ) return false;
     hf.hgt.set(fromB64(r.hgt, Float32Array));
     hf.mask.set(fromB64(r.mask, Uint8Array));
+    if (r.walls) hf.walls.set(fromB64(r.walls, Float32Array));
     hf.rebuild(true);
     return true;
   };

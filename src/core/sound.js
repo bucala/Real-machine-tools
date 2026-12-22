@@ -190,4 +190,39 @@ function createSound(kind) {
 }
 const TAU_ = Math.PI * 2;
 
-export { createSound, setSoundOn };
+// náraz pri kolízii: tupý úder a kovové zazvonenie, ktoré doznie
+const playCrash = (power = 1) => {
+  if (!PREFS.sound || !ensure() || ctx.state !== 'running') return;
+  const t0 = ctx.currentTime,
+    env = (peak, tail) => {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(peak * power, t0);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + tail);
+      g.connect(master);
+      return g;
+    };
+  const n = ctx.createBufferSource(),
+    lp = ctx.createBiquadFilter();
+  n.buffer = noiseBuf;
+  lp.type = 'lowpass';
+  lp.frequency.value = 900;
+  n.connect(lp);
+  lp.connect(env(0.9, 0.28));
+  n.start(t0);
+  n.stop(t0 + 0.3);
+  for (const [f, peak, tail] of [
+    [74, 0.7, 0.35],
+    [523, 0.16, 0.9],
+    [1187, 0.12, 0.7],
+    [2093, 0.07, 0.5],
+    [3340, 0.04, 0.35],
+  ]) {
+    const o = ctx.createOscillator();
+    o.frequency.value = f;
+    o.connect(env(peak, tail));
+    o.start(t0);
+    o.stop(t0 + tail);
+  }
+};
+
+export { createSound, playCrash, setSoundOn };

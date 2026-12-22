@@ -127,10 +127,26 @@ const progKuzel = () =>
     'M81',
     'M30',
   ].join('\n');
+// ukážka kolízie: tryska nastavená pre dosku hrubú 25 mm, upnutá je doska 40 mm
+const progCrash = () =>
+  [
+    '%',
+    'O6009 (UKAZKA KOLIZIE - ZLA HRUBKA DOSKY)',
+    'G90 G92 X0 Y0 (STRED OTVORU)',
+    'G0 Z25.1 (TRYSKA PRE DOSKU 25 MM, UPNUTA JE 40 MM)',
+    'M80 (NAPUSTIT NADRZ)',
+    'M20 (NAVLIECT DROT)',
+    'E1 (HLAVNY REZ)',
+    ...contour(),
+    'M60',
+    'M81',
+    'M30',
+  ].join('\n');
 export const PROGRAMS = () => [
   { id: 'strih', o: 'O6001', sk: '1 rez', en: '1 cut', text: progStrih },
   { id: 'presnost', o: 'O6002', sk: '3 rezy', en: '3 cuts', text: progPresnost },
   { id: 'kuzel', o: 'O6003', sk: 'Kužeľ 1,5°', en: 'Taper 1.5°', text: progKuzel },
+  { id: 'kolizia', o: 'O6009', sk: 'Ukážka kolízie', en: 'Collision example', text: progCrash },
 ];
 
 // ---------- parser ----------
@@ -600,6 +616,11 @@ export function createCutF({ seed = 11 } = {}) {
       if (Math.abs(d) <= st) {
         S.pos.z = S.zMove;
         S.zMove = null;
+        if (S.zHit) {
+          S.zHit = false;
+          alarm('zcrash');
+          return 0;
+        }
         return dt - Math.abs(d) / (CUTF.rapid / 60);
       }
       S.pos.z += Math.sign(d) * st;
@@ -685,8 +706,11 @@ export function createCutF({ seed = 11 } = {}) {
         return 0;
       }
       if (o.z < H() + 0.05 && overPlate()) {
-        alarm('zcrash');
-        return 0;
+        // tryska sa zastaví až na hornej ploche dosky
+        S.zMove = H();
+        S.zHit = true;
+        S.ip++;
+        return dt;
       }
       S.zMove = o.z;
       S.ip++;
@@ -754,6 +778,7 @@ export function createCutF({ seed = 11 } = {}) {
       S.run = null;
       S.pass = null;
       S.zMove = null;
+      S.zHit = false;
     }
     S.gen = S.cutting = false;
     S.speed = 0;

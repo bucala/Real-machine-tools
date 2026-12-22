@@ -648,17 +648,8 @@ function ShaperSimulator({ onBack, params }) {
       return m;
     };
     const cut = (x0, x1, rz, ry) => {
-      let rem = 0;
       const T = tool();
-      hf.cutRect(x0, x1, rz - 0.2, rz + 0.2, (k, x, z) => {
-        const lim = Math.max(0, ry + toolLift(T, (z - rz) * 100) / 100);
-        if (hf.hgt[k] > lim + 1e-7) {
-          rem += hf.hgt[k] - lim;
-          hf.hgt[k] = lim;
-          hf.mask[k] = 1;
-        }
-      });
-      return rem;
+      return hf.cut(x0, x1, rz - 0.2, rz + 0.2, (x, z) => ry + toolLift(T, (z - rz) * 100) / 100);
     };
     // čeľuste zveráka: nôž pod hornou hranou čeľustí v ich priečnom pásme
     const hitsJaw = (rx, rz, ry) =>
@@ -710,7 +701,15 @@ function ShaperSimulator({ onBack, params }) {
     apiRef.current.save = () =>
       c.unclamped
         ? null
-        : { v: 1, wk: { L: wk.L, W: wk.W, H: wk.H }, NX: hf.NX, NZ: hf.NZ, hgt: toB64(hf.hgt), mask: toB64(hf.mask) };
+        : {
+            v: 1,
+            wk: { L: wk.L, W: wk.W, H: wk.H },
+            NX: hf.NX,
+            NZ: hf.NZ,
+            hgt: toB64(hf.hgt),
+            mask: toB64(hf.mask),
+            walls: toB64(hf.walls),
+          };
     apiRef.current.load = (r) => {
       if (!r || r.v !== 1) return false;
       push('bL', Math.round(r.wk.L * 100));
@@ -720,6 +719,7 @@ function ShaperSimulator({ onBack, params }) {
       if (hf.NX !== r.NX || hf.NZ !== r.NZ) return false;
       hf.hgt.set(fromB64(r.hgt, Float32Array));
       hf.mask.set(fromB64(r.mask, Uint8Array));
+      if (r.walls) hf.walls.set(fromB64(r.walls, Float32Array));
       hf.rebuild(true);
       return true;
     };

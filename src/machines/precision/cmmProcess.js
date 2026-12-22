@@ -634,6 +634,29 @@ export function createCmm() {
       S.phase = 'run';
       return null;
     },
+    // ukážka kolízie: prejazd k obrobku bez bezpečnej výšky (plán bez Clearance Planes)
+    runCrash: () => {
+      const why = ready() || (S.part ? null : 'part');
+      if (why) return (S.alarm = why);
+      S.alarm = null;
+      S.plan = null;
+      S.crashRun = true;
+      const P = PARTS[S.part.kind],
+        c0 =
+          S.part.kind === 'teleso'
+            ? [P.corner[0] + P.size[0] / 2 + S.part.pose.dx, P.corner[1] + P.size[1] / 2 + S.part.pose.dy]
+            : [P.center[0] + S.part.pose.dx, P.center[1] + S.part.pose.dy],
+        x0 = Math.max(20, c0[0] - 230),
+        z0 = S.part.kind === 'teleso' ? P.size[2] * 0.6 : (P.face[0] + P.face[1]) / 2;
+      S.seg = [
+        { to: [x0, c0[1], Math.max(S.tip[2], 180)], v: PRISMO.vPos },
+        { to: [x0, c0[1], z0], v: PRISMO.vPos },
+        { to: [c0[0], c0[1], z0], v: PRISMO.vPos },
+      ];
+      S.si = 0;
+      S.phase = 'run';
+      return null;
+    },
     hold: () => {
       if (S.phase === 'run' || S.phase === 'home') S.phase = 'hold';
     },
@@ -642,7 +665,7 @@ export function createCmm() {
     },
     reset: () => {
       S.alarm = null;
-      S.collide = false;
+      S.collide = S.crashRun = false;
       if (S.phase === 'hold') {
         S.phase = 'idle';
         S.seg = [];
@@ -687,6 +710,16 @@ export function createCmm() {
           const k = step / d;
           S.tip = S.tip.map((x, i) => x + (g.to[i] - x) * k);
           left = 0;
+          if (S.crashRun && collides(S.part, S.tip)) {
+            // presné miesto dotyku: späť po dráhe, kým sa snímač ešte nedotýka
+            const back = [0, 1, 2].map((i) => (S.tip[i] - g.to[i]) / Math.max(1e-6, d - step));
+            for (let i = 0; i < 4000 && collides(S.part, S.tip); i++) S.tip = S.tip.map((x, a) => x + back[a] * 0.05);
+            S.collide = true;
+            S.alarm = 'collision';
+            S.phase = 'hold';
+            S.seg = [];
+            return;
+          }
         }
       }
       if (S.si >= S.seg.length) {

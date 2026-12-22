@@ -731,6 +731,23 @@ export function buildPrismo({ kit, det, M, grp }) {
   display.userData.noMerge = true;
   rbox(desk, -1.2, 0.6, 7.45, 7.5, 0.15, 0.6, M.black, 0.02); // klávesnica
   rbox(desk, 0.9, 1.15, 7.45, 7.52, 0.25, 0.55, M.black, 0.04); // myš
+  // stavový maják riadenia C99m na zadnej hrane stola
+  const sig = sub(desk);
+  sig.position.set(2.05, 7.45, -0.85);
+  cylY(sig, 0.17, 0.19, 0, 0.08, 0, 0, P.anodDark, 24);
+  cylY(sig, 0.045, 0.045, 0.08, 1.5, 0, 0, P.brushed, 16);
+  const lamps = Object.fromEntries(
+    [
+      ['green', 0x14501f],
+      ['yellow', 0x7a6510],
+      ['red', 0x6a1410],
+    ].map(([k, color], i) => {
+      cylY(sig, 0.135, 0.135, 1.5 + i * 0.3, 1.53 + i * 0.3, 0, 0, P.anodDark, 24);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.02 });
+      return [k, cylY(sig, 0.125, 0.125, 1.53 + i * 0.3, 1.8 + i * 0.3, 0, 0, mat, 24)];
+    }),
+  );
+  cylY(sig, 0.135, 0.1, 2.4, 2.47, 0, 0, P.anodDark, 24);
   cable(base, [
     [HX1, 2.0, -2.0],
     [9.0, 0.06, -1.0],
@@ -756,6 +773,7 @@ export function buildPrismo({ kit, det, M, grp }) {
     parts,
     sphere,
     display,
+    lamps,
     // poloha stredu guľôčky v súradniciach stola (mm)
     setTip: (x, y, z) => {
       const [wx2, wy2, wz2] = t2w(x, y, z);

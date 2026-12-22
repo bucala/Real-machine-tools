@@ -4,6 +4,7 @@ import { L as tx } from '../../core/i18n';
 // preťaženie vretena), úberová rýchlosť a zaťaženie vretena. Bez three.js – testované v tests/cnc.test.js.
 import { MACH, add, len, mul, sub, toTable, toolAxisT } from './kin';
 import { moveTime, poseAt } from './motion';
+import { probeBore, tapProblem } from './tapping';
 
 export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h: 50 }, kc = 800, mach = MACH }) {
   const MC = mach,
@@ -39,7 +40,7 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
   const L = () => (tool(S.T) ? tool(S.T).l : 0);
   // kontroly jednej polohy a úber
   let sinceCheck = 0;
-  const stamp = (p, rapid, ds) => {
+  const stamp = (p, rapid, ds, from = null) => {
     const t = tool(S.T),
       nose = p.m[2] + L();
     if (p.m[0] < MC.X[0] - 0.01 || p.m[0] > MC.X[1] + 0.01) {
@@ -92,7 +93,8 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
         return 0;
       }
     }
-    const r = stock.cut(p.pT, p.vT, t);
+    // pri nezmenenej osi nástroja sa odoberie presne celý prejdený objem, nie rad jednotlivých polôh
+    const r = stock.cut(p.pT, p.vT, t, from);
     sinceCheck += ds;
     if (r.n > 0) {
       // do 2 voxelov za krok = zaokrúhlenie siete (napr. návrat vrtáka nad dno diery), nie kolízia
@@ -105,6 +107,15 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
           tx(
             'Kolízia: nástroj vošiel do materiálu so stojacim vretenom',
             'Collision: the tool entered the material with the spindle stopped',
+          ),
+        );
+        return r.ops;
+      }
+      if (t.kind === 'tap' && !S.tap && r.n > 2) {
+        alarm(
+          tx(
+            'Kolízia: závitník reže len v závitovom cykle (G84, CYCL DEF 207)',
+            'Collision: a tap only cuts in a tapping cycle (G84, CYCL DEF 207)',
           ),
         );
         return r.ops;
@@ -205,8 +216,17 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
       if (S.dur < 0) {
         S.dur = Math.max(1e-6, moveTime(mv, o54, MC));
         S.tau = 0;
+        S.tap = null;
+        if (mv.tap) {
+          const a = poseAt(mv, 0, o54, hA),
+            b = poseAt(mv, 1, o54, hA),
+            t = tool(S.T);
+          S.tap = mv.tap > 0 ? probeBore(stock, a.pT, a.vT, len(sub(b.pT, a.pT)), t) : {};
+          if (S.tap.problem) alarm(tapProblem(tx, S.tap, t));
+          if (S.alarm) break;
+        }
       }
-      const k = mv.kind === 'tc' || mv.kind === 'dwell' ? 1 : mv.rapid ? ro : fo;
+      const k = mv.kind === 'tc' || mv.kind === 'dwell' || mv.tap ? 1 : mv.rapid ? ro : fo;
       if (k <= 0) break;
       const left = (S.dur - S.tau) / k,
         use = Math.min(dt, left);
@@ -224,13 +244,24 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
           pb = poseAt(mv, u1, o54, hA),
           t = tool(S.T),
           lc = t ? t.lc : 0;
-        const d = Math.max(len(sub(pb.pT, pa.pT)), len(sub(add(pb.pT, mul(pb.vT, lc)), add(pa.pT, mul(pa.vT, lc)))));
-        const n = Math.max(1, Math.ceil(d / step));
-        let uDone = u0;
+        // dĺžka po oblúku: pri celej kružnici je začiatok zároveň koniec a tetiva by bola nulová
+        const along = mv.kind === 'arc' ? ((len(mv.r0) * Math.abs(mv.sweep) * Math.PI) / 180) * (u1 - u0) : 0;
+        const d = Math.max(
+          along,
+          len(sub(pb.pT, pa.pT)),
+          len(sub(add(pb.pT, mul(pb.vT, lc)), add(pa.pT, mul(pa.vT, lc)))),
+        );
+        const fixedAxis = pa.vT[0] === pb.vT[0] && pa.vT[1] === pb.vT[1] && pa.vT[2] === pb.vT[2];
+        // oblúk sa odoberá po tetivách s odchýlkou najviac 0,002 mm
+        const chord = mv.kind === 'arc' ? Math.sqrt(8 * len(mv.r0) * 0.002) : Infinity;
+        const n = Math.max(1, Math.ceil(d / Math.min(chord, fixedAxis ? step * 2.5 : step)));
+        let uDone = u0,
+          prev = fixedAxis ? pa.pT : null;
         for (let i = 1; i <= n; i++) {
           const u = u0 + ((u1 - u0) * i) / n,
             p = poseAt(mv, u, o54, hA);
-          ops += stamp(p, mv.rapid, d / n);
+          ops += stamp(p, mv.rapid, d / n, prev);
+          if (fixedAxis) prev = p.pT;
           S.pose = p;
           uDone = u;
           if (S.alarm) break;
@@ -248,6 +279,8 @@ export function createExecutor({ moves, tools, o54, stock, fixture = { r: 45, h:
       dt -= use;
       S.t += use;
       if (S.tau >= S.dur - 1e-9) {
+        if (S.tap?.thread) stock.threads.push(S.tap.thread);
+        S.tap = null;
         S.idx++;
         S.dur = -1;
         S.tau = 0;

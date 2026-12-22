@@ -37,10 +37,12 @@ import {
 } from '../core/process';
 import { createStage } from '../core/stage';
 import { createWorkInspect } from '../core/workInspect';
-import { exportStep } from '../core/step';
+import { exportExactStep, exportStep } from '../core/step';
 import { exportStl } from '../core/export';
 import { fromB64, toB64 } from '../ui/tools';
 import { profileInfo, threadRadius } from './latheMath';
+import { externalThread, threadZones, turnedModel, turnedOutline } from '../core/turned';
+import { sleeveArrays } from '../core/thread';
 
 // 3D scéna a hlavná slučka (pôvodne useEffect v lathe.jsx); vracia upratanie
 export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mountRef, setTele, setUi, tipRef }) {
@@ -336,84 +338,95 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     m.receiveShadow = true;
     work.add(m);
   });
-  const latheGeo = (rf, seg) => {
-    // body profilu s duplikátmi na hranách → ostré osadenia
-    const pts = [new THREE.Vector2(0, 0)];
-    let s = 0,
-      first = true;
-    for (let k = 1; k <= W_N; k++) {
-      if (k === W_N || Math.abs(rf(k) - rf(s)) > 1e-4) {
-        const r = rf(s),
-          a = s * wk.dx,
-          b = k * wk.dx;
-        if (first) {
-          pts.push(new THREE.Vector2(r, 0));
-          first = false;
-        }
-        pts.push(new THREE.Vector2(r, a), new THREE.Vector2(r, a), new THREE.Vector2(r, b), new THREE.Vector2(r, b));
-        s = k;
-      }
-    }
-    pts.push(new THREE.Vector2(0, W_N * wk.dx));
+  // obrys (mm) z profilu; ostré osadenia vzniknú zdvojenými bodmi, šikmé plochy sú hladké kužele
+  const MM = (a) => Float32Array.from(a, (v) => v * U);
+  const latheGeo = (outline, seg, trim = (r) => r) => {
+    const pts = [new THREE.Vector2(0, outline.length ? outline[0].x0 / U : 0)];
+    let r = 0;
+    outline.forEach((s) => {
+      const a = trim(s.r0) / U,
+        b = trim(s.r1) / U;
+      if (Math.abs(a - r) > 1e-6) pts.push(new THREE.Vector2(a, s.x0 / U));
+      pts.push(new THREE.Vector2(a, s.x0 / U), new THREE.Vector2(b, s.x1 / U), new THREE.Vector2(b, s.x1 / U));
+      r = b;
+    });
+    pts.push(new THREE.Vector2(0, pts[pts.length - 1].y));
     const geo = new THREE.LatheGeometry(pts, seg, Math.PI / 6);
     geo.rotateZ(-Math.PI / 2);
     return geo;
   };
-  // skrutkovicová plocha závitu nad úsekmi s drážkou (pod ňou je valec s priemerom jadra)
+  // závit nad jadrom: hotový ako skutočná skrutkovica (core/turned.js), počas rezania podľa hĺbky v každom úseku
   const threadMesh = new THREE.Mesh(new THREE.BufferGeometry(), M.wbrass);
   threadMesh.castShadow = true;
   threadMesh.receiveShadow = true;
-  const NT = 48;
-  const buildThread = () => {
+  const NT = 64;
+  const buildThread = (zones, outline) => {
     const pos = [],
-      idx = [];
-    for (let ka = 0; ka < W_N; ka++) {
-      if (!(thr[ka] > 1e-5)) continue;
-      let kb = ka;
-      while (kb + 1 < W_N && thr[kb + 1] > 1e-5) kb++;
-      const x0 = ka * wk.dx,
-        x1 = (kb + 1) * wk.dx,
-        pMin = Math.min(...Array.from(pit.subarray(ka, kb + 1)).filter((v) => v > 0)) || 0.015;
-      const rows = Math.min(4000, Math.ceil((x1 - x0) / Math.min(wk.dx / 2, pMin / 14)) + 1),
-        base = pos.length / 3;
-      for (let r = 0; r < rows; r++) {
-        const x = x0 + ((x1 - x0) * r) / (rows - 1),
-          k = clamp(Math.floor(x / wk.dx), ka, kb);
-        for (let j = 0; j <= NT; j++) {
-          const th = (j / NT) * TAU,
-            rr = threadRadius(prof[k], thr[k], pit[k] || pMin, x, th);
-          pos.push(x, -rr * Math.sin(th), rr * Math.cos(th));
-        }
+      nor = [];
+    for (const z of zones) {
+      if (z.even) {
+        const s = sleeveArrays(externalThread(z, outline), 1 / U);
+        for (const v of s.pos) pos.push(v);
+        for (const v of s.nor) nor.push(v);
+        continue;
       }
-      for (let r = 0; r < rows - 1; r++)
-        for (let j = 0; j < NT; j++) {
-          const a = base + r * (NT + 1) + j,
-            b = a + NT + 1;
-          idx.push(a, b, a + 1, a + 1, b, b + 1);
-        }
-      ka = kb;
+      const x0 = z.a * wk.dx,
+        x1 = (z.b + 1) * wk.dx,
+        rows = Math.min(3000, Math.ceil(((x1 - x0) * U) / Math.min(0.5, z.p / 12)) + 1),
+        at = (r, j) => {
+          const x = x0 + ((x1 - x0) * r) / (rows - 1),
+            k = clamp(Math.floor(x / wk.dx), z.a, z.b),
+            th = (j / NT) * TAU,
+            rr = threadRadius(prof[k], thr[k], pit[k] || z.p / U, x, th);
+          return new THREE.Vector3(x, -rr * Math.sin(th), rr * Math.cos(th));
+        };
+      let prev = Array.from({ length: NT + 1 }, (_, j) => at(0, j));
+      for (let r = 1; r < rows; r++) {
+        const row = prev.map((_, j) => at(r, j));
+        for (let j = 0; j < NT; j++)
+          for (const t of [
+            [prev[j], row[j], prev[j + 1]],
+            [prev[j + 1], row[j], row[j + 1]],
+          ]) {
+            const n = t[1].clone().sub(t[0]).cross(t[2].clone().sub(t[0])).normalize();
+            for (const v of t) {
+              pos.push(v.x, v.y, v.z);
+              nor.push(n.x, n.y, n.z);
+            }
+          }
+        prev = row;
+      }
     }
     threadMesh.geometry.dispose();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     threadMesh.geometry = g;
     threadMesh.visible = pos.length > 0;
   };
   const rebuildWork = () => {
     const inR = wk.r0 * Math.cos(Math.PI / 6),
-      hex = wk.shape === 'hex';
+      hex = wk.shape === 'hex',
+      dx = wk.dx * U,
+      radii = MM(prof),
+      outline = turnedOutline(radii, dx, { min: 1.2 }),
+      zones = threadZones(radii, MM(thr), MM(pit), dx);
     // valec má v mieste závitu priemer jadra (prof − hĺbka drážky), drážky dokreslí threadMesh
-    const core = (k) => prof[k] - (thr[k] > 1e-5 ? thr[k] + 0.0004 : 0);
+    const body = zones.length
+      ? turnedOutline(
+          radii.map((r, k) => r - (thr[k] > 1e-5 ? thr[k] * U + 0.02 : 0)),
+          dx,
+          { min: 1.2 },
+        )
+      : outline;
     workRound.geometry.dispose();
-    workRound.geometry = latheGeo((k) => (k >= W_N ? 0 : hex ? Math.min(core(k), inR) : core(k)), 56);
-    buildThread();
+    workRound.geometry = latheGeo(body, 96, hex ? (r) => Math.min(r, inR * U) : undefined);
+    buildThread(zones, outline);
     threadMesh.material = workRound.material;
     workHex.visible = hex;
     if (hex) {
       workHex.geometry.dispose();
-      workHex.geometry = latheGeo((k) => (k >= W_N ? 0 : prof[k] > inR + 1e-4 ? prof[k] : inR * 0.98), 6);
+      workHex.geometry = latheGeo(outline, 6, (r) => (r > inR * U + 0.01 ? r : inR * U * 0.98));
     }
   };
   const workMat = () => (wk.mat === 'steel' ? M.wsteel : wk.mat === 'alu' ? M.walu : M.wbrass);
@@ -752,9 +765,9 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     }
     return zm;
   };
-  const span = (tx, fn) => {
-    const i0 = Math.max(0, Math.floor((tx - 0.36 - W_X0) / wk.dx)),
-      i1 = Math.min(W_N - 1, Math.floor((tx + 0.36 - W_X0) / wk.dx));
+  const span = (tx, fn, t0 = tx) => {
+    const i0 = Math.max(0, Math.floor((Math.min(tx, t0) - 0.36 - W_X0) / wk.dx)),
+      i1 = Math.min(W_N - 1, Math.floor((Math.max(tx, t0) + 0.36 - W_X0) / wk.dx));
     for (let i = i0; i <= i1; i++) fn(i, W_X0 + (i + 0.5) * wk.dx - tx);
   };
   // prienik reznej časti (pen) a tela noža mimo ostria (side) do materiálu
@@ -763,6 +776,7 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     let pen = 0,
       side = 0;
     span(tx, (i, d) => {
+      if (prof[i] <= rr) return; // pod úrovňou hrota
       const o = pf(d);
       if (o !== Infinity) {
         const v = prof[i] - (rr + o);
@@ -777,20 +791,28 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     });
     return { pen, side };
   };
-  const cut = (tx, rr) => {
+  // rez po celej dráhe hrotu z (t0, r0) do (tx, rr) – povrch ostane hladký aj pri rýchlom posuve
+  const cut = (tx, rr, t0 = tx, r0 = rr) => {
     const pf = profOf(slots[st.slot]);
     let removed = 0,
       ap = 0;
-    span(tx, (i, d) => {
-      const o = pf(d);
-      if (o === Infinity) return;
-      const lim = Math.max(0, rr + o);
-      if (prof[i] > lim + 1e-4) {
-        removed += prof[i] - lim;
-        ap = Math.max(ap, prof[i] - lim);
-        prof[i] = lim;
-      }
-    });
+    span(
+      tx,
+      (i, d) => {
+        if (prof[i] <= Math.min(rr, r0)) return;
+        const e = d + tx - t0; // poloha úseku voči hrotu na začiatku kroku
+        let lim = Math.min(rr + pf(d), r0 + pf(e));
+        if (d * e < 0) lim = Math.min(lim, rr + ((r0 - rr) * d) / (d - e)); // hrot prešiel práve tadiaľto
+        if (lim === Infinity) return;
+        lim = Math.max(0, lim);
+        if (prof[i] > lim + 1e-6) {
+          removed += prof[i] - lim;
+          ap = Math.max(ap, prof[i] - lim);
+          prof[i] = lim;
+        }
+      },
+      t0,
+    );
     if (removed > 0) pr.ap = (ap * U2) / 2;
     return removed;
   };
@@ -1740,9 +1762,14 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     const out = apiRef.current.newBlank();
     if (!out) return false;
     Object.entries(out).forEach(([k, v]) => push(k, v));
-    prof.set(fromB64(r.prof, Float32Array));
-    thr.set(fromB64(r.thr, Float32Array));
-    pit.set(fromB64(r.pit, Float32Array));
+    // staršie uložené kusy mali hrubší profil (340 úsekov)
+    const fill = (dst, text) => {
+      const src = fromB64(text, Float32Array);
+      for (let i = 0; i < W_N; i++) dst[i] = src[Math.floor(((i + 0.5) * src.length) / W_N)];
+    };
+    fill(prof, r.prof);
+    fill(thr, r.thr);
+    fill(pit, r.pit);
     workDirty = true;
     if (penetration(st.tipX, st.r).pen > 0.001) {
       st.r = wk.r0 + 0.15;
@@ -1762,7 +1789,13 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
       rebuildWork();
       workDirty = false;
     }
-    return exportStep(work);
+    // presný model: valce, kužele a závit ako plochy; os obrobku je Z, nula na voľnom čele
+    const dx = wk.dx * U,
+      radii = MM(prof),
+      model = turnedModel(turnedOutline(radii, dx, { min: 1.2 }), threadZones(radii, MM(thr), MM(pit), dx), {
+        hex: wk.shape === 'hex' ? wk.r0 * U : 0,
+      });
+    return model ? exportExactStep(model) : exportStep(work);
   };
   apiRef.current.setPostLock = (v) => {
     if (st.job) {
@@ -2094,7 +2127,8 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
     wheelZ.rotation.z -= ((nc - st.car) / 0.3) * TAU;
     wheelTop.rotation.z += ((ntp - st.top) / 0.02) * TAU;
     wheelX.rotation.z += ((nr - st.r) / 0.05) * TAU;
-    const tip0 = st.tipX;
+    const tip0 = st.tipX,
+      r00 = st.r;
     st.car = nc;
     st.top = ntp;
     st.r = nr;
@@ -2113,7 +2147,9 @@ export function createLatheScene({ MD, S, SPD, U, U2, apiRef, ctl, layerRef, mou
       );
     } else if (running && st.postLocked && !busy && !c.unclamped) {
       const removed =
-        c.halfNut && slots[st.slot].type === 'thread' ? cutThread(tip0, st.tipX, st.r) : cut(st.tipX, st.r + wearOff());
+        c.halfNut && slots[st.slot].type === 'thread'
+          ? cutThread(tip0, st.tipX, st.r)
+          : cut(st.tipX, st.r + wearOff(), tip0, r00 + wearOff());
       if (removed > 0) {
         st.cutT = t;
         workDirty = true;

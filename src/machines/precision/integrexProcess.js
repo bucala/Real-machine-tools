@@ -24,6 +24,8 @@ export const INTEGREX = {
   chuck: { r: 190, jaw: 70 }, // skľučovadlo 15" (Ø381) a dĺžka čeľustí
   rapid: 40000, // mm/min
   rapidW: 30000,
+  head: { nose: 250, r: 88, body: 105 }, // nos frézovacej hlavy po os B a polomer jej tela
+  tool: { maxLen: 500, maxD: 130 }, // najväčší nástroj v zásobníku
   toolChange: 7, // s – výmena nástroja vrátane presunu hlavy
 };
 
@@ -59,9 +61,23 @@ export const BLANKS = {
     s1: 160,
     len: 150,
   },
+  priruba: {
+    sk: 'Predsústružený hriadeľ s prírubou Ø165',
+    en: 'Pre-turned shaft with a Ø165 flange',
+    d: 165,
+    s0: 0,
+    s1: 800,
+    len: 800,
+    prof: [
+      [0, 110, 90],
+      [110, 360, 100],
+      [440.1, 800, 100],
+    ],
+  },
 };
 
-// nástroje v zásobníku (T, typ, rozmery); err = skutočná odchýlka britu (neznáma obsluhe), wx/wz = korekcie opotrebenia
+// nástroje v zásobníku (T, typ, rozmery); len = od nosa vretena po špičku, ext = vyloženie pred držiakom,
+// slim = polomer štíhleho predĺženia za skrutkovicou dĺžky flute; err = skutočná odchýlka britu (neznáma obsluhe), wx/wz = korekcie opotrebenia
 const defaultTools = () =>
   [
     {
@@ -70,7 +86,8 @@ const defaultTools = () =>
       sk: 'Hrubovací nôž CNMG 120412',
       en: 'Roughing tool CNMG 120412',
       re: 1.2,
-      len: 180,
+      len: 250,
+      ext: 192, // dlhší držiak: pri konci čapu ostáva nad čeľusťami skľučovadla
       err: { dx: 0.006, dz: 0.004 },
     },
     {
@@ -79,7 +96,8 @@ const defaultTools = () =>
       sk: 'Dokončovací nôž VNMG 160408',
       en: 'Finishing tool VNMG 160408',
       re: 0.8,
-      len: 180,
+      len: 250,
+      ext: 192, // dlhší držiak: pri konci čapu ostáva nad čeľusťami skľučovadla
       err: { dx: 0.03, dz: 0.012 }, // opotrebovaná doštička – priemery vychádzajú väčšie
     },
     {
@@ -89,10 +107,33 @@ const defaultTools = () =>
       en: 'Slot mill Ø32',
       d: 32,
       len: 170,
+      ext: 95,
       err: { dd: -0.012 },
     },
-    { t: 6, kind: 'drill', sk: 'Vrták Ø16', en: 'Drill Ø16', d: 16, len: 210, err: { dd: 0.01 } },
-    { t: 7, kind: 'drill', sk: 'Vrták Ø18', en: 'Drill Ø18', d: 18, len: 230, err: { dd: 0.012 } },
+    { t: 6, kind: 'drill', sk: 'Vrták Ø16', en: 'Drill Ø16', d: 16, len: 210, ext: 135, err: { dd: 0.01 } },
+    // príruba sa vŕta popri čape dlhom 360 mm: štíhly predĺžený držiak Ø36, inak by hlava narazila do hriadeľa
+    {
+      t: 7,
+      kind: 'drill',
+      sk: 'Vrták Ø18 v predĺženom držiaku Ø36',
+      en: 'Drill Ø18 in an extended Ø36 holder',
+      d: 18,
+      len: 500,
+      ext: 452,
+      slim: 18,
+      flute: 130,
+      err: { dd: 0.012 },
+    },
+    {
+      t: 8,
+      kind: 'drill',
+      sk: 'Vrták Ø18 v krátkom držiaku',
+      en: 'Drill Ø18 in a short holder',
+      d: 18,
+      len: 230,
+      ext: 150,
+      err: { dd: 0.012 },
+    },
   ].map((t) => ({ ...t, wx: 0, wz: 0, used: 0 }));
 
 // ---------- výkres hriadeľa (kontrolované znaky) ----------
@@ -176,8 +217,8 @@ function progShaft() {
     'G1 X115.983',
     'G1 X119.983 Z-112.',
     'G1 Z-360.',
-    'G1 X161.',
-    'G1 X165. Z-362.',
+    'G1 X164.',
+    'G1 X165. Z-360.5',
     'G1 Z-440.',
     'G1 X174.',
     'G0 X200. Z50.',
@@ -218,7 +259,7 @@ function progShaft() {
     'G1 W805.5 F1000',
     'M168',
     'M69',
-    'G0 W1600.',
+    'G0 W2100.',
     '(OP20 - DRUHE VRETENO SP2, NULA NA CELE B)',
     'M902 G55',
     'T01 M6 (HRUBOVACI NOZ CNMG 120412)',
@@ -314,6 +355,39 @@ function progPin() {
   return L.join('\n');
 }
 
+// ukážka kolízie: krátky držiak ide popri čape Ø120 k prírube a hlava narazí do čela hriadeľa
+function progCrash() {
+  return [
+    '%',
+    'O3000 (UKAZKA KOLIZIE - KRATKY DRZIAK VRTAKA)',
+    '(HRIADEL JE UZ OSUSTRUZENY, VRTA SA 8 DIER D18 V PRIRUBE)',
+    '(OPRAVA: T08 NAHRAD NASTROJOM T07 S PREDLZENYM DRZIAKOM)',
+    'G28',
+    'M901 G54 M202',
+    'G18 G40 G80 G95',
+    'M68',
+    'M200',
+    'T08 M6 (VRTAK D18 V KRATKOM DRZIAKU)',
+    'G0 B0.',
+    'G94',
+    'M203 S900',
+    'M8',
+    'G0 X145. Z5.',
+    'G1 Z-355. F9000 (VRTAK IDE POPRI CAPE, DRZIAK NARAZI)',
+    'G83 X145. C0. Z-445. R-357. Q20. F140',
+    ...Array.from({ length: 7 }, (_, i) => `C${(i + 1) * 45}.`),
+    'G80',
+    'G0 Z5.',
+    'G0 X700.',
+    'M205',
+    'M9',
+    'M202',
+    'G0 B90.',
+    'M30',
+    '%',
+  ].join('\n');
+}
+
 export const PROGRAMS = () => [
   {
     id: 'hriadel',
@@ -323,6 +397,13 @@ export const PROGRAMS = () => [
     text: progShaft,
   },
   { id: 'cap', sk: 'O2000 Čap Ø60 h7', en: 'O2000 Pin Ø60 h7', blank: 'cap', text: progPin },
+  {
+    id: 'kolizia',
+    sk: 'O3000 Ukážka kolízie: krátky držiak vrtáka',
+    en: 'O3000 Collision demo: drill holder too short',
+    blank: 'priruba',
+    text: progCrash,
+  },
 ];
 
 // ---------- rozbor programu ----------
@@ -373,8 +454,11 @@ const rad = (d) => (d * Math.PI) / 180;
 const toolDir = (b) => [-Math.cos(rad(b)), -Math.sin(rad(b))]; // (Zm, X) smer osi nástroja k špičke
 const kcOf = (f) => MATERIAL.kc * Math.pow(Math.max(0.02, f), -MATERIAL.mc);
 
+// alarmy, pri ktorých sa stroj naozaj niečoho dotkol
+export const CRASHES = ['rapid', 'chuck1', 'chuck2', 'headpart', 'headchuck', 'wcrash'];
+
 // ---------- proces ----------
-export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
+export function createIntegrex({ seed = 7, NT = 96, ds = 0.1 } = {}) {
   const noise = rng(seed);
   const S = {
     phase: 'idle', // idle | run | hold | stop | done
@@ -407,7 +491,15 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
   const newPart = (kind = 'hriadel') => {
     const B = BLANKS[kind];
     const ns = Math.round((B.s1 - B.s0) / ds) + 1;
-    const R = new Float32Array(ns * NT).fill(B.d / 2);
+    const R = new Float32Array(ns * NT).fill(B.d / 2),
+      rmax = new Float32Array(ns).fill(B.d / 2);
+    // predsústružený tvar: úseky [od, do, Ø]; mimo nich ostáva plný priemer (príruba)
+    for (const [a, b, d] of B.prof || []) {
+      const j0 = Math.max(0, Math.round((a - B.s0) / ds)),
+        j1 = Math.min(ns, Math.round((b - B.s0) / ds) + (b === B.s1 ? 1 : 0));
+      rmax.fill(d / 2, j0, j1);
+      R.fill(d / 2, j0 * NT, j1 * NT);
+    }
     S.part = {
       kind,
       blank: B,
@@ -415,7 +507,7 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
       NT,
       ds,
       R,
-      rmax: new Float32Array(ns).fill(B.d / 2),
+      rmax,
       raF: new Float32Array(ns), // posuv posledného dokončovacieho rezu
       raR: new Float32Array(ns), // polomer špičky
       faceA: B.s0,
@@ -482,6 +574,7 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
   const alarm = (code) => {
     if (S.alarm) return;
     S.alarm = code;
+    if (CRASHES.includes(code)) S.crash = { ...S.pos, code, at: S.crashAt || null, n: (S.crash?.n || 0) + 1 };
     S.phase = S.phase === 'idle' || S.phase === 'done' ? S.phase : 'hold';
     S.sp.forEach((p) => (p.rpm = 0));
     S.mill.rpm = 0;
@@ -497,9 +590,61 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
     return null;
   };
 
+  // ---- držiak, nos hlavy a telo hlavy proti obrobku a skľučovadlám ----
+  // valce okolo osi nástroja [od, do, polomer] meraných od špičky
+  const bodies = (T) => {
+    const H = INTEGREX.head,
+      ext = T.ext ?? T.len - 60;
+    return [
+      ...(T.slim ? [[T.flute || 60, ext, T.slim]] : []),
+      [ext, T.len, 50],
+      [T.len, T.len + H.nose - H.body, H.r],
+      [T.len + H.nose - H.body, T.len + H.nose + H.body, H.body],
+    ];
+  };
+  const headHit = (p, T) => {
+    const P = S.part,
+      cb = Math.cos(rad(p.b)),
+      sb = Math.sin(rad(p.b)),
+      C = INTEGREX.chuck;
+    const over = Math.max(P && S.holder >= 0 ? P.blank.d / 2 : 0, C.r + 8);
+    for (const [a0, a1, rc] of bodies(T)) {
+      // najnižší bod valca nad osou vretien: vysoko nad skľučovadlom sa nemá čoho dotknúť
+      if (p.x + Math.min(a0 * sb, a1 * sb) - rc * Math.abs(cb) > over) continue;
+      const n = Math.max(1, Math.ceil((a1 - a0) / 12));
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + ((a1 - a0) * i) / n,
+          zc = p.z + a * cb,
+          xc = p.x + a * sb;
+        for (let k = 0; k < 8; k++) {
+          const e = rc * Math.cos((k * Math.PI) / 4),
+            y = p.y + rc * Math.sin((k * Math.PI) / 4),
+            zm = zc - e * sb,
+            x = xc + e * cb,
+            rr = Math.hypot(x, y);
+          if (rr < C.r + 8 && ((zm < C.jaw && zm > -400) || (zm > S.pos.w - C.jaw && zm < S.pos.w + 400))) {
+            S.crashAt = [zm, x, y];
+            return 'headchuck';
+          }
+          if (!P || S.holder < 0) continue;
+          const s = P.z0 - zm;
+          if (s < P.faceA || s > P.faceB) continue;
+          if (rr < P.rmax[clamp(col(s), 0, P.ns - 1)] - 0.05) {
+            S.crashAt = [zm, x, y];
+            return 'headpart';
+          }
+        }
+      }
+    }
+    return null;
+  };
+
   // ---- rez v jednom bode dráhy ----
+  const cosK = new Float64Array(NT),
+    sinK = new Float64Array(NT);
   const holdingSpindle = () => (S.holder === 1 ? S.sp[1] : S.sp[0]);
-  const cutAt = (p, rapid, feedPerRev, feedMin) => {
+  // taper = [začiatok úseku s, dr/ds]: na kuželi a zrazení dostane každý rez polomer presne podľa dráhy
+  const cutAt = (p, rapid, feedPerRev, feedMin, taper = null) => {
     const P = S.part,
       T = S.tool;
     if (!P || !T) return 0;
@@ -545,15 +690,20 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
       const defl = deflection(clamp(s, P.faceA, P.faceB), 0.45 * Fc);
       const r = Math.max(0, rTool + (T.err.dx + T.wx) / 2 + defl + noise() * 0.002);
       for (let jj = Math.max(0, j0); jj <= Math.min(P.ns - 1, j1); jj++) {
-        if (P.rmax[jj] <= r) continue;
+        const sj = sOf(jj),
+          rj =
+            taper && ((sj - taper[0]) * (sj - s) <= 0 || Math.abs(sj - s) <= P.ds)
+              ? Math.max(0, r + taper[1] * (sj - s))
+              : r;
+        if (P.rmax[jj] <= rj) continue;
         const o = jj * NT;
-        for (let k = 0; k < NT; k++) if (P.R[o + k] > r) P.R[o + k] = r;
-        if (Math.abs(jj - j) <= 2) {
+        for (let k = 0; k < NT; k++) if (P.R[o + k] > rj) P.R[o + k] = rj;
+        P.rmax[jj] = rj;
+        if (Math.abs(jj - j) * P.ds <= 2) {
           P.raF[jj] = feedPerRev;
           P.raR[jj] = T.re;
         }
       }
-      recomputeMax(j0, j1);
       markDirty(j0 - 1, j1 + 1);
       T.used += 1;
       // pomalé opotrebenie britu (µm na meter rezu)
@@ -619,15 +769,19 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
     };
     if (!firstHit() || cosB < 0.5) return 0;
     let any = false;
+    for (let k = 0; k < NT; k++) {
+      const phi = (k / NT) * TAU + rad(cdeg); // svetový uhol bunky (0 = hore, + k obsluhe)
+      cosK[k] = Math.cos(phi);
+      sinK[k] = Math.sin(phi);
+    }
     for (let jj = Math.max(0, j0); jj <= Math.min(P.ns - 1, j1); jj++) {
       const dz = sOf(jj) - s;
       const w = Math.sqrt(Math.max(0, w0 * w0 - dz * dz));
       if (w <= 0) continue;
       const o = jj * NT;
       for (let k = 0; k < NT; k++) {
-        const phi = (k / NT) * TAU + rad(cdeg); // svetový uhol bunky (0 = hore, + k obsluhe)
-        const c = Math.cos(phi),
-          sn = Math.sin(phi);
+        const c = cosK[k],
+          sn = sinK[k];
         const Rc = P.R[o + k];
         // interval polomeru na lúči v oblasti nástroja: r·cosφ > xr a |r·sinφ − y| < w
         let lo = 0,
@@ -659,7 +813,11 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
     const theta = (((0 - rad(cdeg)) % TAU) + TAU) % TAU;
     if (T.kind === 'mill') {
       let sl = P.slots.find((q) => Math.abs(Math.sin((q.theta - theta) / 2)) < 0.02 && s > q.s0 - 40 && s < q.s1 + 40);
-      if (!sl) P.slots.push((sl = { theta, s0: s, s1: s, y0: yr, y1: yr, x: xr, d }));
+      if (!sl) P.slots.push((sl = { theta, s0: s, s1: s, y0: yr, y1: yr, x: xr, d, levels: [] }));
+      // prechody do hĺbky: rozsah dráhy na každej úrovni (sieť obrobku ukáže rozpracovaný stupeň)
+      const lv = sl.levels.find((q) => Math.abs(q.x - xr) < 0.05);
+      if (lv) ((lv.s0 = Math.min(lv.s0, s)), (lv.s1 = Math.max(lv.s1, s)));
+      else sl.levels.push({ x: xr, s0: s, s1: s });
       sl.s0 = Math.min(sl.s0, s);
       sl.s1 = Math.max(sl.s1, s);
       sl.y0 = Math.min(sl.y0, yr);
@@ -920,6 +1078,8 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
     const L = Math.hypot(dx, dy, dz);
     const tB = Math.abs(db) / 45; // 45°/s
     if (seg.u == null) seg.u = 0;
+    // kužeľ a zrazenie sa počítajú po desatinách, inak by na nich ostali schodíky
+    const fine = !seg.rapid && Math.abs(dx) > 1e-6 && Math.abs(dz) > 1e-6 ? 0.1 : 1;
     let t = dt;
     while (t > 0 && seg.u < 1) {
       let v; // mm/s pozdĺž dráhy
@@ -932,7 +1092,7 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
       } else v = seg.feed / 60;
       v *= S.ovr ?? 1;
       const segTime = Math.max(L / Math.max(v, 1e-6), tB, Math.abs(dw) / (INTEGREX.rapidW / 60));
-      const stepU = Math.min(1 - seg.u, Math.max(1e-6, Math.min(t / segTime, L > 0 ? 1 / L : 1)));
+      const stepU = Math.min(1 - seg.u, Math.max(1e-6, Math.min(t / segTime, L > 0 ? fine / L : 1)));
       seg.u += stepU;
       t -= stepU * segTime;
       const u = seg.u;
@@ -948,12 +1108,19 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
       // skľučovadlá a os W
       const hit = chuckHit(p.z, Math.hypot(p.x, p.y));
       if (hit) {
+        S.crashAt = [p.z, p.x, p.y];
         alarm(hit === 'sp1' ? 'chuck1' : 'chuck2');
         return 0;
       }
+      const head = headHit(p, S.tool);
+      if (head) {
+        alarm(head);
+        return 0;
+      }
+      S.crashAt = [p.z, p.x, p.y];
       const sp = holdingSpindle();
       const feedRev = M.feedRev && !S.mill.on ? seg.feed : seg.feed / Math.max(1, sp.rpm || S.mill.rpm || 1);
-      const removed = cutAt(p, seg.rapid, feedRev, seg.feed);
+      const removed = cutAt(p, seg.rapid, feedRev, seg.feed, fine < 1 ? [sAt(a.z), -dx / dz] : null);
       S.cutting = removed > 0;
       if (S.alarm) return 0;
     }
@@ -1086,6 +1253,9 @@ export function createIntegrex({ seed = 7, NT = 96, ds = 1 } = {}) {
   };
   const reset = () => {
     S.alarm = null;
+    // po náraze obsluha odíde hlavou do bezpečnej výšky, inak by ďalší pohyb hneď hlásil tú istú kolíziu
+    if (S.crash) Object.assign(S.pos, { x: 350, y: 0 });
+    S.crash = null;
     queue = [];
     seg = null;
     S.block = -1;

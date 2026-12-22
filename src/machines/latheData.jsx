@@ -7,7 +7,7 @@ import { LatheDrawing } from '../ui/sketch';
 export const AXIS_Y = 7.5; // výška osi vretena nad podlahou
 export const JAW_X = -3.45; // čelo čeľustí = nula osi Z
 export const W_X0 = -4.2,
-  W_N = 340; // začiatok obrobku v skľučovadle, počet úsekov profilu
+  W_N = 6800; // začiatok obrobku v skľučovadle, počet úsekov profilu (dĺžka úseku najviac 0,1 mm)
 export const TIP_LZ = -0.05; // hrot noža voči osi priečnych saní
 export const TIP0 = -0.36; // vzťažná poloha hrotu voči suportu pre údaj Z suportu
 export const POST = { x: 0.15, y: 6.62, z: 1.0 }; // stred nožovej hlavy na horných saniach
@@ -67,7 +67,7 @@ export const LATHE_TOOLS = {
       [0.25, 0.36],
       [0, 0.36],
     ],
-    prof: (d) => (d >= -0.005 && d <= 0.32 ? Math.max(0, d) * 0.25 : Infinity),
+    prof: (d) => (d >= 0 && d <= 0.32 ? Math.max(0, d) * 0.25 : Infinity),
   },
   corner: {
     sk: 'Rohový nôž',
@@ -79,7 +79,7 @@ export const LATHE_TOOLS = {
       [0.25, 0.36],
       [0, 0.36],
     ],
-    prof: (d) => (d >= -0.005 && d <= 0.3 ? Math.max(0, d) * 0.08 : Infinity),
+    prof: (d) => (d >= 0 && d <= 0.3 ? Math.max(0, d) * 0.08 : Infinity),
   },
   bent: {
     sk: 'Ubierací nôž ohnutý',
@@ -122,7 +122,7 @@ export const LATHE_TOOLS = {
       [-0.075, 0.42],
       [0, 0.3],
     ],
-    prof: (d) => (d >= -0.005 && d <= 0.105 ? 0 : Infinity),
+    prof: (d) => (d >= 0 && d <= 0.1 ? 0 : Infinity),
   },
   radius: {
     sk: 'Rádiusový nôž',
@@ -153,7 +153,7 @@ export const LATHE_TOOLS = {
       [0.04, 0.36],
       [0, 0.1],
     ],
-    prof: (d) => (d >= -0.005 && d <= 0.3 ? Math.max(0, d) * 0.05 : Infinity),
+    prof: (d) => (d >= 0 && d <= 0.3 ? Math.max(0, d) * 0.05 : Infinity),
   },
   parting: {
     sk: 'Zapichovací nôž',
@@ -169,7 +169,7 @@ export const LATHE_TOOLS = {
       [-0.05, 0.64],
       [0, 0.56],
     ],
-    prof: (d) => (d >= -0.005 && d <= 0.035 ? 0 : Infinity),
+    prof: (d) => (d >= 0 && d <= 0.035 ? 0 : Infinity),
   },
   // závitový nôž 60°: súmerný hrot, boky pod 30° od kolmice na os – reže drážku tvaru V
   thread: {
@@ -438,8 +438,8 @@ export const LATHE_TASKS = [
     title: () => L('Závit M30 × 1,5', 'Thread M30 × 1.5'),
     desc: () =>
       L(
-        'Oceľová tyč Ø30 vyložená 150 mm. Nareži vonkajší závit M30 × 1,5 dĺžky aspoň 30 mm od voľného konca. Závitový nôž v polohe 4, stúpanie 1,5 mm, nízke otáčky. Zapni maticu vodiacej skrutky, po prechode vysuň nôž (X), vypni maticu, vráť suport a pridaj prísuv. Hĺbka závitu h3 = 0,6134 · P ≈ 0,92 mm.',
-        'Steel bar Ø30 with 150 mm stick-out. Cut an external M30 × 1.5 thread at least 30 mm long from the free end. Thread tool in position 4, pitch 1.5 mm, low speed. Engage the half-nut, after the pass retract the tool (X), disengage, return the carriage and add infeed. Thread depth h3 = 0.6134 · P ≈ 0.92 mm.',
+        'Oceľová tyč Ø30 vyložená 150 mm. Najprv zraz hranu 1,5 × 45° ohnutým nožom (poloha 2), závit z nej potom nabieha. Nareži vonkajší závit M30 × 1,5 dĺžky aspoň 30 mm od voľného konca. Závitový nôž v polohe 4, stúpanie 1,5 mm, nízke otáčky. Zapni maticu vodiacej skrutky, po prechode vysuň nôž (X), vypni maticu, vráť suport a pridaj prísuv. Hĺbka závitu h3 = 0,6134 · P ≈ 0,92 mm.',
+        'Steel bar Ø30 with 150 mm stick-out. First chamfer the edge 1.5 × 45° with the bent tool (position 2), the thread then runs in from it. Cut an external M30 × 1.5 thread at least 30 mm long from the free end. Thread tool in position 4, pitch 1.5 mm, low speed. Engage the half-nut, after the pass retract the tool (X), disengage, return the carriage and add infeed. Thread depth h3 = 0.6134 · P ≈ 0.92 mm.',
       ),
     setup: {
       bShape: 'round',

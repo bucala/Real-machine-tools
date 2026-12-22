@@ -660,15 +660,7 @@ function buildFgu(x) {
     return { pen, obst, q };
   };
   const doCut = (q) => {
-    let removed = 0;
-    hf.cutRect(q.px - R - B, q.px + R + B, q.pz - R - B, q.pz + R + B, (i, xx, zz) => {
-      const yb = bottomAt(q, xx, zz);
-      if (yb < hf.hgt[i]) {
-        removed += hf.hgt[i] - Math.max(0, yb);
-        hf.hgt[i] = Math.max(0, yb);
-        hf.mask[i] = 1;
-      }
-    });
+    const removed = hf.cut(q.px - R - B, q.px + R + B, q.pz - R - B, q.pz + R + B, (x, z) => bottomAt(q, x, z));
     if (removed > 0) hf.rebuild();
     return removed;
   };

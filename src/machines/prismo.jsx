@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
+import { beaconState, createBeacon } from '../core/beacon';
+import { createCrash } from '../core/crash';
+import { CrashDemo } from '../ui/crashDemo';
 import { L, LL } from '../core/i18n';
 import { approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
@@ -280,6 +283,7 @@ function PrismoSimulator({ onBack, params }) {
     air: false,
     estop: false,
     plan: 'kalibracia',
+    crashDemo: false,
     part: '',
     temp: 20.4,
     comp: true,
@@ -443,6 +447,23 @@ function PrismoSimulator({ onBack, params }) {
               `${ui.temp.toFixed(1)} °C${tempOk ? '' : ' ⚠'}`,
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={tele.phase === 'run' || tele.phase === 'home'}
+            hit={ui.crashDemo && tele.alarm === 'collision'}
+            happens={L(
+              'Merací plán bez bezpečnej roviny: snímač zíde vedľa obrobku a prejde k ďalšiemu bodu priamo, nie ponad obrobok.',
+              'An inspection plan without a safety plane: the stylus goes down beside the workpiece and moves straight to the next point instead of over the part.',
+            )}
+            cause={L(
+              'V pláne chýba bezpečná výška medzi znakmi – driek a guľôčka narazili do boku obrobku rýchlosťou prejazdu.',
+              'The plan has no clearance height between features – the stylus hit the side of the part at positioning speed.',
+            )}
+            prevent={L(
+              'Bezpečnú kocku nastav nad najvyšší bod obrobku a upínača a nový plán prvý raz spusti so zníženou rýchlosťou. Po kolízii snímač odíď joystickom, daj Reset a znova ho nakalibruj.',
+              'Set the safety cube above the highest point of the part and fixture and run a new plan at reduced speed the first time. After a collision move away with the joystick, press Reset and requalify the stylus.',
+            )}
           />
           <TaskSection
             machine="prismo"
@@ -1100,6 +1121,20 @@ function buildPrismoScene(x) {
       placePart();
     },
     plan: (p) => push('plan', p),
+    // ukážka kolízie: zapne stroj, vzduch, zreferencuje osi, upne teleso a spustí plán bez bezpečnej roviny
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) push('estop', false);
+      cmm.reset();
+      if (!c.power) {
+        push('power', true);
+        cmm.power(true);
+      }
+      push('air', true);
+      push('ts', 1);
+      push('crashDemo', true);
+      st.demo = true;
+    },
   };
   apiRef.current.act = act;
   apiRef.current.toggleRun = () => (running() ? act.hold() : act.start());
@@ -1394,6 +1429,8 @@ function buildPrismoScene(x) {
             : null,
   };
   // ---------- slučka ----------
+  const beacon = createBeacon(model.lamps);
+  const crash = createCrash(x.scene, { scale: 0.6 });
   let last = 0;
   model.setTip(...cmm.S.tip);
   const update = (dt, t) => {
@@ -1402,7 +1439,35 @@ function buildPrismoScene(x) {
     cmm.setAir(st.air);
     cmm.setEnv({ temp: c.temp, comp: c.comp, slow: c.zone });
     if (c.estop && running()) cmm.hold();
+    if (st.demo && !running() && st.air >= PRISMO.airMin + 0.3) {
+      if (!cmm.S.homed || cmm.S.tip[2] < 200) cmm.home();
+      else {
+        if (!cmm.S.part) act.load('teleso');
+        st.demo = false;
+        cmm.runCrash();
+        st.demoView = true;
+      }
+    }
     cmm.advance(dt * c.ts, c.ovr / 100);
+    if ((cmm.S.alarm === 'collision') !== !!st.crashed) {
+      st.crashed = cmm.S.alarm === 'collision';
+      if (st.crashed) {
+        crash.bang(tipW(), 0.35);
+        if (st.demoView) apiRef.current.view?.('snimac');
+        st.demoView = false;
+      } else crash.clear();
+    }
+    crash.update(dt);
+    beacon.set(
+      beaconState({
+        power: c.power,
+        alarm: !!cmm.S.alarm || c.estop,
+        run: running(),
+        wait: cmm.S.phase === 'hold',
+        done: cmm.S.phase === 'done',
+      }),
+      dt,
+    );
     // ručný posuv (tlačidlá alebo joysticky), nie počas CNC behu
     const vmax = c.slow ? 10 : c.jogV;
     const v = [

@@ -1116,9 +1116,20 @@ export function buildIntegrex({ kit, det, M, grp }) {
     } else {
       holderBody(g, true);
       const r = T.d / 200;
-      cylY(g, Math.max(r * 1.15, 0.2), Math.max(r * 1.15, 0.2), -L * 0.55, -0.62, 0, 0, P.hardened, 24); // stopka
-      const fl = L - L * 0.55 - (T.kind === 'drill' ? r * 0.6 : 0);
-      const cut = add(g, new THREE.CylinderGeometry(r, r, fl, 24), fluteMat, 0, -L * 0.55 - fl / 2, 0);
+      let top = -L * 0.55; // tu sa začína skrutkovica
+      if (T.slim) {
+        // štíhly predĺžený držiak: upínač, dlhá stopka a na konci zverná hlavica s vrtákom
+        const rs = T.slim / 100,
+          grip = -(T.len - T.ext) / 100;
+        top = -L + T.flute / 100;
+        cylY(g, rs * 1.5, 0.42, grip, -0.4, 0, 0, P.hardened, 32);
+        cylY(g, rs, rs, top + 0.12, grip, 0, 0, P.hardened, 32);
+        cylY(g, r * 1.1, rs, top, top + 0.12, 0, 0, P.anodDark, 32);
+        for (let k = 1; k < 4; k++)
+          cylY(g, rs * 1.01, rs * 1.01, top + k * 0.9, top + k * 0.9 + 0.03, 0, 0, P.anodDark, 32); // krúžky po 90 mm
+      } else cylY(g, Math.max(r * 1.15, 0.2), Math.max(r * 1.15, 0.2), top, -0.62, 0, 0, P.hardened, 24); // stopka
+      const fl = L + top - (T.kind === 'drill' ? r * 0.6 : 0);
+      const cut = add(g, new THREE.CylinderGeometry(r, r, fl, 24), fluteMat, 0, top - fl / 2, 0);
       cut.name = 'tool-flutes';
       if (T.kind === 'drill')
         add(g, new THREE.ConeGeometry(r, r * 0.6, 24).rotateX(Math.PI), toolMats.carbide, 0, -L + r * 0.3, 0);

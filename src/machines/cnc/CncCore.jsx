@@ -21,7 +21,8 @@ import { WorkResume } from '../../ui/workResume';
 import { progMold } from './complexPrograms';
 import { L } from '../../core/i18n';
 import { MODELS } from './kin';
-import { SAMPLES } from './programs';
+import { CrashDemo } from '../../ui/crashDemo';
+import { CRASH_SAMPLE, SAMPLES } from './programs';
 import { CamPanel } from '../../ui/camPanel';
 import { MATERIALS } from './tooling';
 import { createCncScene } from './cncScene';
@@ -226,8 +227,9 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
         },
         { id: 'rxu', name: L('ISO: kruhová kapsa', 'ISO: circular pocket'), text: RXU_PROGRAM },
         ...SAMPLES().filter((s) => !['p3', 'ph', 'cx5'].includes(s.id)),
+        CRASH_SAMPLE(),
       ]
-    : SAMPLES();
+    : [...SAMPLES(), CRASH_SAMPLE()];
   const [check, setCheck] = useState({
     errors: [],
     warns: [],
@@ -416,6 +418,21 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
       setProgId('');
       setText(txt);
     }
+  };
+  // ukážka kolízie: polotovar ako v úlohách, program s chýbajúcim zdvihom; spustí sa po načítaní a zatvorení dverí
+  const runCrash = () => {
+    if (ctl.current.running || ctl.current.unclamped) return;
+    set('mat', 'al');
+    set('sx', 100);
+    set('sy', 80);
+    set('sz', 40);
+    set('speed', 1);
+    if (ctl.current.estop) set('estop', false);
+    if (ctl.current.door) set('door', false);
+    const s = CRASH_SAMPLE();
+    setProgId(s.id);
+    setText(s.text);
+    apiRef.current.crashDemo?.(s.text);
   };
   const parts = hermleParts();
   if (!rxu) {
@@ -1030,6 +1047,23 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
               </div>
             </>
           )}
+          <CrashDemo
+            onRun={runCrash}
+            disabled={tele.run || ui.unclamped}
+            hit={progId === 'crash' && tele.alarm?.kind === 'crash'}
+            happens={L(
+              'Program vyfrézuje kapsu a potom ide rýchloposuvom k okraju obrobku, ale programátor zabudol na zdvih v osi Z.',
+              'The program mills a pocket and then moves at rapid towards the edge of the workpiece, but the programmer forgot the Z retract.',
+            )}
+            cause={L(
+              'Pred blokom G0 X42. chýba G0 Z30. – fréza je 4 mm pod povrchom a rýchloposuvom vletela do steny kapsy.',
+              'G0 Z30. is missing before the block G0 X42. – the mill is 4 mm below the surface and hit the pocket wall at rapid.',
+            )}
+            prevent={L(
+              'Pred každým prejazdom G0 v rovine XY zdvihni nástroj nad obrobok. Nový program najprv prejdi po blokoch (Single block) so zníženým rýchloposuvom alebo v grafickej simulácii.',
+              'Lift the tool above the workpiece before every G0 move in the XY plane. Run a new program block by block with reduced rapid, or check it in the graphic simulation first.',
+            )}
+          />
           <TaskSection
             machine={rxu ? 'roeders' : 'hermle'}
             tasks={tasks}
