@@ -7,7 +7,7 @@ export const BBJ = { dR: 250, speedsR: [20, 30, 45, 60], maxD: 63, maxCut: 0.1 }
 export const throughFeed = (alphaDeg, nR, dR = BBJ.dR) =>
   Math.PI * dR * (nR / 60) * Math.sin((alphaDeg * Math.PI) / 180);
 // odchýlka guľatosti (mm) podľa výšky h stredu nad spojnicou osí: na spojnici vzniká mnohohran (laloky)
-export function roundness(h, d) {
+function roundness(h, d) {
   if (h <= 0) return 0.015;
   const opt = Math.min(15, d / 2);
   return Math.max(0.002, 0.015 * (1 - Math.min(1, h / opt)) + 0.002 * Math.max(0, h - 2 * opt));

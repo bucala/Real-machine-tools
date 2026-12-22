@@ -3,6 +3,7 @@ import { L } from '../core/i18n';
 import { RES } from './weldShape';
 import { migChecks, weldChecks } from './shopMath';
 import { mkParts } from '../ui/common';
+import { dec } from '../core/format';
 
 export const WELD_TT = 8.0; // výška zváracieho stola
 export const WELD_DIAL = [55, 70, 80, 90, 100, 120, 155]; // stupne prúdu na stupnici
@@ -384,7 +385,7 @@ export const MIG_SAFETY = () => [
 ];
 
 // ---------- rez zvarom (makrovýbrus) so zvarovou mierkou ----------
-export const PASS_COL = ['#c9d0d6', '#aeb7bf', '#d8dee3', '#9fa9b2', '#bcc4cb', '#e2e7eb'];
+const PASS_COL = ['#c9d0d6', '#aeb7bf', '#d8dee3', '#9fa9b2', '#bcc4cb', '#e2e7eb'];
 export function WeldSection({ sec, m }) {
   const cols = sec.cols,
     ok = cols.filter(Boolean);
@@ -393,7 +394,7 @@ export function WeldSection({ sec, m }) {
   const W = 300,
     H = 178,
     k = Math.min((W - 24) / (2 * sec.span), (H - 34) / (top - bot)),
-    f1 = (v) => L(v.toFixed(1).replace('.', ','), v.toFixed(1));
+    f1 = (v) => dec(v, 1);
   const X = (u) => W / 2 + u * k,
     Y = (y) => H - 22 - (Math.min(y, top) - bot) * k,
     dw = RES * k + 0.5;

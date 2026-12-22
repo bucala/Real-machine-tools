@@ -32,6 +32,7 @@ import {
   millToolName,
 } from './millData';
 import { createMillScene } from './millScene';
+import { dec } from '../core/format';
 
 // =====================================================================
 // UNIVERZÁLNA FRÉZA TOS FA 3 B
@@ -545,7 +546,7 @@ function MillSimulator({ onBack, params }) {
                     <b>
                       {tele.idx + 1} / {ui.divZ}
                     </b>{' '}
-                    · {L('uhol', 'angle')} <b>{L(deg.toFixed(1).replace('.', ','), deg.toFixed(1))}°</b>
+                    · {L('uhol', 'angle')} <b>{dec(deg, 1)}°</b>
                     {tele.indexing ? ` · ${L('delí sa…', 'indexing…')}` : ''}
                   </p>
                   <Toggle

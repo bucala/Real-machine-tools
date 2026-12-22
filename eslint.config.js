@@ -23,6 +23,7 @@ export default [
       'react/prop-types': 'off',
       'react/no-unescaped-entities': 'off',
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
+      'no-duplicate-imports': 'error',
     },
   },
   {

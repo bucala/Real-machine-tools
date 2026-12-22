@@ -41,6 +41,7 @@ import {
   passBar,
   rollForce,
 } from './benderMath';
+import { dec } from '../core/format';
 
 // =====================================================================
 // PROFILOVÁ OHÝBAČKA – tri poháňané valce v pyramíde (predloha COMAC 3025 HV)
@@ -1069,7 +1070,7 @@ function BenderSimulator({ onBack, params }) {
   const parts = benderParts();
   const m = apiRef.current.measure ? apiRef.current.measure() : null,
     info = m ? m.info : null;
-  const fmt = (x, d = 0) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = (x, d = 0) => dec(x, d);
   const p = PROFILES[ui.prof];
   const setupTask = (task) => {
     if (ui.drive) return;

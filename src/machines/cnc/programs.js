@@ -25,7 +25,7 @@ const zig = (x0, x1, ys, z, F, out) => {
   });
 };
 
-export function prog3axis() {
+function prog3axis() {
   const o = isoHead(1001, '3-OSE: CELO, KAPSA, OBVOD, DIERY', [
     'T1 D=50. CR=0.8 - face mill',
     'T3 D=10. CR=0. - flat end mill',
@@ -87,7 +87,7 @@ export function prog3axis() {
   return [...o, ...isoEnd()].join('\n');
 }
 
-export function prog32() {
+function prog32() {
   const o = isoHead(1002, '3+2: SIKMA PLOCHA 30 ST. A DIERY', [
     'T3 D=10. CR=0. - flat end mill',
     'T5 D=8.5 CR=0. TAPER=118deg - drill',
@@ -128,7 +128,7 @@ export function prog32() {
   return [...o, ...isoEnd()].join('\n');
 }
 
-export function prog5axis() {
+function prog5axis() {
   const o = isoHead(1003, '5-OSE: CAP S UKOSOM 20 ST. - TCP G43.4', [
     'T2 D=16. CR=0. - flat end mill',
     'T3 D=10. CR=0. - flat end mill',
@@ -177,7 +177,7 @@ export function prog5axis() {
   return [...o, ...isoEnd()].join('\n');
 }
 
-export function progHeid() {
+function progHeid() {
   const o = [
     '0 BEGIN PGM DIEL4 MM',
     '1 BLK FORM 0.1 Z X-50 Y-40 Z-40',

@@ -2,7 +2,7 @@ import { L } from '../../core/i18n';
 import { BRAKE_PROGRAMS, TURN_LABEL, brakeSetup, createBrakeProcess } from './pressBrakeProcess';
 
 export const BRAKE_TABS = ['part', 'tools', 'bend', 'machine', 'diagnostics'];
-export const RECIPE_LIMITS = {
+const RECIPE_LIMITS = {
   thickness: [0.5, 12],
   length: [100, 4300],
   depth: [80, 1400],

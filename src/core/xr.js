@@ -92,6 +92,3 @@ export async function startXR(mode, { onEnd } = {}) {
   });
   return true;
 }
-export function stopXR() {
-  if (active) active.session.end().catch(() => active && active.end());
-}

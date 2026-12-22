@@ -41,6 +41,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // HORIZONTÁLNA VŔTAČKA A FRÉZKA – vyvrtávanie (predloha TOS Varnsdorf, rad W)
@@ -1067,7 +1068,7 @@ function HorizSimulator({ onBack, params }) {
 
   const parts = horizParts();
   const m = apiRef.current.measure ? apiRef.current.measure() : null;
-  const f3 = (x) => L(x.toFixed(3).replace('.', ','), x.toFixed(3));
+  const f3 = (x) => dec(x, 3);
   const stopped = !ui.running && tele.rpm <= 1;
   const statusMsg = tele.msg
     ? tele.msg

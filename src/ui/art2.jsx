@@ -178,21 +178,6 @@ export function HBandSawArt() {
   );
 }
 
-// ohýbačka rúr: ohýbací segment, prídržka a ohnutá rúra
-export function PipeBenderArt() {
-  return (
-    <Svg>
-      <g fillOpacity=".16">
-        <rect x="70" y="120" width="180" height="40" rx="3" />
-      </g>
-      <circle cx="170" cy="90" r="34" fillOpacity=".25" />
-      <path d="M40 56h130a34 34 0 0 1 34 34v60" fill="none" strokeWidth="9" strokeOpacity=".45" />
-      <rect x="98" y="48" width="40" height="16" rx="2" fillOpacity=".5" />
-      <path d="M170 90l70-46" fill="none" strokeWidth="6" />
-    </Svg>
-  );
-}
-
 // kovací buchar: dva stojany s baranom nad nákovou a výhňa
 export function HammerArt() {
   return (

@@ -2,6 +2,7 @@
 // údaje – stroj, úloha, odčítanie DRO a posledné hlásenie. Funguje offline v tom istom prehliadači; okno sa
 // po prepnutí stroja samo napojí na novú scénu. Laserové ukazovátko = kurzor myši v okne prezentácie.
 import { L, PREFS } from '../core/i18n';
+import { escHtml as esc } from '../core/format';
 
 let win = null,
   timer = 0;
@@ -43,11 +44,6 @@ function sync() {
   const msg = document.querySelector('aside .msg');
   d.getElementById('msg').textContent = msg ? msg.textContent.trim() : '';
 }
-const esc = (s) =>
-  String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 export function openPresenter() {
   if (win && !win.closed) {
     win.focus();

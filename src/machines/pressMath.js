@@ -5,7 +5,7 @@
 export const PRESS = { Fmax: 400, spm: 80, Rm: 440, penMin: 0.5, penMax: 6, adj0: 40 };
 export const PRESS_STROKES = [10, 20, 40, 60, 80]; // zdvih výstredníka (mm)
 export const PRESS_PUNCHES = [10, 16, 20, 25, 32, 40, 50]; // priemer razníka (mm)
-export const shearStrength = (Rm = PRESS.Rm) => 0.8 * Rm; // pevnosť v strihu τ ≈ 0,8 Rm (MPa)
+const shearStrength = (Rm = PRESS.Rm) => 0.8 * Rm; // pevnosť v strihu τ ≈ 0,8 Rm (MPa)
 export const punchForce = (d, t, Rm = PRESS.Rm) => (Math.PI * d * t * shearStrength(Rm)) / 1000;
 // zanorenie hrany razníka pod čelo matrice v dolnej úvrati; prestavenie baranidla adj (mm, väčšie = nižšie)
 export const penetration = (adj) => adj - PRESS.adj0;

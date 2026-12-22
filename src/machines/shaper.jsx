@@ -43,6 +43,7 @@ import {
   shaperChecks,
   toolLift,
 } from './shaperMath';
+import { dec } from '../core/format';
 
 // =====================================================================
 // OBRÁŽAČKA STRIGON GH400 – vodorovná kulisová obrážačka (šeping) so zdvihom 30 – 420 mm
@@ -1266,7 +1267,7 @@ function ShaperSimulator({ onBack, params }) {
   const g = info && ui.tool.startsWith('drazk') ? grooveInfo(info, 2) : null;
   const r = crankR(ui.S / 100),
     v = cutSpeed(ui.S, ui.n, r);
-  const fmt = (x, d = 1) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = dec;
   const setupTask = (task) => {
     if (ui.run || tele.running) return;
     Object.entries(task.setup).forEach(([k, val]) => {

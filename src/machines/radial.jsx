@@ -30,6 +30,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // RADIÁLNA VŔTAČKA TOS – obrobok stojí, k diere sa ide otočením ramena a posunom vreteníka
@@ -1239,7 +1240,7 @@ function RadialSimulator({ onBack, params }) {
   }, []);
 
   const parts = radialParts();
-  const fmt = (x, d = 1) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = dec;
   const statusMsg = tele.msg
     ? tele.msg
     : ui.unclamped

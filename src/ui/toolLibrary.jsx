@@ -20,6 +20,8 @@ import {
 } from '../machines/cnc/toolLibrary';
 import { CncToolPreview } from './cncToolPreview';
 import './toolLibrary.css';
+import { downloadText } from '../core/download';
+import { useModalFocus } from './useModalFocus';
 
 const fields = () => [
   ['t', L('Predvolené číslo T', 'Preferred T number'), 1, 9999, 1],
@@ -32,14 +34,6 @@ const fields = () => [
   ['z', L('Počet zubov', 'Flutes'), 1, 12, 1],
   ['tip', L('Uhol špičky (°)', 'Point angle (°)'), 30, 160, 1],
 ];
-function download(data, filename, type) {
-  const url = URL.createObjectURL(new Blob([data], { type })),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 function initialCabinet() {
   try {
     return { tools: loadCabinet(localStorage, defaultTools()) };
@@ -98,44 +92,7 @@ export function ToolLibrary({
   }
   const stored = cabinet.find((tool) => tool.id === draft.id);
   const draftIsSaved = !!valid && !!stored && JSON.stringify(validateTool(stored)) === JSON.stringify(valid);
-  useEffect(() => {
-    const previous = document.activeElement,
-      overflow = document.body.style.overflow;
-    const host = document.querySelector('.hermle-app'),
-      inert = host?.inert;
-    if (host) host.inert = true;
-    document.body.style.overflow = 'hidden';
-    closeRef.current.focus({ preventScroll: true });
-    const key = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-        return;
-      }
-      if (e.key === 'Tab') {
-        const nodes = [...rootRef.current.querySelectorAll('button,input,select,textarea,a[href]')].filter(
-            (n) => !n.disabled && n.getClientRects().length,
-          ),
-          first = nodes[0],
-          last = nodes.at(-1);
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', key, true);
-    return () => {
-      document.removeEventListener('keydown', key, true);
-      document.body.style.overflow = overflow;
-      if (host) host.inert = inert;
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
-  }, []);
+  useModalFocus(rootRef, closeRef, onClose, { host: '.hermle-app', lockScroll: true });
   const message = (fn) => {
     setError('');
     setNotice('');
@@ -362,7 +319,7 @@ export function ToolLibrary({
                     className="btn"
                     onClick={() =>
                       message(() =>
-                        download(encode(), `rmt-tools.${ext}`, ext === 'json' ? 'application/json' : 'text/csv'),
+                        downloadText(encode(), `rmt-tools.${ext}`, ext === 'json' ? 'application/json' : 'text/csv'),
                       )
                     }
                   >
@@ -660,7 +617,9 @@ export function ToolLibrary({
               </button>
               <button
                 className="btn"
-                onClick={() => message(() => download(encodeToolComments(tools), 'rmt-tool-metadata.nc', 'text/plain'))}
+                onClick={() =>
+                  message(() => downloadText(encodeToolComments(tools), 'rmt-tool-metadata.nc', 'text/plain'))
+                }
               >
                 {L('Export metadát osadených nástrojov', 'Export installed tool metadata')}
               </button>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { L } from '../core/i18n';
+import { downloadBlob } from '../core/download';
 import './machineDownload.css';
 
 export function MachineDownload({ apiRef, disabled, className = 'btn' }) {
@@ -29,14 +30,7 @@ export function MachineDownload({ apiRef, disabled, className = 'btn' }) {
       const blob = await exportMachineModel(model, format, controller.signal);
       if (!blob) throw new Error(L('Nie je dostupná geometria na export.', 'No geometry is available to export.'));
       if (controller.signal.aborted) return;
-      const url = URL.createObjectURL(blob),
-        link = document.createElement('a');
-      link.href = url;
-      link.download = `${modelFilename(model.name)}-model.${format}`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      downloadBlob(blob, `${modelFilename(model.name)}-model.${format}`, 60000);
       setNote(L('Model je pripravený na stiahnutie.', 'The model is ready to download.'));
     } catch (error) {
       if (!controller.signal.aborted)

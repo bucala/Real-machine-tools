@@ -253,7 +253,7 @@ export function mergeStaticMeshes(root, { minGroup = 2, anchorOf = (o) => o.pare
 
 // afinná transformácia, ktorou vznikla geometria g z čistého valca ref (kit.cylX/cylZ otáčajú a posúvajú
 // geometriu priamo, parametre valca však ostanú pôvodné); null, ak g nie je transformovaný ref
-export function cylinderTransform(ref, g) {
+function cylinderTransform(ref, g) {
   const a = ref.attributes.position,
     b = g.attributes.position;
   if (!b || a.count !== b.count) return null;
@@ -341,7 +341,7 @@ export function simplifyCylinders(root, maxEdge = 0.1) {
 }
 
 // všetky objekty 3D, na ktoré odkazuje hodnota (vrátená stavba modelu, ovládače…) – môžu sa hýbať
-export function collectObjects(value, out = new Set(), depth = 0, seen = new Set()) {
+function collectObjects(value, out = new Set(), depth = 0, seen = new Set()) {
   if (!value || typeof value !== 'object' || seen.has(value) || depth > 5) return out;
   seen.add(value);
   if (value.isObject3D) {
@@ -369,7 +369,7 @@ export function collectObjects(value, out = new Set(), depth = 0, seen = new Set
 // a dotknuté siete sa o chvíľu zlúčia znova (učenie počas behu – stačí niekoľko pohybov osí a dverí).
 // refs: siete, na ktoré kód odkazuje (stavba modelu…), sa nezlučujú – kód ich pravdepodobne mení.
 // keepParts: časti (userData.part), ktorých siete sa nikdy nezlučujú – obrobky sa prestavujú a exportujú do STEP.
-export const WORKPIECE_PARTS = new Set(['obrobok', 'plech', 'profil', 'pas', 'zvarenec']);
+const WORKPIECE_PARTS = new Set(['obrobok', 'plech', 'profil', 'pas', 'zvarenec']);
 export function optimizeMachine({
   root,
   scene,

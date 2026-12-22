@@ -25,6 +25,7 @@ import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { IM, MAZAK_ORANGE, buildIntegrex, m2w } from './precision/integrexModel';
 import { BLANKS, MATERIAL, PROGRAMS, createIntegrex, integrexChecks, measurePart } from './precision/integrexProcess';
+import { downloadText } from '../core/download';
 
 // =====================================================================
 // MULTIFUNKČNÝ STROJ MAZAK INTEGREX e-500H-S 3000U – sústruženie a frézovanie na jedno upnutie,
@@ -291,13 +292,6 @@ const ALARMS = () => ({
   estop: L('Núdzový STOP – uvoľni ho a daj RESET.', 'Emergency STOP – release it and press RESET.'),
 });
 
-const download = (text, name) => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/html;charset=utf-8' }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
 const reportHtml = (m) => {
   const rows = m.feats
     .map(
@@ -717,7 +711,7 @@ function IntegrexSimulator({ onBack, params }) {
                 <button
                   type="button"
                   className="btn w-full mt-2"
-                  onClick={() => download(reportHtml(meas), 'meranie-integrex.html')}
+                  onClick={() => downloadText(reportHtml(meas), 'meranie-integrex.html', 'text/html')}
                 >
                   {L('Stiahnuť protokol (HTML)', 'Download report (HTML)')}
                 </button>

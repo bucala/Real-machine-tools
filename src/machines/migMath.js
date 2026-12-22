@@ -1,6 +1,6 @@
 // Proces MIG/MAG bez three.js: synergická charakteristika zdroja, druh prenosu kovu, ochrana plynom.
 // Orientačné hodnoty pre výučbu (oceľ G3Si1), testované v tests/mig.test.js.
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+import { clamp } from '../core/util';
 
 export const MIG_WIRES = [0.8, 1.0, 1.2];
 // ochranné plyny: M21 = Ar + 18 % CO₂ (umožní sprchový prenos), C1 = čistý CO₂ (viac rozstreku, vyššie napätie)

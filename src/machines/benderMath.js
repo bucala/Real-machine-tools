@@ -26,7 +26,7 @@ export function kFinal(kL, p, m = STEEL) {
   return Math.sign(kL) * (a - ky * (p.k - (p.k - 1) * (ky / a) ** 2));
 }
 // ohybový moment (N·m) pri zaťaženej krivosti
-export function moment(kL, p, m = STEEL) {
+function moment(kL, p, m = STEEL) {
   const ky = kYield(p, m),
     a = Math.abs(kL),
     My = m.fy * p.W * 1e-9;

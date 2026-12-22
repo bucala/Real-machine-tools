@@ -26,6 +26,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // VÝKYVNÁ OHÝBAČKA FASTI 204-10-2
@@ -560,7 +561,7 @@ function FolderSimulator({ onBack, params }) {
 
   const parts = foldParts();
   const sb = 1.5 + 1.2 * ui.thick;
-  const fmt = (v) => L(v.toFixed(1).replace('.', ','), v.toFixed(1));
+  const fmt = (v) => dec(v, 1);
   const setupTask = (task) => {
     set('thick', task.setup.thick);
     set('flange', task.setup.flange);

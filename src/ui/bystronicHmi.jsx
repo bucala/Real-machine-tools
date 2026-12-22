@@ -13,6 +13,7 @@ import {
   saveBrakeRecipe,
   recommendedV,
 } from '../machines/precision/brakeControl';
+import { downloadText } from '../core/download';
 
 const tabNames = () => [
   L('Diel', 'Part'),
@@ -26,7 +27,7 @@ const materials = () => ({
   stainless: L('Nehrdzavejúca oceľ', 'Stainless steel'),
   aluminium: L('Hliník', 'Aluminium'),
 });
-export const brakePhase = (p) =>
+const brakePhase = (p) =>
   ({
     idle: L('Pripravený', 'Ready'),
     approach: L('Priblíženie', 'Approach'),
@@ -35,14 +36,6 @@ export const brakePhase = (p) =>
     return: L('Návrat', 'Return'),
     done: L('Baran zdvihnutý', 'Ram retracted'),
   })[p] || p;
-const download = (data, name) => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-};
 function HmiNumber({ label, value, min, max, step = 1, onChange, disabled }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
@@ -640,7 +633,7 @@ export function BystronicHmi({ apiRef, onClose, c, S, setup, onChange }) {
               <button
                 className="bh-button"
                 onClick={() =>
-                  download(
+                  downloadText(
                     {
                       machine: 'Xpert Pro 320/4300',
                       time: new Date().toISOString(),

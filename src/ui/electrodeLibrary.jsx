@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { L } from '../core/i18n';
+import { downloadText } from '../core/download';
 import { defaultElectrodes, parseElectrodes, readElectrodes, writeElectrodes } from '../machines/precision/electrodes';
+import { useModalFocus } from './useModalFocus';
 export function ElectrodeLibrary({ mode, onChoose, onClose, canApply }) {
   const [items, setItems] = useState(() => {
       try {
@@ -19,37 +21,7 @@ export function ElectrodeLibrary({ mode, onChoose, onClose, canApply }) {
     close = useRef(null),
     file = useRef(null),
     manage = mode === 'manage';
-  useEffect(() => {
-    const old = document.activeElement,
-      host = document.querySelector('.oscar-app');
-    if (host) host.inert = true;
-    close.current.focus();
-    const key = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-      }
-      if (e.key === 'Tab') {
-        const els = [...root.current.querySelectorAll('button,input,select')].filter((e) => !e.disabled),
-          first = els[0],
-          last = els.at(-1);
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', key, true);
-    return () => {
-      if (host) host.inert = false;
-      document.removeEventListener('keydown', key, true);
-      if (old?.isConnected) old.focus({ preventScroll: true });
-    };
-  }, []);
+  useModalFocus(root, close, onClose, { host: '.oscar-app', focusable: 'button,input,select' });
   const persist = (next) => {
     try {
       writeElectrodes(localStorage, next);
@@ -77,15 +49,7 @@ export function ElectrodeLibrary({ mode, onChoose, onClose, canApply }) {
       setError(e.message);
     }
   };
-  const exportFile = () => {
-    const blob = new Blob([JSON.stringify({ version: 1, electrodes: items }, null, 2)], { type: 'application/json' }),
-      url = URL.createObjectURL(blob),
-      a = document.createElement('a');
-    a.href = url;
-    a.download = 'oscarmax-electrodes.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  };
+  const exportFile = () => downloadText({ version: 1, electrodes: items }, 'oscarmax-electrodes.json');
   return createPortal(
     <div className="tool-picker-backdrop" onKeyDown={(e) => e.stopPropagation()}>
       <section className="tool-picker" ref={root} role="dialog" aria-modal="true" aria-labelledby="electrodes-title">

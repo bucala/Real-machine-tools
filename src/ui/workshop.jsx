@@ -20,19 +20,11 @@ import {
 import { isDue, maintItems, maintState, markDone } from '../core/maintenance';
 import { RESULT_TYPE, newTask, summarize, toB64Url, toCSV, validateTask } from '../core/taskFile';
 import { parseAct, parseReq } from './protocol';
+import { downloadText } from '../core/download';
+import { dec, escHtml as esc } from '../core/format';
 
-const fmt = (v, d = 2) => L(Number(v).toFixed(d).replace('.', ','), Number(v).toFixed(d));
+const fmt = (v, d = 2) => dec(v, d);
 const toNum = (s) => parseFloat(String(s).replace(',', '.'));
-export function saveFile(text, name, type = 'application/json') {
-  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 export const readJsonFiles = (files) =>
   Promise.all(
     Array.from(files || []).map(
@@ -75,7 +67,7 @@ const Bar = ({ v, warn = 0.66, danger = 0.9 }) => (
 );
 
 // ---------- technologický postup ----------
-export function TechPlanPanel({ machine, exam, onReport }) {
+function TechPlanPanel({ machine, exam, onReport }) {
   const P = planOps(machine);
   const clamps = clampsFor(machine);
   const cutting = CUTTING.has(machineKind(machine));
@@ -549,7 +541,7 @@ const CLAMP_STEPS = {
     L('Skontrolovať napnutie a smer zubov listu', 'Check blade tension and tooth direction'),
   ],
 };
-export function ClampPanel({ machine, onReport }) {
+function ClampPanel({ machine, onReport }) {
   const k = machineKind(machine);
   const [checked, setChecked] = useState({});
   if (k === 'turn') return <RunoutSim onReport={onReport} />;
@@ -815,7 +807,7 @@ function GaugeRow({ c, idx, exam, onResult }) {
     </div>
   );
 }
-export function GaugePanel({ checks, exam, onReport }) {
+function GaugePanel({ checks, exam, onReport }) {
   const res = useRef({});
   const rows = checks.filter((c) => parseReq(c.label) && parseAct(c.actual));
   if (!rows.length)
@@ -856,7 +848,7 @@ export function GaugePanel({ checks, exam, onReport }) {
 }
 
 // ---------- opotrebenie nástroja, chvenie, triesky ----------
-export function WearPanel({ apiRef }) {
+function WearPanel({ apiRef }) {
   const [p, setP] = useState(null);
   useEffect(() => {
     const tick = () => {
@@ -954,7 +946,7 @@ export function WearPanel({ apiRef }) {
 }
 
 // ---------- údržba ----------
-export function MaintPanel({ machine, apiRef }) {
+function MaintPanel({ machine, apiRef }) {
   const items = maintItems(machine);
   const [st, setSt] = useState(() => maintState(machine));
   const due = items.filter((i) => isDue(i, st[i.id]));
@@ -996,7 +988,7 @@ export function MaintPanel({ machine, apiRef }) {
 }
 
 // ---------- poruchy a diagnostika ----------
-export function FaultPanel({ machine, fault: given, onReport }) {
+function FaultPanel({ machine, fault: given, onReport }) {
   const [fault, setFault] = useState(given || null);
   const [log, setLog] = useState([]);
   const [guess, setGuess] = useState('');
@@ -1146,7 +1138,7 @@ export function FaultPanel({ machine, fault: given, onReport }) {
 
 // ---------- odznaky ----------
 const BADGE_KEY = 'rmt-badges';
-export const BADGES = {
+const BADGES = {
   first: { icon: '★', name: () => L('Prvá vyhodnotená úloha', 'First assessed task') },
   flawless: { icon: '◆', name: () => L('Bez chyby (100 %, bez varovaní)', 'Flawless (100 %, no warnings)') },
   exam: { icon: '🎓', name: () => L('Skúška zvládnutá na 1 alebo 2', 'Exam passed with grade 1 or 2') },
@@ -1159,7 +1151,7 @@ export const BADGES = {
   diag: { icon: '⚙', name: () => L('Diagnostik – porucha nájdená', 'Diagnostician – fault found') },
   maint: { icon: '✓', name: () => L('Údržba vykonaná pred prácou', 'Maintenance done before work') },
 };
-export function readBadges() {
+function readBadges() {
   try {
     return JSON.parse(localStorage.getItem(BADGE_KEY) || '{}') || {};
   } catch {
@@ -1199,11 +1191,6 @@ export function BadgeRow({ fresh = [] }) {
 }
 
 // ---------- osvedčenie ----------
-const esc = (s) =>
-  String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 export function buildCertificate(d) {
   return `<!doctype html><html lang="${L('sk', 'en')}"><meta charset="utf-8"><title>${esc(L('Osvedčenie', 'Certificate'))}</title>
 <style>body{font-family:Georgia,serif;margin:0;background:#f3f1ea}main{max-width:820px;margin:40px auto;background:#fff;border:10px double #5a6b4a;padding:48px 56px;text-align:center}
@@ -1221,7 +1208,7 @@ small{color:#888;font-family:Arial,sans-serif}@media print{body{background:#fff}
 }
 
 // ---------- editor úloh zadávateľa a prehľad výsledkov ----------
-export function TaskEditor({ machine, tasks, measure, onUse }) {
+function TaskEditor({ machine, tasks, measure, onUse }) {
   const [t, setT] = useState(() => newTask(machine, tasks[0]?.id || ''));
   const [msg, setMsg] = useState('');
   const base = tasks.find((x) => x.id === t.base);
@@ -1375,7 +1362,7 @@ export function TaskEditor({ machine, tasks, measure, onUse }) {
           className="btn"
           disabled={errs.length > 0}
           onClick={() =>
-            saveFile(
+            downloadText(
               JSON.stringify({ ...t, created: new Date().toISOString() }, null, 2),
               `uloha-${machine}-${t.base}.rmt.json`,
             )
@@ -1470,7 +1457,7 @@ export function ResultsOverview() {
             </table>
           </div>
           <div className="flex gap-1">
-            <button type="button" className="btn" onClick={() => saveFile(toCSV(rows), 'vysledky.csv', 'text/csv')}>
+            <button type="button" className="btn" onClick={() => downloadText(toCSV(rows), 'vysledky.csv', 'text/csv')}>
               {L('Stiahnuť CSV', 'Download CSV')}
             </button>
             <button type="button" className="btn" onClick={() => setRows([])}>

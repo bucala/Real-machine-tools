@@ -1,8 +1,7 @@
 // Fyzika rezu pre dielňu: opotrebenie nástroja (Taylorova rovnica), drsnosť, chvenie a vzhľad triesky.
 // Čisté funkcie bez three.js – testované v tests/process.test.js. Hodnoty sú orientačné (zjednodušený model).
 import { L } from './i18n';
-
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+import { clamp } from './util';
 
 // odporúčaná rezná rýchlosť vc v m/min podľa obrábaného materiálu a materiálu nástroja (orientačné hodnoty)
 export const VC = {
@@ -44,7 +43,7 @@ export function vbFromUse(u) {
   return VB_MAX * (0.25 * (1 - Math.exp(-8 * x)) + 0.6 * x + 0.15 * Math.pow(Math.max(0, (x - 0.85) / 0.15), 3));
 }
 // faktor zrýchlenia opotrebenia: bez chladenia (oceľ, nehrdzavejúca) ×1,4, zanedbaná údržba ×1,2, chvenie až ×1,6
-export function wearFactor({ mat = 'steel', coolant = true, maintOverdue = false, chatter = 0 } = {}) {
+function wearFactor({ mat = 'steel', coolant = true, maintOverdue = false, chatter = 0 } = {}) {
   let k = 1;
   if (!coolant && (mat === 'steel' || mat === 'stainless')) k *= 1.4;
   if (maintOverdue) k *= 1.2;
@@ -95,7 +94,7 @@ export function chatterRipple(level, x, freqMm = 1.6) {
 // ---------- vzhľad triesky ----------
 // teplota triesky: rastie s reznou rýchlosťou a posuvom, chladenie ju zníži
 const TK = { steel: 30, stainless: 36, cast: 22, brass: 14, alu: 11, wood: 3 };
-export function chipTemp({ mat = 'steel', vc = 30, f = 0.2, coolant = false } = {}) {
+function chipTemp({ mat = 'steel', vc = 30, f = 0.2, coolant = false } = {}) {
   return (
     20 + (TK[mat] || 30) * Math.sqrt(Math.max(0, vc)) * Math.pow(Math.max(0.01, f) / 0.2, 0.3) * (coolant ? 0.75 : 1)
   );

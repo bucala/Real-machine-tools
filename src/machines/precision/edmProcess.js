@@ -6,7 +6,7 @@ const within = (x, r) => Number.isFinite(x) && x >= r[0] && x <= r[1];
 // Úber je úmerný prúdu: MRR = k · I (mm³/min). Rýchlosť hĺbenia = úber / plocha čela elektródy, takže veľká
 // elektróda hĺbi pomalšie. Prúd určuje aj výbojovú medzeru (bočný presah) a drsnosť Ra / VDI 3400.
 // Koeficienty sú orientačné hodnoty z tabuliek generátorov, nie údaje OSCARMAX.
-export const EDM_MATERIALS = {
+const EDM_MATERIALS = {
   copper: { k: 7, wear: 0.02, name: ['Meď', 'Copper'] },
   graphite: { k: 10, wear: 0.008, name: ['Grafit', 'Graphite'] },
 };
@@ -19,9 +19,9 @@ export const edmMrr = (e, I) => matOf(e).k * I; // mm³/min
 export const edmFeed = (e, I) => edmMrr(e, I) / edmArea(e); // mm/min do hĺbky
 export const edmRelWear = (e) => matOf(e).wear; // objem elektródy / objem obrobku
 // operácia môže mať vlastnú elektródu (tool 1 = electrode, 2 = electrode2) a prúd; medzera sa potom určí z prúdu
-export const rowElectrode = (job, r) => (r.tool === 2 ? job.electrode2 : job.electrode);
+const rowElectrode = (job, r) => (r.tool === 2 ? job.electrode2 : job.electrode);
 export const rowCurrent = (job, r) => (r.current != null ? r.current : job.current);
-export const rowGap = (job, r) => (r.current != null ? edmGap(r.current) : job.gap);
+const rowGap = (job, r) => (r.current != null ? edmGap(r.current) : job.gap);
 const validElectrode = (e) =>
   e && ['box', 'round'].includes(e.shape) && [e.w, e.d, e.length].every((v) => within(v, [1, 200]));
 export function validateEdmJob(job, stock) {

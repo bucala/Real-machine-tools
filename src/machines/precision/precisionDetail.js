@@ -2,28 +2,9 @@
 // nálepky s textom, PBR paleta (elox, kalená oceľ, chróm, guma, keramika…), skladané mechy, energetická reťaz,
 // teleskopické kryty, vetracie mriežky a kruhy skrutiek. Mierka 1 = 100 mm. Bez DOM (testy) vracajú textúry null.
 import * as THREE from 'three';
+import { canvasTex } from '../../core/canvasTex';
 
-const cache = new Map();
-// textúra z plátna; s kľúčom sa nakreslí raz a zdieľa (len deterministické kresby)
-export const canvasTex = (w, h, draw, { key = null, repeat = null } = {}) => {
-  if (key && cache.has(key)) return cache.get(key);
-  if (typeof document === 'undefined') return null;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  draw(g, w, h);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(repeat[0], repeat[1]);
-  }
-  if (key) cache.set(key, t);
-  return t;
-};
+export { canvasTex };
 // kópia zdieľanej textúry s vlastným opakovaním (mechy rôznej dĺžky)
 export const texRepeat = (t, rx, ry) => {
   if (!t) return null;
@@ -51,7 +32,7 @@ export const textDraw =
 
 // nálepka: priehľadná rovina s textúrou, otočená k +z (ry, rx v poradí YXZ)
 export const makeDecal =
-  (add) =>
+  (add, { metalness = 0.05 } = {}) =>
   (p, w, h, draw, x, y, z, ry = 0, px = 512, rx = 0) => {
     const tx = canvasTex(px, Math.max(8, Math.round((px * h) / w)), draw);
     if (!tx) return null;
@@ -62,7 +43,7 @@ export const makeDecal =
         map: tx,
         transparent: true,
         roughness: 0.5,
-        metalness: 0.05,
+        metalness,
         depthWrite: false,
       }),
       x,

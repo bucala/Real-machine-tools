@@ -20,13 +20,13 @@ export const PRISMO = {
 };
 
 // koeficient teplotnej rozťažnosti (1/K)
-export const MATERIALS = {
+const MATERIALS = {
   al: { sk: 'Hliník EN AW-6082', en: 'Aluminium EN AW-6082', alpha: 23.4e-6 },
   steel: { sk: 'Oceľ 16MnCr5', en: 'Steel 16MnCr5', alpha: 11.5e-6 },
 };
 
 // ---------- deterministický náhodný generátor (rovnaký obrobok pre rovnaké semienko) ----------
-export function rng(seed = 1) {
+function rng(seed = 1) {
   let s = seed >>> 0 || 1;
   return () => {
     s ^= s << 13;
@@ -149,7 +149,7 @@ const partToTable = (part, x, y) => {
 
 // ---------- body meraných prvkov (nominálne, v súradniciach časti) ----------
 // každý bod: { p: [x, y, z] dotyk na povrchu, n: normála von z materiálu }
-export function featurePoints(kind, id) {
+function featurePoints(kind, id) {
   const pts = [];
   if (kind === 'teleso') {
     const P = PARTS.teleso,
@@ -211,7 +211,7 @@ export function featurePoints(kind, id) {
 }
 
 // skutočný bod na povrchu (v mm stola) pre nominálny bod plánu
-export function truePoint(part, kind, id, q) {
+function truePoint(part, kind, id, q) {
   if (kind === 'sphere') {
     const [sx, sy, sz] = PRISMO.sphere.pos;
     return [sx + q.p[0], sy + q.p[1], sz + q.p[2]];
@@ -290,7 +290,7 @@ export function collides(part, [X, Y, Z]) {
 }
 
 // ---------- lineárna algebra a fity ----------
-export function solve(A, b) {
+function solve(A, b) {
   const n = b.length,
     M = A.map((row, i) => [...row, b[i]]);
   for (let c = 0; c < n; c++) {
@@ -385,10 +385,10 @@ const PLAN_FEATURES = {
     { kind: 'koleso', id: 'Z' },
   ],
 };
-export const planFeatures = (plan) => PLAN_FEATURES[plan] || [];
+const planFeatures = (plan) => PLAN_FEATURES[plan] || [];
 
 // nominálna poloha bodu na stole: pred vyrovnaním podľa výkresu (upínač), po vyrovnaní podľa zmeranej bázy
-export function planPoint(kind, q, align) {
+function planPoint(kind, q, align) {
   if (kind === 'sphere') {
     const [sx, sy, sz] = PRISMO.sphere.pos;
     return [sx + q.p[0], sy + q.p[1], sz + q.p[2]];
@@ -406,7 +406,7 @@ export function planPoint(kind, q, align) {
   return [x, y, q.p[2]];
 }
 
-export function buildPath(plan, from, align, safeZ) {
+function buildPath(plan, from, align, safeZ) {
   const seg = [],
     R = PRISMO.stylus.d / 2,
     ap = PRISMO.approach;
@@ -706,11 +706,6 @@ export function createCmm() {
 }
 
 // ---------- úlohy ----------
-export const CMM_TASKS = {
-  kalibracia: { part: null },
-  teleso: { part: 'teleso' },
-  koleso: { part: 'koleso' },
-};
 export const cmmChecks = {
   kalibracia: (m) => [
     { key: 'home', ok: !!m.homed },

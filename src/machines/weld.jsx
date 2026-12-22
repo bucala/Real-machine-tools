@@ -37,6 +37,7 @@ import {
   weldParts,
 } from './weldData';
 import { createWeldScene } from './weldScene';
+import { dec } from '../core/format';
 
 // =====================================================================
 // OBLÚKOVÉ ZVÁRANIE – TRANSFORMÁTOROVÁ ZVÁRAČKA ELEKTROKOV JS 90FN
@@ -144,7 +145,7 @@ function WeldingSimulator({ onBack, params, process = 'mma' }) {
   };
   const wt = WELD_TYPES.find((w) => w.id === ui.wType);
   const prep = weldPrep(ui.wType, ui.wT);
-  const fmt = (v, d = 1) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
+  const fmt = dec;
   const fmtD = (v) => L(String(v).replace('.', ','), String(v));
   const prepText = ['I', 'V', 'HV', 'Y', 'U', 'J'].includes(ui.wType)
     ? `${L('Medzera', 'Gap')} ${fmt(prep.gap)} mm${ui.wType !== 'I' ? `, ${L('otupenie', 'root face')} ${fmt(prep.root)} mm, ${ui.wType === 'U' || ui.wType === 'J' ? `R ${prep.R} mm, ${L('boky', 'sides')} ${prep.ang}°` : `${L('úkos', 'bevel')} ${ui.wType === 'HV' ? 45 : 60}°`}` : ''}.`

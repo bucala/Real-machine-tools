@@ -4,7 +4,7 @@ import { L } from '../../core/i18n';
 export const LIBRARY_KEY = 'rmt-cnc-tool-library-v1';
 export const MAX_TOOLS = 500;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
-export const TOOL_FIELDS = ['t', 'name', 'kind', 'd', 'cr', 'tip', 'l', 'lc', 's', 'dh', 'z'];
+const TOOL_FIELDS = ['t', 'name', 'kind', 'd', 'cr', 'tip', 'l', 'lc', 's', 'dh', 'z'];
 export const newToolId = () => globalThis.crypto.randomUUID();
 export const shapeOf = (t) =>
   t.kind === 'cone'
@@ -77,7 +77,7 @@ export function validateTool(raw) {
     );
   return t;
 }
-export function validateLibrary(raw) {
+function validateLibrary(raw) {
   if (!Array.isArray(raw) || raw.length > MAX_TOOLS)
     throw new Error(
       L(

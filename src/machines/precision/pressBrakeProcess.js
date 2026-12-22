@@ -21,7 +21,7 @@ export const XPERT320 = Object.freeze({
   power: 34,
   yAccuracy: 0.004,
 });
-export const BRAKE_MATERIALS = {
+const BRAKE_MATERIALS = {
   steel: { rm: 450, spring: 2.2 },
   stainless: { rm: 700, spring: 3.2 },
   aluminium: { rm: 250, spring: 1.4 },
@@ -30,7 +30,7 @@ export const OPEN_TIP = 180; // Selected tool stack leaves 180 mm above the die.
 const rad = Math.PI / 180;
 export const brakeForce = (c) => (1.42 * BRAKE_MATERIALS[c.material].rm * c.length * c.thickness ** 2) / c.v / 1000;
 export const insideRadius = (c) => Math.max(0.16 * c.v, 0.8 * c.thickness);
-export const springback = (c) => BRAKE_MATERIALS[c.material].spring * Math.sqrt(c.v / (8 * c.thickness));
+const springback = (c) => BRAKE_MATERIALS[c.material].spring * Math.sqrt(c.v / (8 * c.thickness));
 export function supportDepth(c, beta) {
   const r = insideRadius(c) + c.thickness / 2;
   return r * (1 - Math.cos(beta)) + (c.v / 2 - r * Math.sin(beta)) * Math.tan(beta);

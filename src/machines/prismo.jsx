@@ -25,6 +25,7 @@ import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { buildPrismo, t2w } from './precision/prismoModel';
 import { PARTS, PRISMO, cmmChecks, collides, createCmm, gearNominal } from './precision/cmmProcess';
+import { downloadText } from '../core/download';
 
 // =====================================================================
 // SÚRADNICOVÝ MERACÍ STROJ ZEISS PRISMO 7/9/5 – VAST XT gold, C99m, CALYPSO, ovládací panel s joystickmi
@@ -259,14 +260,6 @@ const ALARMS = () => ({
     'Emergency STOP is pressed – release it and press Reset.',
   ),
 });
-// stiahnutie protokolu
-const download = (text, name) => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/html;charset=utf-8' }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
 const reportHtml = (r) => {
   const rows = r.results
     .map(
@@ -652,7 +645,9 @@ function PrismoSimulator({ onBack, params }) {
                 <button
                   type="button"
                   className="btn w-full mt-2"
-                  onClick={() => download(reportHtml(tele.report), `protokol-prismo-${tele.report.plan}.html`)}
+                  onClick={() =>
+                    downloadText(reportHtml(tele.report), `protokol-prismo-${tele.report.plan}.html`, 'text/html')
+                  }
                 >
                   {L('Stiahnuť protokol (HTML)', 'Download report (HTML)')}
                 </button>

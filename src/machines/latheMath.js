@@ -4,7 +4,7 @@
 export const METRIC_PITCHES = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 // hĺbka vonkajšieho metrického závitu h3 = 0,6134 · P
 export const threadDepth = (p) => 0.6134 * p;
-export const TAN30 = Math.tan(Math.PI / 6);
+const TAN30 = Math.tan(Math.PI / 6);
 
 // polomer povrchu závitu: R = vonkajší polomer, D = hĺbka drážky, p = stúpanie (rovnaké jednotky),
 // x = poloha v osi, theta = uhol; drážka tvaru V 60° sa po skrutkovici posúva o p na otáčku
@@ -75,7 +75,7 @@ export function profileInfo(prof, thr, pit, { x0, dx, jaw, u = 100 }) {
 }
 
 // najväčší priemer v rozsahu [za, zb] mm od čeľustí (napr. nedotknutá časť)
-export const minMaxD = (info, za, zb) => {
+const minMaxD = (info, za, zb) => {
   let lo = Infinity,
     hi = 0;
   for (let z = Math.min(za, zb); z <= Math.max(za, zb); z += 0.25) {
@@ -89,7 +89,7 @@ export const minMaxD = (info, za, zb) => {
 };
 
 // poloha prechodu z priemeru nad prahom na priemer pod prahom, hľadaná od voľného konca k čeľustiam
-export const edgeFromEnd = (info, threshold, from = 0) => {
+const edgeFromEnd = (info, threshold, from = 0) => {
   for (let z = info.end - from; z > 0; z -= 0.05) {
     const d = info.dAt(z - 0.025);
     if (d >= threshold) return z;

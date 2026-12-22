@@ -4,12 +4,12 @@ import { L, RPM, LOCALE } from '../core/i18n';
 import { logNear } from '../core/util';
 import { Seg, SegRow } from './common';
 import { buildProtocol, grade, score } from './protocol';
-import { BadgeRow, Workshop, award, buildCertificate, readJsonFiles, saveFile } from './workshop';
+import { BadgeRow, Workshop, award, buildCertificate, readJsonFiles } from './workshop';
 import { applyCustom, buildResult, fromB64Url, toB64Url, validateTask } from '../core/taskFile';
 import { overdue } from '../core/maintenance';
 import { MATERIALS, VC, nFromVc, vcFromN } from '../core/process';
-
-const fmt = (v, d = 1) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
+import { downloadBlob, downloadText } from '../core/download';
+import { dec as fmt, mmss } from '../core/format';
 
 // ---------- rezné podmienky ----------
 const MAT_NAMES = MATERIALS;
@@ -185,7 +185,6 @@ const snapUrl = (api) =>
       res(null);
     }
   });
-const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const stampOf = (now) =>
   `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 // skúškový režim skryje sprievodcu a odporúčania (CSS podľa data-exam na <html>)
@@ -348,13 +347,13 @@ function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup,
   };
   const saveResult = () => {
     const { r, stamp } = resultFile();
-    saveFile(JSON.stringify(r, null, 2), `vysledok-${machine}-${id}-${stamp}.rmt-vysledok.json`);
+    downloadText(JSON.stringify(r, null, 2), `vysledok-${machine}-${id}-${stamp}.rmt-vysledok.json`);
   };
   const certificate = () => {
     const { r, stamp } = resultFile();
     const aside = (rootRef.current && rootRef.current.closest('aside')) || document;
     const h = aside.querySelector('h1.app-title');
-    saveFile(
+    downloadText(
       buildCertificate({
         user: r.user,
         machine: h ? h.textContent.trim() : machine,
@@ -418,7 +417,7 @@ function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup,
       url,
       date: now2.toLocaleString(LOCALE()),
     });
-    download(new Blob([html], { type: 'text/html;charset=utf-8' }), `protokol-${machine}-${id}-${stampOf(now2)}.html`);
+    downloadText(html, `protokol-${machine}-${id}-${stampOf(now2)}.html`, 'text/html');
     setNote(
       L(
         'Protokol sa sťahuje – otvor ho v prehliadači, dá sa vytlačiť alebo uložiť ako PDF.',
@@ -638,16 +637,6 @@ function TaskSection({ machine, tasks: builtIn, apiRef, params, status, onSetup,
   );
 }
 
-function download(blob, name) {
-  const url = URL.createObjectURL(blob),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 const SAVE_KEY = (m) => `rmt-save-${m}`;
 function StepDownloadButton({ machine, apiRef }) {
   const [busy, setBusy] = useState(false),
@@ -658,7 +647,7 @@ function StepDownloadButton({ machine, apiRef }) {
     setNote('');
     try {
       const blob = await apiRef.current.exportStep?.();
-      if (blob) download(blob, `${machine}-obrobok.stp`);
+      if (blob) downloadBlob(blob, `${machine}-obrobok.stp`);
       else setNote(L('Nie je dostupný obrobok na export.', 'No workpiece is available to export.'));
     } catch (error) {
       setNote(error.message || L('Export sa nepodaril.', 'Export failed.'));
@@ -720,14 +709,14 @@ function ExportSection({ machine, apiRef, canSave = true, canStl = true }) {
   const stl = () => {
     const b = api().exportStl && api().exportStl();
     if (b) {
-      download(b, `${machine}-obrobok.stl`);
+      downloadBlob(b, `${machine}-obrobok.stl`);
       say(L('STL model obrobku (mm) sa sťahuje.', 'The workpiece STL model (mm) is downloading.'));
     }
   };
   const png = () => {
     if (api().snapshot)
       api().snapshot((b) => {
-        if (b) download(b, `${machine}.png`);
+        if (b) downloadBlob(b, `${machine}.png`);
       });
   };
   return (
@@ -777,4 +766,4 @@ const fromB64 = (b64, Type) => {
   return new Type(u.buffer);
 };
 
-export { CutCalc, ExportSection, SafetyGate, StepDownloadButton, TaskSection, VC, fromB64, nFromVc, toB64, vcFromN };
+export { CutCalc, ExportSection, StepDownloadButton, TaskSection, VC, fromB64, nFromVc, toB64, vcFromN };

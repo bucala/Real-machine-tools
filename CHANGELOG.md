@@ -5,6 +5,15 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md) a
 [docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md).
 
+## 22. 12. 2026
+
+- Upratanie kódu bez zmeny správania (podrobne v [docs/AUDIT-2026-12-upratanie.md](docs/AUDIT-2026-12-upratanie.md)):
+  spoločné moduly na ukladanie súborov (`core/download.js`), formátovanie čísel, času a HTML (`core/format.js`),
+  textúry z plátna (`core/canvasTex.js`) a správanie modálnych okien (`ui/useModalFocus.js`) nahradili 50+ kópií.
+- Odstránený mŕtvy kód (11 definícií vrátane nepoužitých kresieb ohýbačky rúr), 47 zbytočných exportov,
+  nepoužívané CSS a dvojité importy; ESLint stráži `no-duplicate-imports`.
+- `espree` a `eslint-visitor-keys` sú uvedené v `devDependencies`; testy pre `core/format.js`.
+
 ## 13. 12. 2026
 
 - Texty používajú všeobecné role **používateľ** a **zadávateľ** namiesto žiaka a učiteľa (protokol, osvedčenie,
