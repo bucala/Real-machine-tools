@@ -560,8 +560,8 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
       kabina: [
         L('Kabína s dvojdielnymi dverami', 'Cabin with two-leaf doors'),
         L(
-          'Obe červené krídla sa odsunú doľava za biely panel, takže stôl je prístupný spredu aj žeriavom. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.',
-          'Both red leaves slide left behind the white panel, so the table is accessible from the front and by crane. The chip conveyor with its bin and the electrical cabinet are on the right, the column and magazine covers on top.',
+          'Ľavé červené krídlo s madlom sa odsunie doľava za biely panel, pravé pole s oknom ostáva na mieste. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.',
+          'The left red leaf with the handle slides left behind the white panel, the right section with its window stays in place. The chip conveyor with its bin and the electrical cabinet are on the right, the column and magazine covers on top.',
         ),
       ],
       lozko: [

@@ -497,8 +497,8 @@ export function createMcvModel({ root, G, M, tex, MC, PY }) {
     sm: hmi.display,
     covers: [],
     clampPins,
-    doors: cabin.doors,
-    doorTravel: L.doors[1].travel,
+    doors: cabin.doors.filter((d) => d.userData.travel), // pravé pole je pevné
+    doorTravel: L.doors[0].travel,
     lamps: cabin.lamps,
     loadMagazine,
     accessories: { update: cabin.update },

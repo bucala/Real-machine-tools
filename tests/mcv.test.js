@@ -168,19 +168,39 @@ describe('MAS MCV 1000: 3D model', () => {
         b.union(boxOf(m.tableX.getObjectByName('A-service-box')));
         expect(b.min.x).toBeGreaterThan(MCV_LAYOUT.left + 0.1);
         expect(b.max.x).toBeLessThan(MCV_LAYOUT.right - 0.1);
-        expect(b.max.z).toBeLessThan(MCV_LAYOUT.doors[0].z);
+        expect(b.max.z).toBeLessThan(8.6); // dverná lišta
         expect(b.min.z).toBeGreaterThan(-7.35);
       }
   });
-  it('obe krídla dverí sa odsunú za biely panel a uvoľnia celý otvor', () => {
-    const { m } = setup(),
-      [a, b] = MCV_LAYOUT.doors;
-    m.updateGeometry({ doorK: 1, panelA: 0, panelYaw: 0 });
-    m.doors.forEach((d) => {
-      d.updateWorldMatrix(true, true);
-      expect(boxOf(d).max.x).toBeLessThan(MCV_LAYOUT.panelRight + 0.5);
-    });
-    expect(b.z - a.z).toBeGreaterThan(0.3); // krídla idú v dvoch koľajach
+  it('ľavé krídlo sa odsunie za biely panel, pravé pole ostane a kabína je po zatvorení bez škár', () => {
+    const { m, root } = setup(),
+      L = MCV_LAYOUT,
+      leaf = root.getObjectByName('door-left-leaf'),
+      fixed = root.getObjectByName('door-right-leaf'),
+      move = (doorK) => {
+        m.updateGeometry({ doorK, panelA: 0, panelYaw: 0 });
+        root.updateMatrixWorld(true);
+        return [leaf, fixed].map((o) => boxOf(o.getObjectByName('red-leaf')));
+      };
+    expect(m.doors).toEqual([leaf]);
+    const [a, b] = move(0);
+    expect(a.min.x).toBeLessThan(L.panelRight); // siaha za biely panel
+    expect(a.max.x).toBeGreaterThan(b.min.x + 0.2); // a pred pravé pole
+    const corner = boxOf(root.getObjectByName('red-corner')),
+      header = boxOf(root.getObjectByName('door-header'));
+    expect(corner.max.z).toBeGreaterThan(b.min.z); // roh dosadá na pole aj na bočnú stenu
+    expect(corner.min.z).toBeLessThan(8.9);
+    expect(header.min.y).toBeLessThan(b.max.y);
+    expect(header.max.y).toBeGreaterThan(L.roof - 0.1);
+    const [c, d] = move(1);
+    expect(d.min.x).toBeCloseTo(b.min.x);
+    expect(b.min.x - c.max.x).toBeGreaterThan(7); // voľný otvor
+    expect(c.min.x).toBeGreaterThan(L.left + 0.1);
+    expect(boxOf(leaf.getObjectByName('door-handle')).min.x).toBeGreaterThan(L.panelRight); // madlo ostane prístupné
+    expect(boxOf(leaf.getObjectByName('black-window-frame')).max.z).toBeLessThan(L.front + 0.86); // za plechom panela
+    expect(boxOf(leaf.getObjectByName('red-leaf')).min.z).toBeGreaterThan(
+      boxOf(fixed.getObjectByName('black-window-frame')).max.z,
+    );
   });
   it('rameno chytí nástroj vo vretene aj v čakacom mieste a vymení ich', () => {
     const { m, PY, pose } = setup();

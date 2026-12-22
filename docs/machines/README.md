@@ -1103,7 +1103,7 @@ Zvislé centrum C-konštrukcie: v osiach X a Y ide krížový stôl s kolískou,
 <details>
 <summary><b>Časti stroja (8)</b> – opis každej časti</summary>
 
-- **Kabína s dvojdielnymi dverami** – Obe červené krídla sa odsunú doľava za biely panel, takže stôl je prístupný spredu aj žeriavom. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.
+- **Kabína s dvojdielnymi dverami** – Ľavé červené krídlo s madlom sa odsunie doľava za biely panel, pravé pole s oknom ostáva na mieste. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.
 - **Liatinové lôžko a stĺp (C-konštrukcia)** – Lôžko, sane, stôl aj stĺp sú odliatky z liatiny, ktorá tlmí chvenie. Stroj váži 13 000 kg.
 - **Krížový stôl X / Y a vreteník Z** – Na rozdiel od portálových strojov sa v osiach X (880 mm) a Y (590 mm) pohybuje stôl s obrobkom, vreteno ide len v osi Z (520 mm). Valčekové vedenia, priame odmeriavanie, rýchloposuv 40 m/min.
 - **HSK-A63 · 18 000 ot/min** – Vstavaný motor Siemens 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %). Vreteno sa chladí obehom kvapaliny.
