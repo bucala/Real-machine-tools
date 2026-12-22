@@ -198,7 +198,8 @@ body {
 .btn:hover {
   border-color: var(--accent);
 }
-.btn.active {
+.btn.active,
+.btn.on {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
@@ -1880,6 +1881,30 @@ html[data-mode='modern-menu'] {
   gap: 6px;
   font: 13px monospace;
   color: #d5dade;
+}
+.cmm-styli {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cmm-styli .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.cmm-styli svg {
+  flex: none;
+}
+.cmm-styli small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
 }
 .prismo-estop.itx-estop {
   position: static;

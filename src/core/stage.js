@@ -7,6 +7,7 @@ THREE.ColorManagement.enabled = false;
 // Fyzikálne osvetlenie (od r155) nemá násobok π, ktorý mal pôvodný režim – intenzity sa preto násobia LIGHT_K.
 const LIGHT_K = Math.PI;
 import { clamp } from './util';
+import { createAmbientShade } from './ambientShade';
 import { backdrop, createContactShadow, createFloor, createHall } from './surroundings';
 
 // práve zobrazená scéna – pre meranie výkonu (ui/perfOverlay.jsx číta globalThis.__rmtStage, aby menu
@@ -239,10 +240,32 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
   fill.position.set(12, 8, -10);
   scene.add(fill);
 
+  // obrysové svetlo zozadu – len pri moderných strojoch (tmavé pozadie), odlíši hrany krytov
+  const rim = new THREE.DirectionalLight(0xcfe0ff, 0);
+  rim.position.set(-14, 18, -20);
+  scene.add(rim);
+
   const { floor, setFade } = createFloor(floorSize, reach);
   scene.add(floor);
   const rawRender = renderer.render.bind(renderer);
   const contact = createContactShadow(renderer, rawRender, scene, reach);
+  // zatienenie kútov; ?noao ho vypne, pri slabom hardvéri sa vypne samo
+  let shade = createAmbientShade(renderer, rawRender, scene, { radius: reach > 60 ? 1.5 : 0.7 });
+  const dropShade = () => {
+    shade?.dispose();
+    shade = null;
+  };
+  try {
+    if (/[?&]noao\b/.test(window.location.search)) dropShade();
+  } catch (err) {
+    /* ignorované */
+  }
+  const paint = (c) => {
+    rawRender(scene, c);
+    const { calls, triangles } = renderer.info.render;
+    shade?.draw(c, performance.now());
+    return { calls, triangles };
+  };
   let hall = null;
   const applyTheme = () => {
     const html = document.documentElement,
@@ -263,6 +286,7 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
       hall.mark(contact.bounds);
       scene.add(hall.hall);
     }
+    rim.intensity = html.dataset.mode ? 0.5 * LIGHT_K : 0;
     setFade(!hall);
     forceNext = true;
   };
@@ -397,11 +421,10 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     LOD.cam.setFromMatrixPosition(c.matrixWorld);
     LOD.k = renderer.domElement.height / 2 / Math.tan(((c.fov || 38) * Math.PI) / 360);
     LOD.culled = 0;
-    rawRender(s, c);
+    const info = paint(c);
     drawCount++;
     last = {
-      calls: renderer.info.render.calls,
-      triangles: renderer.info.render.triangles,
+      ...info,
       at: now,
       lod: LOD.on ? LOD.culled : -1,
       lodTagged: lodCount,
@@ -410,8 +433,8 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     prevActive = active;
   };
   // ---------- automatické zníženie kvality na slabom hardvéri ----------
-  // ak scéna pri práci (súvislé kreslenie) dlhšie ako 3 s beží pod ~22 snímok/s, zníži sa najprv rozlíšenie
-  // (pri displejoch s hustotou nad 1) a potom sa vypnú tiene pracovných lámp; ?hq to vypne
+  // ak scéna pri práci (súvislé kreslenie) dlhšie ako 3 s beží pod ~22 snímok/s, vypne sa najprv zatienenie kútov, potom sa zníži
+  // rozlíšenie (pri displejoch s hustotou nad 1) a nakoniec sa vypnú tiene pracovných lámp; ?hq to vypne
   let quality = 0,
     ema = 16,
     slowMs = 0,
@@ -424,6 +447,12 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     }
   })();
   const degrade = () => {
+    if (shade) {
+      dropShade();
+      slowMs = 0;
+      forceNext = true;
+      return;
+    }
     quality++;
     slowMs = 0;
     forceNext = true;
@@ -456,7 +485,7 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
   // snímka obrazovky: vykreslí sa hneď a obsah plátna sa prečíta v tej istej úlohe
   const snapshot = (cb) => {
     scene.updateMatrixWorld();
-    rawRender(scene, camera);
+    paint(camera);
     renderer.domElement.toBlob((b) => cb(b), 'image/png');
   };
 
@@ -474,6 +503,7 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     if (hall) hall.dispose();
     if (scene.background) scene.background.dispose();
     contact.dispose();
+    dropShade();
     envRT.dispose();
     pmrem.dispose();
     if (activeStage.current && activeStage.current.renderer === renderer) activeStage.current = null;
@@ -493,7 +523,7 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
   // AR / VR (core/xr.js) a prezentačné okno (ui/presenter.js) pracujú s aktívnou scénou
   const renderNow = () => {
     scene.updateMatrixWorld();
-    rawRender(scene, camera);
+    paint(camera);
   };
   const retagLod = () => {
     lodCount = tagLod(scene);

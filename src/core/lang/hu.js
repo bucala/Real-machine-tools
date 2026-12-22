@@ -239,6 +239,7 @@ export default `
 1fhj2ag\tCserélje a bowdent, állítsa be a görgők szorítóerejét
 1fk6ipm\tÁtfutási idő – darabonkénti áramlás
 1frhcd2\tSebesség 3 / 5 / 8 m/perc
+1fu6kfm\tCsapágyház mérése
 1fufhe\tTapintó kalibrálása
 1fw518i\tNagyolás
 1fwwcmj\tForgási átmérő Ø1300 mm-ig
@@ -281,6 +282,7 @@ export default `
 1i5k2m8\tAz ok helyes.
 1i5qeyt\tTűrésen belül
 1i6fvlt\tVezérlési mód
+1i8i8xo\tEgyenes Ø1,5, hossz 100
 1ibfble\tfúrás
 1ichb36\tBiztonsági ellenőrzés indítás előtt
 1ij94q8\tFeszítse meg vagy cserélje ki az ékszíjakat
@@ -300,6 +302,7 @@ export default `
 1janckz\tAnyag (€/db)
 1jdzb6i\t296 GB szabad, összesen 476 GB
 1jersk6\tKilépés
+1jjtgjt\tEgyenes Ø3, hossz 50
 1jown48\tTűrés h5 / h6
 1jp9kcu\tEz a gép
 1jpnwyd\tKész – rögzítés
@@ -328,6 +331,7 @@ export default `
 1l7mzcf\tLevegőben hajlítás V-matricában: szinkronizált nyomófej, X/R/Z hátsó ütközők, elülső támaszok és mobil érintős HMI. Anyag, szerszámok és szög beállítása hajlítóerő-ellenőrzéssel.
 1lakgpy\tDolgoznod kell, nem játszani! Szóval tényleg – vissza dolgozni, és ne lógj!
 1lbtu9w\tA gépmodell még töltődik.
+1lcd5di\tCsapágyház 180 × 130 × 90
 1ld60ld\t▶ Mérés
 1lee0uf\tTengelyek köszörülése csúcsok között mikronra: hidraulikus asztal ütközőkkel, 0,005 mm korong-fogásvétel, automatikus fogásvétel irányváltáskor, kiszikráztatás, égés túl nagy fogásvételnél és mikrométeres mérés.
 1ljqvgc\tszint rendben, áramlás 6 l/perc
@@ -367,6 +371,7 @@ export default `
 1nl31bt\tA darab befogása és nullázása
 1nl8jix\tTöbbfunkciós eszterga-marógép
 1nm3lpr\tErősítsen meg minden tételt – csak ezután indul a gép.
+1npbstm\tC – B egytengelyűség
 1nrhc20\tSzerszámmarógép elfordítható fejjel
 1nzeuif\tA fájl nem gyártósor (.rmt-linka.json).
 1nzmcv3\tFűrészsatu
@@ -389,6 +394,7 @@ export default `
 1p4nmco\tNagyoló köszörülés
 1p7jeg7\tGáznyomás, tömlőszivárgás és a pisztoly / fúvóka állapota
 1p98uvc\ta nézet eltolása
+1p9yid\tTapintó a tárolóból
 1pa6za\tLöket 20 – 350 mm
 1padbm0\tTovább
 1paupuz\tMérés… (12 s, a kamera forog)
@@ -416,6 +422,7 @@ export default `
 1qod458\tsor
 1qoyw1b\tA modell letölthető.
 1qr5r8s\tMűhely
+1quewx6\tPozíció
 1qweba5\tÁllítsa az ütközőt a rajz szerint, és rögzítse
 1qyapyd\tTechnológiai terv megkövetelése
 1r169vb\tLetölti a jegyzőkönyvet: feladat, rajz, gépbeállítások, mért értékek és eltérések, pillanatkép és értékelés
@@ -429,6 +436,7 @@ export default `
 1rjqz7e\tElőre
 1rlkk9e\tAz exportálás nem sikerült.
 1rmgbnm\tMunkadarab 4 t-ig
+1rmzhpu\tB köralakhiba
 1ropiwm\tPofa meghúzása
 1rp66vl\tModellméretarány 1 : 100 mm · egér- vagy érintéses vezérlés · az M billentyű kézi vezérlésre vált · az egyszer megnyitott szimulátor offline is működik; az alkalmazás telepíthető.
 1rru8fv\tA gépalkatrészek feliratai
@@ -446,6 +454,7 @@ export default `
 1sg6vuj\t12 – 71 löket/perc
 1sge780\tProfil- és csőhajlító gép
 1sl3e8o\tUniverzális marógép
+1sm56is\tÜres fej
 1snv0ah\tF3 biztosíték kiégett
 1sra4vf\t3 l/perc, a palack majdnem üres
 1stmx1w\tsatu
@@ -537,6 +546,7 @@ export default `
 1ygpuyg\tBefogás és beállítás
 1yiwyks\tA lemez ellenőrzése és betöltése
 1yjy43t\tMenetvágás
+1ypel7f\tÖt tapintóval mérve: egyenes Ø1,5, Ø3 és Ø8, 90°-os könyök és csillag. Megjegyzés nélkül.
 1ypsxd1\tA lomtár üres.
 1ys2z7b\tA megoldás helyes.
 1ysxtcz\tÉszrevétel nélkül.
@@ -612,6 +622,7 @@ export default `
 67ygdu\takadozó – zárja be a többi lapot és programot, kicsinyítse a böngészőablakot, vagy kapcsolja be a hardveres gyorsítást
 6hjm6h\tEredményfájl a feladatkiadónak (ellenőrzőösszeggel)
 6hy5by\tBiztonsági ellenőrzés indítás előtt
+6j70y6\tCsillag 4 × Ø2, karok 25
 6jfau\tKész alkatrész egy felfogásban: esztergálás a főorsóban, reteszhorony marása C tengellyel, kereszt- és homlokfúrás B tengellyel, átadás a második orsóba és a másik oldal megmunkálása. EIA/ISO program, kopáskorrekciók, ütközési riasztások, mérés és jegyzőkönyv.
 6knvep\tKontúrpontok (soronként x y)
 6oiaiz\tØ köszörülése
@@ -695,6 +706,7 @@ c5dlaw\tFeladat betöltése fájlból
 c6bmsy\tVizsga
 c7yvpo\tKülső mikrométer 0,01 mm
 c9mmbb\tMentés a Jegyzőkönyvek mappába
+cb650n\tA felszerelt tapintó kalibrálása
 cdeol8\tKeresse meg a szivárgást, és állítsa be a kompresszor szabályozóját
 ce72nm\tKerekek Ø720 mm
 cf437c\tJelszó
@@ -750,6 +762,7 @@ fssbpe\tNégypofás tokmány
 ft80rq\tBefogás és nullázás megkövetelése
 fx01ra\tterv_biztonsagi_magassag_nelkul.prg
 fxl7ez\tA tolómérő skálája
+fzoah4\tE tengely az A síktól
 fzvocq\tFűrész
 g517kl\tA metrolog fiók személyes mappája titkosított. Add meg a jelszót:
 g6zcb3\tAsztalelfordítás ±45°
@@ -766,6 +779,7 @@ h6j5z2\tHiba történt a 3D jelenet felépítésekor. Próbálja újratölteni a
 h6kg0\tÜtési energia 20 kJ
 h72r2s\tFűzés
 h7cngx\tA munkadarab el van mentve ebben a böngészőben.
+h8p26y\t90°-os könyök Ø3, kar 40
 ha86op\t8 µS/cm, szűrő tiszta
 hfqzhz\tKenje meg a vezetékeket / ellenőrizze a központi kenést
 hgv0nb\tTechnológus – terv 100 %-on
@@ -816,6 +830,7 @@ k4kyrr\tLaposacél, cső, zártszelvény és szögacél hajlítása három hajto
 k9t8cy\tA fogásmélység nagyobb, mint a maró átmérője.
 k9tmkr\tKöszörülés
 ke1d2\tkopás ×10
+khg7md\tTapintócsere
 kj6vaz\t80 löket/perc
 kn4i25\tCserélje ki a szűrőt és a gyantát
 knp572\tA gép nem indul – nyitott burkolatot jelez, pedig zárva van.
@@ -905,10 +920,12 @@ pbd3w7\tVágás 150 mm-ig
 pbp0d8\tA motor zúg, nem indul el, és egy idő után leold a kismegszakító.
 pc0e9t\tSzalag 3 / 10 / 25 m/s
 pfcdp4\tA gép meghallgatása üresjáratban
+pfft2a\tØ D (4 átlaga)
 pj5cos\tMarógép
 pm78be\tTávolság B1 – B2
 pnkzvu\tNEM MEGY oldal
 ppnj2r\tVálasszon alkatrészt a listából, vagy kattintson rá a modellen – kiemelődik, és megjelenik a leírása.
+pqwm7y\tMinden tapintó kalibrálása
 ptz4mr\tAlakítás és lemezvágás
 pztig6\tLemezhengerítő gép
 q1pvri\tBeállítások: megjelenés, nyelv, környezet
@@ -963,6 +980,7 @@ tbwks1\tFélautomata huzalhegesztés védőgázban: szinergikus program a huzal 
 tdi93j\tFúrás Ø16 mm-ig
 thposl\tSíkköszörű
 ton0at\tA kontúr és a szerszámpálya előnézete
+tp36p6\tF – G egytengelyűség
 tt665x\tÚj hiba
 tw52ka\tHarántgyalu műhelyekhez és karbantartáshoz: a kulissza hajtja a csöves tolókát gyorsított visszafutással, a billenő késtartóban lévő kés csak a munkalöketen vág. A szekrényes asztalt motor mozgatja keresztkapcsolóval – keresztben és fel-le, előtolással vagy gyorsjárattal.
 tx45w9\tlemez / lap
@@ -1022,6 +1040,7 @@ yj1wj3\tHőkiegyenlítés
 ykp2vm\tSzámítógép bekapcsolása
 ylzam9\tEredmény mentése
 yqnmtw\tA tengely holtjátéka mérőórával irányváltáskor
+yqvrra\tEgyenes Ø8, hossz 100
 ys0nza\tEsztergálás
 yur5a9\tA szimulátor nem helyettesíti a gyakorlati képzést.
 yweah\tHiányzik az alapfeladat.

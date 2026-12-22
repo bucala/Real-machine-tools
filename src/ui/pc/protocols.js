@@ -58,11 +58,47 @@ export const samples = () => [
       row('MdK', 'Rozmer cez guľôčky MdK', 'Dimension over balls MdK', 66.1452, -0.12, -0.02, 66.0887),
     ],
   },
+  {
+    id: 'vzor-3',
+    file: '2026-12-18_skrina_0158.pdf',
+    part: L('Ložisková skriňa 180 × 130 × 90', 'Bearing housing 180 × 130 × 90'),
+    number: 'LS-180-130-90',
+    order: '2026/0158',
+    by: 'M. Urban',
+    date: '2026-12-18T10:20:00',
+    temp: 20.1,
+    comp: true,
+    note: L(
+      'Merané piatimi snímačmi: priame Ø1,5, Ø3 a Ø8, zalomený 90° a hviezdica. Bez výhrad.',
+      'Measured with five styli: straight Ø1.5, Ø3 and Ø8, angled 90° and star. No remarks.',
+    ),
+    results: [
+      row('A.flat', 'Rovinnosť A', 'Flatness A', 0, 0, 0.02, 0.0072, 'form'),
+      row('B.d', 'Ø B', 'Ø B', 60, 0, 0.03, 60.0138),
+      row('B.r', 'Kruhovitosť B', 'Roundness B', 0, 0, 0.01, 0.0046, 'form'),
+      row('C.d', 'Ø C', 'Ø C', 36, 0, 0.025, 36.0109),
+      row('C.co', 'Súosovosť C – B', 'Coaxiality C – B', 0, 0, 0.02, 0.0083, 'form'),
+      row('D.d', 'Ø D (priemer zo 4)', 'Ø D (mean of 4)', 9, 0, 0.1, 9.0512),
+      row('D1.p', 'Poloha D1', 'Position D1', 0, 0, 0.1, 0.0314, 'form'),
+      row('D2.p', 'Poloha D2', 'Position D2', 0, 0, 0.1, 0.0271, 'form'),
+      row('D3.p', 'Poloha D3', 'Position D3', 0, 0, 0.1, 0.0406, 'form'),
+      row('D4.p', 'Poloha D4', 'Position D4', 0, 0, 0.1, 0.0188, 'form'),
+      row('E.d', 'Ø E', 'Ø E', 24, 0, 0.021, 24.0091),
+      row('E.h', 'Os E od roviny A', 'Axis E from plane A', 25, -0.05, 0.05, 25.0117),
+      row('F.d', 'Ø F', 'Ø F', 16, 0, 0.018, 16.0064),
+      row('G.d', 'Ø G', 'Ø G', 16, 0, 0.018, 16.0079),
+      row('FG.co', 'Súosovosť F – G', 'Coaxiality F – G', 0, 0, 0.03, 0.0125, 'form'),
+    ],
+  },
 ];
 
 // názov meraného znaku a súčiastky v jazyku aplikácie
-export const charName = (r) =>
-  ({
+export const charName = (r) => {
+  // „S.d@5.1“ = znak kalibrácie s číslom snímača
+  const [id, at] = r.id.split('@'),
+    hole = /^(D\d)\.p$/.exec(id);
+  if (hole) return `${L('Poloha', 'Position')} ${hole[1]}`;
+  const name = {
     'S.d': L('Ø guľôčky snímača (efektívny)', 'Stylus ball Ø (effective)'),
     'S.f': L('Tvar referenčnej gule', 'Reference sphere form'),
     'A.flat': L('Rovinnosť A', 'Flatness A'),
@@ -72,11 +108,40 @@ export const charName = (r) =>
     'A.d': L('Ø tŕňa A', 'Ø mandrel A'),
     Fr: L('Hádzanie ozubenia Fr', 'Gear runout Fr'),
     MdK: L('Rozmer cez guľôčky MdK', 'Dimension over balls MdK'),
-  })[r.id] || L(r.sk, r.en);
+    'B.r': L('Kruhovitosť B', 'Roundness B'),
+    'C.co': L('Súosovosť C – B', 'Coaxiality C – B'),
+    'D.d': L('Ø D (priemer zo 4)', 'Ø D (mean of 4)'),
+    'E.h': L('Os E od roviny A', 'Axis E from plane A'),
+    'FG.co': L('Súosovosť F – G', 'Coaxiality F – G'),
+  }[id];
+  return name ? name + (at ? ` · ${at}` : '') : L(r.sk, r.en);
+};
 export const partName = (kind) =>
-  kind === 'koleso'
-    ? L('Ozubené koleso m 2,5, z 24', 'Spur gear m 2.5, z 24')
-    : L('Skúšobné teleso 200 × 140 × 60', 'Test block 200 × 140 × 60');
+  ({
+    koleso: () => L('Ozubené koleso m 2,5, z 24', 'Spur gear m 2.5, z 24'),
+    skrina: () => L('Ložisková skriňa 180 × 130 × 90', 'Bearing housing 180 × 130 × 90'),
+  })[kind]?.() || L('Skúšobné teleso 200 × 140 × 60', 'Test block 200 × 140 × 60');
+// snímače v zásobníku a meracie plány
+export const stylusName = (key) =>
+  ({
+    T1: L('Priamy Ø3, dĺžka 50', 'Straight Ø3, length 50'),
+    T2: L('Priamy Ø1,5, dĺžka 100', 'Straight Ø1.5, length 100'),
+    T3: L('Priamy Ø8, dĺžka 100', 'Straight Ø8, length 100'),
+    T4: L('Zalomený 90° Ø3, rameno 40', 'Angled 90° Ø3, arm 40'),
+    T5: L('Hviezdica 4 × Ø2, ramená 25', 'Star 4 × Ø2, arms 25'),
+  })[key] || L('Prázdna hlava', 'Empty head');
+export const planName = (plan) =>
+  ({
+    kalibracia: L('Kalibrácia nasadeného snímača', 'Qualify the mounted stylus'),
+    sustava: L('Kalibrácia všetkých snímačov', 'Qualify all styli'),
+    vyrovnanie: L('Vyrovnanie (báza)', 'Base alignment'),
+    teleso: L('Meranie telesa', 'Measure test block'),
+    skrina: L('Meranie ložiskovej skrine', 'Measure bearing housing'),
+    koleso: L('Ozubené koleso', 'Spur gear'),
+    vymena: L('Výmena snímača', 'Stylus change'),
+  })[plan] || '';
+export const PLAN_IDS = ['kalibracia', 'sustava', 'vyrovnanie', 'teleso', 'skrina', 'koleso'];
+export const PART_IDS = ['skrina', 'teleso', 'koleso'];
 
 export const verdictOk = (p) => p.results.length > 0 && p.results.every((r) => r.ok);
 

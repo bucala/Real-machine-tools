@@ -481,6 +481,13 @@
   display: block;
   color: #566473;
 }
+.pc-stylus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0.6em 0;
+}
 .pc-dro {
   padding: 0.4em 0.7em;
   background: #0b1410;

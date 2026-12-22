@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { L } from '../../core/i18n';
 import { PRISMO } from '../../machines/precision/cmmProcess';
 import { ProtocolView } from './protocolView';
-import { makeProtocol, partName } from './protocols';
+import { STYLUS_KEYS } from '../../machines/precision/cmmStyli';
+import { PART_IDS, PLAN_IDS, makeProtocol, partName, planName, stylusName } from './protocols';
 
 // Zjednodušený merací program na počítači pri stroji: stav a ovládanie stroja, merací plán, výsledky a protokol.
-const NUMBER = { teleso: 'VK-200-140-60', koleso: 'OK-25-24' };
+const NUMBER = { teleso: 'VK-200-140-60', koleso: 'OK-25-24', skrina: 'LS-180-130-90' };
 
 export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, openFolder }) {
   const [tab, setTab] = useState('machine'),
@@ -30,12 +31,6 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, [tab]);
-  const PLAN = {
-    kalibracia: L('Kalibrácia snímača', 'Stylus qualification'),
-    vyrovnanie: L('Vyrovnanie (báza)', 'Base alignment'),
-    teleso: L('Meranie telesa', 'Measure test block'),
-    koleso: L('Ozubené koleso', 'Spur gear'),
-  };
   const state = (ok, name, value, action, label) => (
     <li className={ok ? 'ok' : ''}>
       <i aria-hidden="true">{ok ? '✓' : '!'}</i>
@@ -51,7 +46,7 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
     </li>
   );
   const report = tele.report,
-    kind = report?.plan === 'koleso' ? 'koleso' : 'teleso',
+    kind = PART_IDS.includes(report?.plan) ? report.plan : ui.part || 'teleso',
     full = { part: form.part ?? partName(kind), number: form.number ?? NUMBER[kind], ...form };
   const draft =
     report && report.results.length ? makeProtocol(report, { ...full, part: full.part, number: full.number }) : null;
@@ -120,7 +115,7 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
             {state(
               !!tele.cal,
               L('Snímač VAST XT gold', 'VAST XT gold probe'),
-              tele.cal ? L('kalibrovaný', 'qualified') : L('nekalibrovaný', 'not qualified'),
+              `${stylusName(tele.tool)} · ${tele.cal ? L('kalibrovaný', 'qualified') : L('nekalibrovaný', 'not qualified')}`,
             )}
             {state(
               ui.temp >= PRISMO.temp[0] && ui.temp <= PRISMO.temp[1],
@@ -128,6 +123,17 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
               `${ui.temp.toFixed(1)} °C`,
             )}
           </ul>
+          <label className="pc-stylus">
+            {L('Snímač zo zásobníka', 'Stylus from the rack')}
+            <select value={tele.tool || ''} disabled={busy} onChange={(e) => act('change', e.target.value || null)}>
+              <option value="">{stylusName(null)}</option>
+              {STYLUS_KEYS.map((k, i) => (
+                <option key={k} value={k}>
+                  {`${i + 1} · ${stylusName(k)}${tele.cals.includes(k) ? ' ✓' : ''}`}
+                </option>
+              ))}
+            </select>
+          </label>
           <p className="pc-dro">
             X {tele.tip[0].toFixed(3)} · Y {tele.tip[1].toFixed(3)} · Z {tele.tip[2].toFixed(3)} mm
           </p>
@@ -151,7 +157,7 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
               {L('Súčiastka', 'Workpiece')}
               <select value={ui.part} disabled={busy} onChange={(e) => act('load', e.target.value)}>
                 <option value="">{L('žiadna', 'none')}</option>
-                {['teleso', 'koleso'].map((k) => (
+                {PART_IDS.map((k) => (
                   <option key={k} value={k}>
                     {partName(k)}
                   </option>
@@ -161,9 +167,9 @@ export function InspectApp({ apiRef, ui, tele, set, canvasRef, touch, onSave, op
             <label>
               {L('Merací plán', 'Inspection plan')}
               <select value={ui.plan} disabled={busy} onChange={(e) => set('plan', e.target.value)}>
-                {Object.entries(PLAN).map(([k, v]) => (
+                {PLAN_IDS.map((k) => (
                   <option key={k} value={k}>
-                    {v}
+                    {planName(k)}
                   </option>
                 ))}
               </select>
