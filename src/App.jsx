@@ -2,7 +2,8 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { L, PREFS, PrefsCtx, loadLang } from './core/i18n';
 import { setSoundOn } from './core/sound';
-import { PrecisionArt, ShuangliArt } from './ui/art';
+import { ShuangliArt } from './ui/art';
+import { PrecisionArt } from './ui/artCategory';
 import {
   BandSawArt,
   BenchGrinderArt,

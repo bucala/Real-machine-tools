@@ -1,45 +1,4 @@
-// Kresby mimo kariet základných strojov: spoločná ilustrácia moderných strojov a skrytý Shuangli.
-// A neutral category illustration: five-axis workholding, precision milling
-// and an electrode above a dielectric tank. Individual machine art stays separate.
-export function PrecisionArt() {
-  return (
-    <svg
-      viewBox="0 0 480 180"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M10 158h460" opacity=".35" />
-      <g>
-        <path d="M26 156V42h118v114M46 42V29h77v13" />
-        <path d="M36 54h98v85H36z" fill="currentColor" fillOpacity=".04" strokeOpacity=".2" />
-        <path d="M73 56h24v41H73zM79 97h12l-3 13h-6zM85 110v7" />
-        <path d="M52 133c4-20 62-20 66 0M60 131h50M71 122h28v9H71z" />
-        <circle cx="49" cy="135" r="7" />
-        <circle cx="121" cy="135" r="7" />
-        <path d="M35 66v50M135 66v50" strokeWidth="3" opacity=".55" />
-      </g>
-      <g transform="translate(157)">
-        <path d="M18 156V35h126v121M30 35V24h102v11" />
-        <path d="M29 48h104v93H29z" fill="currentColor" fillOpacity=".04" strokeOpacity=".2" />
-        <path d="M49 53h64v15H49zM69 68h25v31H69zM75 99h13l-4 16h-5zM81 115v12" />
-        <path d="M42 137h77M58 130h46v7H58z" strokeWidth="3" />
-        <path d="M138 81h14v48h-14M141 90h7M141 98h7M140 136h10" />
-      </g>
-      <g transform="translate(318)">
-        <path d="M21 156V37h113v119M40 37V25h73v12" />
-        <path d="M46 50h47v19H46zM60 69h19v33H60z" fill="currentColor" fillOpacity=".06" />
-        <path d="M66 102h7v17h-7zM35 112v29h80v-29M35 112h23M81 112h34M49 131h52v10H49z" />
-        <path d="M39 121q6-4 12 0t12 0t12 0t12 0t12 0t12 0" strokeWidth="1.5" opacity=".6" />
-        <path d="M129 76h20v47h-20M133 84h12M133 91h12M139 123v17" />
-        <path d="m74 114 5 4-5 4 6 3" strokeWidth="1.5" />
-      </g>
-    </svg>
-  );
-}
+// Kresba skrytého stroja Shuangli.
 
 export function ShuangliArt() {
   return (
