@@ -8,6 +8,27 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Presnosť, kolízie a meranie:
+
+- **Kvalita obrobkov:** hotové plochy zodpovedajú Ra 1,6 a rozmery ±0,05 mm; export STEP má hladké plochy namiesto
+  schodov. Závity sú predvŕtané, majú skutočný profil a nábeh.
+- **Kolízie:** opravená kolízia na INTEGREXe pri obrábaní a pridané ukážky kolízií na moderných strojoch, kde dávajú
+  zmysel (Bystronic a Shuangli ich nemajú).
+- **Majáky** na moderných strojoch, ktoré ich majú, blikajú podľa skutočného stavu stroja.
+- **ZEISS PRISMO:** vzorový kontrolný diel – ložisková skriňa s 15 znakmi a jednou dierou mimo polohy. Zásobník má päť
+  snímačov (priame Ø1,5, Ø3 a Ø8, zalomený 90°, hviezdica), stroj si ich počas plánu sám vymieňa a každá guľôčka sa kalibruje.
+  Nová úloha Vzorový diel.
+- **Meracie pracovisko:** počítač pri stroji sa dá zapnúť – plocha, program na ovládanie a tvorbu protokolov, priečinok
+  s uloženými protokolmi. Nájde sa tam aj niečo, čo do práce nepatrí. Pult je podľa fotografie: zakrivený 34" monitor,
+  klávesnica a myš HP, stanica HP Z2 Tower G1i a tlačiareň; skriňa C99m s majákom stojí vedľa neho.
+- Oprava: na pravom stĺpe portálu PRISMO blikal čierny pás (dve plochy v tej istej rovine).
+- **INTEGREX:** ovládací panel SmoothAi je prerobený podľa fotografií skutočného panela.
+- **Vzhľad moderných strojov:** servisné dvere, panely so skrutkami, ventilátory, žalúzie, strešné poklopy, závesné
+  oká a štítky na ôsmich strojoch (`precision/cladding.js`); tienenie kútov a škár v scéne (`core/ambientShade.js`) a zadné
+  svetlo pre čierne kryty.
+- Testy `cmmStyli`, `cladding`, `collisions`, `beacon`, `prismoPc`, `smoothAi`, `stockAccuracy`; zdroje a odhady sú
+  v [docs/precision-machines.md](docs/precision-machines.md).
+
 Vizuálne vylepšenia. Základné stroje zostávajú v zelenom prostredí (farba strojov TOS), moderné v čiernom:
 
 - **3D scéna:** pozadie s jemným prechodom, betónová podlaha, ktorá sa stráca do pozadia, kontaktný tieň pod strojom,

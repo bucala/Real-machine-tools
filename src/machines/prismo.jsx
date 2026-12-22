@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { SCREEN } from './precision/prismoDesk';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
 import { beaconState, createBeacon } from '../core/beacon';
 import { createCrash } from '../core/crash';
@@ -120,8 +122,8 @@ const prismoParts = () =>
       'CALYPSO workstation',
       'Riadenie C99m a počítač s CALYPSO',
       'C99m controller and PC with CALYPSO',
-      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Maják na stole ukazuje stav stroja.',
-      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen. The stack light on the desk shows the machine state.',
+      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Maják na skrini riadenia ukazuje stav stroja.',
+      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen. The stack light on the controller shows the machine state.',
     ],
   ]);
 
@@ -1079,7 +1081,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose, pc }) {
       <section className="prismo-monitor" aria-label={L('Monitor počítača', 'Computer monitor')}>
         <div className="prismo-bezel with-pc">
           <PcScreen apiRef={apiRef} ui={ui} tele={tele} set={set} {...pc} />
-          <b>ZEISS</b>
+          <b>hp</b>
         </div>
       </section>
       <section className="prismo-console" aria-label={L('Ovládací panel', 'Control panel')}>
@@ -1267,6 +1269,7 @@ function drawCalypso(g, W, H, d) {
 function buildPrismoScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildPrismo({ kit, det, M, grp });
+  dressMachine('prismo', x.root, x.G);
   const cmm = createCmm();
   Object.assign(st, {
     air: 0,
@@ -1297,12 +1300,16 @@ function buildPrismoScene(x) {
     const cv = document.createElement('canvas');
     cv.width = 960;
     cv.height = 570;
-    const tx = new THREE.CanvasTexture(cv);
+    // monitor HP je 21 : 9 – vedľa meracieho programu je okno s výsledkami
+    const wide = document.createElement('canvas');
+    [wide.width, wide.height] = SCREEN.px;
+    const tx = new THREE.CanvasTexture(wide);
     tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = 8;
     model.display.material.map = tx;
     model.display.material.color.set(0xffffff);
     model.display.material.needsUpdate = true;
-    return { cv, tx };
+    return { cv, tx, wide };
   })();
   apiRef.current.getHmiCanvas = () => scr?.cv || null;
   const running = () => cmm.S.phase === 'run' || cmm.S.phase === 'home';
@@ -1542,7 +1549,46 @@ function buildPrismoScene(x) {
         widgets: lastW,
       });
     }
+    drawWide();
     scr.tx.needsUpdate = true;
+  };
+  // zakrivený monitor pri stroji: vľavo merací program, vpravo náhľad protokolu; plocha počítača je na celú šírku
+  const drawWide = () => {
+    const g = scr.wide.getContext('2d'),
+      [W, H] = SCREEN.px;
+    if (c.pc !== 'on' || !c.pcApp) return drawPc(g, W, H, c.pc, performance.now() / 1000);
+    g.fillStyle = '#05080b';
+    g.fillRect(0, 0, W, H);
+    if (!c.power) return g.drawImage(scr.cv, (W - 960) / 2, 0);
+    g.drawImage(scr.cv, 0, 0);
+    g.fillStyle = '#3a4550';
+    g.fillRect(964, 0, W - 964, H);
+    g.fillStyle = '#fff';
+    g.fillRect(982, 16, W - 1000, H - 32);
+    g.fillStyle = '#12309a';
+    g.fillRect(982, 16, W - 1000, 8);
+    g.font = 'bold 22px Arial';
+    g.fillText(L('Protokol', 'Report'), 1000, 56);
+    g.fillStyle = '#4b5661';
+    g.font = '14px Arial';
+    g.fillText(planName(c.plan), 1000, 80, W - 1040);
+    const list = cmm.S.results.slice(-20);
+    list.forEach((q, i) => {
+      const y = 112 + i * 21;
+      g.fillStyle = i % 2 ? '#fff' : '#eef2f5';
+      g.fillRect(992, y - 15, W - 1020, 21);
+      g.fillStyle = q.ok ? '#1d8a43' : '#c62a20';
+      g.fillRect(998, y - 9, 9, 9);
+      g.fillStyle = '#1d252c';
+      g.fillText(charName(q), 1016, y, 200);
+      g.textAlign = 'right';
+      g.fillText(q.kind === 'form' ? um(q.act) : q.act.toFixed(4), W - 34, y, 110);
+      g.textAlign = 'left';
+    });
+    if (!list.length) {
+      g.fillStyle = '#7b8791';
+      g.fillText(L('Zatiaľ bez výsledkov', 'No results yet'), 1000, 116, W - 1040);
+    }
   };
   const hitAt = (px, py) => lastW.find((w) => px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h);
   apiRef.current.hmiPoint = (px, py) => {
@@ -1671,7 +1717,7 @@ function buildPrismoScene(x) {
     vzduch: () => v3(8.2, 5.6, 4.6),
     gula: () => v3(...t2w(640, 820, 170)),
     obrobok: () => v3(...t2w(350, 450, 80)),
-    pracovisko: () => v3(13.4, 10.0, 4.6),
+    pracovisko: () => v3(14.6, 14.6, 4.0),
   });
   let lit = null;
   Object.assign(views, {
@@ -1689,7 +1735,7 @@ function buildPrismoScene(x) {
     },
     zasobnik: () => [[1.6, 13.4, 3.2], [-0.9, 9.6, -4.2], true],
     panel: () => [[0.2, 10.2, 11.2], [0.2, 6.9, 7.4], true],
-    pracovisko: () => [[15.5, 13.5, 16.5], [13.4, 8.4, 4.4], true],
+    pracovisko: () => [[18.8, 17.0, 30], [15.8, 9.8, 4.2], true],
     zhora: () => [[0.5, 34, 6], [0.2, 8.2, 0], true],
   });
   // Pozrieť obrobok: pri nečinnom stroji so zdvihnutým snímačom
@@ -1767,6 +1813,7 @@ function buildPrismoScene(x) {
     model.panel.joyR.stick.rotation.set(-(st.joy[1][1] + st.jog[2]) * 0.35, 0, 0);
     model.setTip(...cmm.S.tip, cmm.S.tool, cmm.S.ix);
     model.panel.estop.position.y = c.estop ? -0.04 : 0;
+    model.pcLed.material.color.setHex(c.pc === 'off' ? 0x24282b : 0xf4f9ff);
     model.mainKnob.rotation.z = c.power ? -Math.PI / 2 : 0;
     model.valve.rotation.x = c.air ? 0 : Math.PI / 2;
     const na = Math.PI * 0.75 + (st.air / 10) * Math.PI * 1.5; // uhol stupnice manometra (0 – 10 bar)

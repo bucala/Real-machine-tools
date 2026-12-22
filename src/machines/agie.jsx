@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
 import { beaconState, createBeacon } from '../core/beacon';
 import { createCrash } from '../core/crash';
@@ -1246,6 +1247,7 @@ function createWireSparks(scene) {
 function buildAgieScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildAgie({ kit, det, M, grp });
+  dressMachine('agie', x.root, x.G);
   const cnc = createCutF();
   const beacon = createBeacon({ red: model.lamps[0], yellow: model.lamps[1], green: model.lamps[2] });
   const crash = createCrash(x.scene, { scale: 0.7 });

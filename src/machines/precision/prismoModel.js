@@ -6,6 +6,7 @@
 // a znakom ZEISS, biela pinola s keramickými vedeniami, snímač VAST XT gold s výmennou doskou a rubínovou guľôčkou;
 // ovládací panel s dvoma joystickmi na čele podstavca, bezpečnostné laserové skenery (DGUV), referenčná guľa,
 // zásobník snímačov, riadenie C99m a pracovisko s CALYPSO.
+import { buildDesk } from './prismoDesk';
 import * as THREE from 'three';
 import {
   bellowsTex,
@@ -259,11 +260,12 @@ export function buildPrismo({ kit, det, M, grp }) {
   rbox(bridge, GX1 + 0.4, HX1 - 0.3, HT + 0.56, BEAM + 2.6, -0.8, 0.8, M.white, 0.06);
   box(bridge, GX1 + 0.38, GX1 + 0.62, HT + 0.56, BEAM, -0.6, 0.6, M.black);
   seamRect(kit, bridge, GX1 + 0.55, HX1 - 0.45, HT + 1.0, HT + 3.0, 0.8, seamM, 0.018);
-  decal(bridge, 4.2, 0.62, text('PRISMO', '#5b6168', { size: 0.62 }), HX1 - 0.29, HT + 5.2, 0.4, Math.PI / 2, 512, 0);
+  const bok = decal(bridge, 4.0, 0.58, text('PRISMO', '#4d535a'), HX1 - 0.29, HT + 4.8, 0, Math.PI / 2, 512);
+  if (bok) bok.rotation.z = Math.PI / 2;
   const prismo = decal(bridge, 4.0, 0.58, text('PRISMO', '#4d535a'), HX1 - 1.0, HT + 4.8, 0.81, 0, 512);
   if (prismo) prismo.rotation.set(0, 0, Math.PI / 2);
   // nosník: tmavý spodok, biely vrch, vedenie a optické pravítko osi X, koncové čiapky
-  box(bridge, GX0 - 0.5, HX1 - 0.3, BEAM, BEAM + 0.45, -0.72, 0.72, M.black);
+  box(bridge, GX0 - 0.5, HX1 - 0.4, BEAM, BEAM + 0.45, -0.72, 0.72, M.black);
   rbox(bridge, GX0 - 0.5, HX1 - 0.3, BEAM + 2.45, BEAM + 2.6, -0.82, 0.82, M.white, 0.03);
   box(bridge, GX0 - 0.2, HX1 - 0.5, BEAM + 2.6, BEAM + 2.66, 0.05, 0.4, P.rail);
   box(bridge, GX0 - 0.2, HX1 - 0.5, BEAM + 2.47, BEAM + 2.57, 0.82, 0.84, glass(scaleTex('u', 13, 1)));
@@ -792,51 +794,28 @@ export function buildPrismo({ kit, det, M, grp }) {
 
   // ================= riadenie C99m a pracovisko s PC (CALYPSO) =================
   const desk = grp('pracovisko');
-  desk.position.set(13.6, 0, 4.8);
-  rbox(desk, -2.4, 2.4, 7.2, 7.45, -1.2, 1.2, M.deskTop, 0.03);
-  [-2.25, 2.25].forEach((x) => {
-    box(desk, x - 0.08, x + 0.08, 0.06, 7.2, -1.05, 1.05, M.grey);
-    box(desk, x - 0.12, x + 0.12, 0, 0.06, -1.1, 1.1, P.anodDark);
-  });
-  box(desk, -2.2, 2.2, 6.6, 6.9, -1.05, -0.95, M.grey); // zadná priečka
-  rbox(desk, 0.8, 2.1, 0, 4.6, -1.0, 0.9, M.cab, 0.05); // skriňa riadenia C99m
-  louvres(kit, desk, 1.0, 1.9, 0.5, 1.6, 0.9, 6, M.grey, 0.015);
-  seamRect(kit, desk, 0.88, 2.02, 0.15, 4.5, 0.9, seamM, 0.015);
-  decal(desk, 0.8, 0.22, text('C99m', '#2b3035'), 1.45, 4.2, 0.91, 0, 256);
-  box(desk, 1.85, 1.95, 3.9, 3.96, 0.9, 0.92, P.ledGreen);
-  const mainSw = sub(desk);
-  mainSw.position.set(1.45, 3.4, 0.92);
-  rbox(mainSw, -0.18, 0.18, -0.18, 0.18, 0, 0.03, M.yellow, 0.03);
+  desk.position.set(14.6, 0, 4.4);
+  const { display, pcLed } = buildDesk({ kit, det, decal, sub }, desk);
+  // skriňa riadenia C99m stojí vpravo vedľa pultu
+  const ctl = sub(desk);
+  ctl.position.x = 4.4;
+  rbox(ctl, 0.8, 2.5, 0.25, 6.4, -1.6, 0.9, M.cab, 0.05);
+  box(ctl, 0.9, 2.4, 0, 0.25, -1.5, 0.8, P.anodDark);
+  louvres(kit, ctl, 1.05, 2.25, 0.7, 2.2, 0.9, 8, M.grey, 0.015);
+  seamRect(kit, ctl, 0.9, 2.4, 0.4, 6.25, 0.9, seamM, 0.015);
+  decal(ctl, 0.9, 0.25, text('C99m', '#2b3035'), 1.45, 5.8, 0.91, 0, 256);
+  box(ctl, 2.1, 2.2, 5.77, 5.83, 0.9, 0.92, P.ledGreen);
+  const mainSw = sub(ctl);
+  mainSw.position.set(1.65, 4.7, 0.92);
+  rbox(mainSw, -0.25, 0.25, -0.25, 0.25, 0, 0.03, M.yellow, 0.03);
   const mainKnob = sub(mainSw);
   mainKnob.position.z = 0.03;
-  cylZ(mainKnob, 0.11, 0.11, 0, 0.05, 0, 0, M.red, 20);
-  box(mainKnob, -0.03, 0.03, -0.15, 0.15, 0.05, 0.1, M.red);
-  hitProxy(mainSw, 0.25, 0, 0, 0.08);
-  rbox(desk, -2.0, -1.2, 0, 4.4, -0.8, 0.6, M.black, 0.04); // PC
-  louvres(kit, desk, -1.9, -1.3, 3.2, 4.1, 0.6, 5, P.anodDark, 0.01);
-  box(desk, -1.75, -1.45, 3.0, 3.03, 0.6, 0.61, P.led);
-  // monitor s CALYPSO
-  const mon = sub(desk);
-  mon.position.set(-0.3, 7.45, -0.55);
-  mon.rotation.y = -0.35;
-  cylY(mon, 0.32, 0.36, 0, 0.04, 0, 0, M.black, 28);
-  box(mon, -0.07, 0.07, 0.04, 0.95, -0.12, -0.02, P.anodDark);
-  rbox(mon, -1.55, 1.55, 0.85, 2.75, -0.07, 0.07, M.black, 0.03);
-  decal(mon, 0.34, 0.08, text('ZEISS', '#9aa3ad', { size: 0.8 }), 0, 0.89, 0.072, 0, 128);
-  const display = add(
-    mon,
-    new THREE.PlaneGeometry(2.95, 1.75),
-    new THREE.MeshBasicMaterial({ color: 0x0c1622, toneMapped: false }),
-    0,
-    1.84,
-    0.075,
-  );
-  display.userData.noMerge = true;
-  rbox(desk, -1.2, 0.6, 7.45, 7.5, 0.15, 0.6, M.black, 0.02); // klávesnica
-  rbox(desk, 0.9, 1.15, 7.45, 7.52, 0.25, 0.55, M.black, 0.04); // myš
-  // stavový maják riadenia C99m na zadnej hrane stola
-  const sig = sub(desk);
-  sig.position.set(2.05, 7.45, -0.85);
+  cylZ(mainKnob, 0.15, 0.15, 0, 0.05, 0, 0, M.red, 20);
+  box(mainKnob, -0.04, 0.04, -0.2, 0.2, 0.05, 0.12, M.red);
+  hitProxy(mainSw, 0.35, 0, 0, 0.08);
+  // stavový maják na skrini riadenia
+  const sig = sub(ctl);
+  sig.position.set(1.65, 6.4, -0.5);
   cylY(sig, 0.17, 0.19, 0, 0.08, 0, 0, P.anodDark, 24);
   cylY(sig, 0.045, 0.045, 0.08, 1.5, 0, 0, P.brushed, 16);
   const lamps = Object.fromEntries(
@@ -854,8 +833,8 @@ export function buildPrismo({ kit, det, M, grp }) {
   cable(base, [
     [HX1, 2.0, -2.0],
     [9.0, 0.06, -1.0],
-    [12.6, 0.06, 4.2],
-    [14.7, 0.4, 4.2],
+    [16.6, 0.06, 1.2],
+    [20.6, 0.4, 2.7],
   ]);
 
   return {
@@ -880,6 +859,7 @@ export function buildPrismo({ kit, det, M, grp }) {
     sphere,
     display,
     lamps,
+    pcLed,
     // poloha stredu guľôčky v súradniciach stola (mm)
     setTip: (x, y, z, tool = 'T1', ix = 0) => {
       if (tool !== onHead) place(tool);

@@ -202,17 +202,42 @@ Tvar podľa fotografií z brožúry: biely podstavec s tmavým soklom a sivou dr
 závitových otvorov, zúžený ľavý stĺp portálu (tmavé jadro, biely plášť) jazdí po ľavom okraji granitu, pravý stĺp so
 zvislým nápisom PRISMO po vyššej bočnej skrini osi Y; nosník s čiernymi skladanými mechmi, ktoré sa pri pohybe vozíka
 naťahujú a skracujú; vozík s vysokým krytom osi Z a modrým znakom ZEISS; biela pinola so snímacou hlavou VAST XT gold a
-snímačom 50 mm s rubínovou guľôčkou Ø3 mm. Na čele podstavca je ovládací panel s dvoma joystickmi, displejom,
+výmenným snímačom. Na čele podstavca je ovládací panel s dvoma joystickmi, displejom,
 tlačidlami, regulátorom rýchlosti a núdzovým STOP; v rohoch podstavca dva laserové skenery s ochranným poľom na podlahe.
-Na granite stojí keramická referenčná guľa Ø30 mm a zásobník snímačov, vedľa stroja pracovisko s počítačom (CALYPSO) a
-skriňou riadenia C99m s hlavným vypínačom; na pravej skrini regulátor vzduchu s manometrom a ventilom. Výška stola (820
+Na granite stojí keramická referenčná guľa Ø30 mm a zásobník s piatimi snímačmi, vedľa stroja pracovisko s počítačom a skriňa
+riadenia C99m s hlavným vypínačom a stavovým majákom; na pravej skrini regulátor vzduchu s manometrom a ventilom. Výška stola (820
 mm), proporcie stĺpov a krytu osi Z sú odhad z fotografií.
+
+Pracovisko (`prismoDesk.js`) je podľa dodanej fotografie: čierny pult na výškovo nastaviteľnom stĺpe, na hornej polici
+zakrivený 34" monitor HP, pod ňou klávesnica a myš HP, na podnoži tlačiareň a stanica HP Z2 Tower G1i. Stanica má rozmery
+388 × 175 × 426 mm podľa [údajov HP](https://www.hp.com/ie-en/products/workstations/product-details/product-specifications/2103128200),
+šírka monitora 808 mm je podľa modelu [HP E34m G4](https://www.hp.com/ch-en/shop/products/monitors/hp-e34m-g4-wqhd-curved-usb-c-conferencing-monitor-40z26e9-uuz)
+(presný typ monitora nebol zadaný). Rozmery pultu, tlačiarne, klávesnice a kresba čela stanice sú odhad. Na monitore je
+vľavo merací program a vpravo náhľad protokolu, plocha počítača je na celú šírku.
 
 Postup merania kopíruje prácu s CALYPSO: hlavný vypínač C99m → otvorenie vzduchu (vzduchové ložiská potrebujú ≥ 5,5 bar,
 model ide na 6 bar) → referencovanie osí → kalibrácia snímača na referenčnej guli (9 bodov, zistí sa efektívny polomer
 guľôčky a jej ofset voči hlave; bez kalibrácie sa iné plány nespustia) → upnutie obrobku → vyrovnanie (báza: rovina A,
 stred diery B1 ako počiatok, smer B1 → B2 ako os X; poloha v upínači je známa len na ±1,2 mm a ±1°) → CNC merací plán.
 Dráhy sú polohovanie 300 mm/s (override CNC) a dotyk 5 mm/s z 3 mm pred povrchom; bezpečná rovina nad obrobkom.
+
+Snímače (zostava je výučbová, nie z katalógu; dĺžky a priemery sú bežné veľkosti):
+
+| Miesto | Snímač | Použitie |
+| --- | --- | --- |
+| 1 | priamy Ø3, dĺžka 50 | vyrovnanie, rovina A, teleso, ozubené koleso |
+| 2 | priamy Ø1,5, dĺžka 100 | úzke diery D1 – D4 (Ø9) v základni skrine |
+| 3 | priamy Ø8, dĺžka 100 | veľké zvislé diery B a C |
+| 4 | zalomený 90° Ø3, rameno 40 | vodorovná predná diera E |
+| 5 | hviezdica 4 × Ø2, ramená 25 | protiľahlé bočné diery F a G bez otočenia dielu |
+
+Hlava odloží snímač do vidlice zásobníka zepredu a nový naberie zhora. Každá z ôsmich guľôčok sa kalibruje zvlášť (plán
+Kalibrácia všetkých snímačov); plán, ktorý použije nekalibrovanú guľôčku, sa nespustí.
+
+Vzorový kontrolný diel je hliníková ložisková skriňa 180 × 130 × 90 mm, výkres LS-180-130-90: rovina A (rovinnosť 0,02),
+diery B Ø60 H7 a C Ø36 H7 (kruhovitosť B 0,01, súosovosť 0,02), 4 × Ø9 +0,1 s polohou 0,1, E Ø24 H7 vo výške
+25 ± 0,05 od A, F a G Ø16 H7 so súosovosťou 0,03 – spolu 15 znakov. Predvolený kus má dieru D3 mimo polohy (0,170 mm). Diel
+je po otvorení stroja upnutý; teleso a ozubené koleso zostávajú na výber.
 
 Vyhodnotenie: kružnica a rovina metódou najmenších štvorcov (Gauss), kruhovitosť a rovinnosť ako rozpätie odchýlok, guľa
 algebraicky. Skúšobné teleso (hliník 200 × 140 × 60 mm): rovinnosť A ≤ 0,02, Ø B1 30 H7, kruhovitosť B1 a B2 ≤ 0,01, Ø
@@ -233,8 +258,8 @@ ovládacieho panelu: joystick X/Y, joystick Z, štart, stop, reset, pomalý posu
 Lišta má Priestor (kamera pri snímači), Split a zvuk. Protokol sa dá stiahnuť ako HTML.
 
 Obmedzenia: výučbový model, nie CALYPSO ani riadenie C99m. Odchýlky obrobkov, šum snímania (0,25 µm), ofset snímača pred
-kalibráciou a chyby rozstupu ozubenia sú generované deterministicky; skenovanie (VAST navigator), otočný stôl, ZAS a
-výmena snímačov nie sú simulované. Testy: `tests/cmm.test.js` (fity, kalibrácia, vyrovnanie, teleso s nevyhovujúcim B2,
+kalibráciou a chyby rozstupu ozubenia sú generované deterministicky; skenovanie (VAST navigator), otočný stôl a
+ZAS nie sú simulované. Testy: `tests/cmmStyli.test.js` (výmena a kalibrácia snímačov, skriňa, kolízie), `tests/cmm.test.js` (fity, kalibrácia, vyrovnanie, teleso s nevyhovujúcim B2,
 teplota, ozubenie, kolízia) a blok PRISMO v teste v prehliadači.
 
 ## MAZAK INTEGREX e-500H-S 3000U
@@ -417,6 +442,22 @@ Iskrenie OSCARMAX schematicky zvýrazňuje výbojovú zónu pohyblivými častic
 Program hĺbenia prepína medzi pôvodnými operáciami a **G-kód / ISO**. Editor otvorí NC/TAP/TXT/ISO do 256 kB, ponúka ukážku a kontrolu s číslom chybného riadku. Podporuje G0/G1, G21, G90/G91, G54, G94, F v mm/min, M3/M5, M8/M9 a M2/M30. G54 Z0 je horná plocha polotovaru; záporné Z je hĺbka dutiny. Pred XY a na konci programu musí byť elektróda vytiahnutá aspoň na Z5. Výučbový proces realizuje zvislé hĺbenie a automatické bezpečné vytiahnutie medzi dutinami; nejde o všeobecné kontúrové frézovanie. Nepodporované kódy, oblúky, rýchloposuv do materiálu, XY v materiáli, chybné posuvy a neukončené hĺbenie sa odmietnu. F obmedzuje pôvodný odhad servo-prísuvu, nezvyšuje ho nad model generátora. M8 pri novom štarte zapne výplach; koncové M9 ho po dokončení vypne. Ručné vypnutie výplachu preruší cyklus a samotné pokračovanie ho neobíde. Existujúce kontroly nádrže, dielektrika, STOP a výplachu platia aj pre NC. Hold/Resume zachová materiál, miesto v operácii a zdrojový riadok.
 
 Skrinka obsahuje štyri grafitové hranoly **8 × 8, 12 × 12, 20 × 15 a 30 × 20 mm**, všetky L100 mm. Doplňujú sa aj do už uložených knižníc; pôvodné záznamy sa nemažú. JSON v1 rozširuje nepovinné `material: "copper" | "graphite"`; staré záznamy bez materiálu ostávajú medené. Materiál sa prenáša pri uložení, importe a osadení. Grafit má tmavý matný povrch, Cu pôvodný kovový medený. Nie sú zavedené neoverené technologické rozdiely úberu alebo opotrebenia grafitu. `edmGcode.test.js` overuje kompiláciu, zamietnutie nebezpečných blokov, reálny úber a doplnenie grafitu do starých knižníc.
+
+## Kryty a servisné detaily
+
+Hermle, Röders, OSCARMAX, Bystronic, INTEGREX, Amada, Agie a PRISMO majú v `src/machines/precision/cladding.js` spoločnú sadu
+detailov krytov: servisné dvere s pántami a kľučkou, skrutkované panely, žalúzie, filtračné ventilátory rozvádzačov,
+strešné poklopy, závesné oká, vybrania pre vysokozdvižný vozík, vzduchovú jednotku, vývodky káblov, štítky a výstrahy.
+Typy prvkov zodpovedajú bežnej výbave týchto strojov, ich **presná poloha a počet sú odhad**, nie údaj výrobcu. Údaj
+napájania na štítkoch je všeobecný (sieť 400 V / 50 Hz), nie opis skutočného typového štítku.
+
+Doplnkové údaje z verejných zdrojov: [leták Amada BREVIS](https://cdn.amada.eu/fileadmin/Repository/Products/Brochures/BREVIS_leaflet_E133-EU02_EN.pdf)
+(rozmery, výsuvná paleta, i-Camera) a [fórum ZEISS](https://qualityforum.zeiss.com/topic/5998-machine-status-light/) (stavové
+svetlo meracieho stroja). Majáky majú len stroje, pri ktorých sú v podkladoch; Röders, OSCARMAX, Amada, Bystronic
+a Shuangli ich nemajú. Panel SmoothAi (INTEGREX) je podľa troch dodaných fotografií.
+
+Scéna moderných aj základných strojov tieni kúty a škáry (`core/ambientShade.js`, `?noao` vypne); pri nedostatočnom výkone
+sa tienenie vypne ako prvé. Moderné stroje majú navyše slabé zadné svetlo, aby sa čierne kryty odlíšili od pozadia.
 
 ## Spoločné ovládanie a overenie
 

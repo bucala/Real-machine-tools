@@ -1,3 +1,4 @@
+import { dressMachine } from '../precision/cladding';
 import { frameStep } from '../../core/util';
 import { cncHmiHit, cncHmiKey, drawCncScreen } from './cncScreen';
 import { workAreaFeed } from '../../core/workAreaFeed';
@@ -120,6 +121,7 @@ export function createCncScene({
     bodyHalf = rxu ? 12 : cabinHalfWidth(MC);
   let scr = null;
   const geometry = createModel({ root, G, M, tex, MC, PY });
+  dressMachine(rxu ? 'roeders' : MC.id, root, G);
   const {
     cab,
     aG,

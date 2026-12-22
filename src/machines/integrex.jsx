@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
 import { L, LL, LOCALE } from '../core/i18n';
 import { mmss } from '../core/format';
@@ -854,6 +855,7 @@ function createStockView(parent, mat) {
 function buildIntegrexScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildIntegrex({ kit, det, M, grp });
+  dressMachine('integrex', x.root, x.G);
   const cnc = createIntegrex();
   const progById = (id) => PROGRAMS().find((p) => p.id === id) || PROGRAMS()[0];
   cnc.load({ id: c.prog, text: c.text });

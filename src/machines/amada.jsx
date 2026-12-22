@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
 import { createCrash } from '../core/crash';
 import { CrashDemo } from '../ui/crashDemo';
@@ -1129,6 +1130,7 @@ function drawHmi(g, W, H, d) {
 function buildAmada(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, sayOnce, anchors, views, apiRef } = x;
   const model = buildBrevis({ kit, det, M, grp });
+  dressMachine('amada', x.root, x.G);
   const proc = createLaserProcess();
   const SW = model.sheet;
   // ---------- tabuľa: kreslenie rezov ----------

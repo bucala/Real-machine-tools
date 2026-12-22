@@ -1,3 +1,4 @@
+import { dressMachine } from './precision/cladding';
 import { frameStep } from '../core/util';
 import { Guide } from '../ui/guide';
 import { EDM_GUIDE } from './guides';
@@ -368,6 +369,7 @@ export default function OscarSimulator({ onBack, params }) {
     const G = {},
       model = createOscarModel({ root, G, M, tex }),
       sparks = createEdmSparks(root);
+    dressMachine('oscarmax', root, G);
     const stockG = new THREE.Group();
     stockG.userData.part = 'obrobok';
     stockG.userData.stepJoin = true;
