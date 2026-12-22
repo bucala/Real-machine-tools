@@ -546,78 +546,6 @@ function ShuangliArt() {
   );
 }
 
-function OscarArt() {
-  return (
-    <svg
-      viewBox="0 0 320 180"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M54 165V94h175v71z" fill="currentColor" fillOpacity=".12" />
-      <path d="M113 92V13h28v79m0-46h36v48" fill="currentColor" fillOpacity=".15" />
-      <path d="M114 18l26-5v8l-26 5zM114 34l26-5v6l-26 5z" fill="#e8df43" stroke="#e8df43" />
-      <path d="M114 28l26-5v5l-26 5z" fill="#2854a0" stroke="#2854a0" />
-      <path d="M90 94v32h100V94m-67-1v15m0 0h13v9h-13zM98 120h83M63 134h154M70 145h140" />
-      <rect x="229" y="88" width="55" height="35" fill="currentColor" fillOpacity=".5" />
-      <rect x="233" y="92" width="47" height="26" fill="#e7edf1" />
-      <path d="M226 125h60v9h-60zm27 9v31m-13 0h28M20 167h280" />
-    </svg>
-  );
-}
-
-function RoedersArt() {
-  return (
-    <svg
-      viewBox="0 0 320 180"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M88 150V20h160v130" fill="currentColor" fillOpacity=".1" />
-      <path d="M91 63V43h140v107H91" fill="currentColor" fillOpacity=".07" />
-      <path d="M135 48h62v98h-62zM89 149h150v17H89z" fill="#a51536" stroke="#a51536" />
-      <path d="M146 73h40v56h-40z" fill="#edf1f5" />
-      <path d="M161 74h13v21h-13zm6 21v10m-17 17c0-17 34-17 34 0m-28-2h22" />
-      <path d="M202 82h23m-22 10h20m-22 13h23m-23 31h23" />
-      <rect x="44" y="94" width="32" height="29" fill="#a51536" stroke="#a51536" />
-      <rect x="49" y="98" width="22" height="16" fill="#edf1f5" />
-      <path d="M60 123v32m0-13h28M20 167h280M35 157h47" />
-    </svg>
-  );
-}
-
-function HermleArt() {
-  return (
-    <svg
-      viewBox="0 0 320 180"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M58 151V39h178v112zM120 39V19h56v20" fill="currentColor" fillOpacity=".1" />
-      <path d="M58 151h178v15H58zM64 143h166" fill="currentColor" fillOpacity=".16" />
-      <path d="M94 50h106v93H94zM147 50v93" fill="currentColor" fillOpacity=".07" />
-      <rect x="102" y="59" width="34" height="69" fill="#e7edf1" />
-      <rect x="158" y="59" width="34" height="69" fill="#e7edf1" />
-      <path d="m142 94-4 7v17l4 7m10-31 4 7v17l-4 7M218 56v82" stroke="#e1252f" strokeWidth="3" />
-      <path d="M65 68h21v58H65z" fill="currentColor" fillOpacity=".13" />
-      <path d="M79 57a5 5 0 1 0 0 8" stroke="#e1252f" />
-      <path d="M209 48h19m-19 95h19M77 157h139" />
-      <rect x="251" y="88" width="43" height="30" fill="currentColor" fillOpacity=".5" />
-      <rect x="255" y="92" width="35" height="22" fill="#e7edf1" />
-      <path d="m251 120-5 11h49v-11zm24 11v29m-14 0h28M236 151h14l8-10" />
-      <path d="M20 167h280" />
-    </svg>
-  );
-}
-
 function HobberArt() {
   return (
     <svg
@@ -681,7 +609,6 @@ export {
   DrillArt,
   FolderArt,
   GrinderArt,
-  HermleArt,
   HobberArt,
   HorizArt,
   LatheArt,
@@ -690,9 +617,7 @@ export {
   PlateRollArt,
   PressArt,
   PrecisionArt,
-  OscarArt,
   ShuangliArt,
-  RoedersArt,
   RadialArt,
   ShaperArt,
   ShearArt,

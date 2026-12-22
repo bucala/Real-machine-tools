@@ -1,39 +1,15 @@
-// Zoznam strojov v menu: hľadanie, filter podľa technológie a karty s 3D náhľadom.
+// Zoznam strojov v menu: hľadanie, filter podľa technológie a karty so schematickou kresbou stroja.
 import { useState } from 'react';
 import { L } from '../core/i18n';
 import { filterMachines, techOptions } from '../core/menuFilter';
 
-// náhľady vyrába scripts/previews.mjs; stroj bez náhľadu (alebo offline) ukáže čiarovú kresbu
-const PREVIEWS = import.meta.glob('../assets/previews/*.webp', { eager: true, query: '?url', import: 'default' });
-const previewOf = (id) => PREVIEWS[`../assets/previews/${id}.webp`];
-
-function Preview({ m, first }) {
-  const src = previewOf(m.id);
-  const [bad, setBad] = useState(false);
-  return (
-    <div className={`card-art ${src && !bad ? 'has-photo' : ''}`}>
-      {src && !bad ? (
-        <img
-          src={src}
-          alt=""
-          width="640"
-          height="360"
-          loading={first ? 'eager' : 'lazy'}
-          decoding="async"
-          onError={() => setBad(true)}
-        />
-      ) : (
-        <m.Art />
-      )}
-    </div>
-  );
-}
-
-function Card({ m, onOpen, className, first }) {
+function Card({ m, onOpen, className }) {
   const tx = m.t();
   return (
     <button type="button" className={`card ${className}`} onClick={() => onOpen(m.id)}>
-      <Preview m={m} first={first} />
+      <div className="card-art">
+        <m.Art />
+      </div>
       <div className="card-body">
         <span className="card-meta">{tx.meta}</span>
         <span className="card-name">{tx.name}</span>
@@ -137,8 +113,8 @@ export function MachineGrid({ machines, other = [], otherLabel, onOpen, gridClas
       )}
       {shown.length > 0 ? (
         <div className={gridClass}>
-          {shown.map((m, i) => (
-            <Card key={m.id} m={m} onOpen={onOpen} className={cardClass} first={i < 3} />
+          {shown.map((m) => (
+            <Card key={m.id} m={m} onOpen={onOpen} className={cardClass} />
           ))}
         </div>
       ) : (

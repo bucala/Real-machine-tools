@@ -13,14 +13,11 @@ import {
   HorizArt,
   LatheArt,
   MigArt,
-  HermleArt,
   MillArt,
   PlateRollArt,
   PressArt,
   PrecisionArt,
-  OscarArt,
   ShuangliArt,
-  RoedersArt,
   RadialArt,
   ShaperArt,
   ShearArt,
@@ -29,19 +26,24 @@ import {
 } from './ui/art';
 import { PrefBar } from './ui/common';
 import { MachineGrid } from './ui/menuGrid';
-import { BystronicArt } from './ui/bystronicArt';
+import {
+  BystronicArt,
+  CmmArt,
+  HermleArt,
+  IntegrexArt,
+  LaserArt,
+  OscarArt,
+  RoedersArt,
+  WireEdmArt,
+} from './ui/artModern';
 import {
   BenchGrinderArt,
   CenterlessArt,
-  CmmArt,
   FguArt,
   FnkArt,
   HBandSawArt,
   HammerArt,
   HovArt,
-  IntegrexArt,
-  WireEdmArt,
-  LaserArt,
   KaruselArt,
   SvArt,
   ToolGrinderArt,

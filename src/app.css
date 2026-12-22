@@ -1042,32 +1042,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: #7fb565; /* základné stroje vždy v odtieňoch zelenej, v každom vzhľade */
   width: 100%;
+}
+[data-skin='light'] .card-art {
+  color: #4f7f3b;
 }
 .card-art svg {
   width: 86%;
   height: auto;
-}
-.card-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
-}
-.card-art.has-photo {
-  overflow: hidden;
-}
-.card:hover .card-art img {
-  transform: scale(1.035);
-}
-@media (prefers-reduced-motion: reduce) {
-  .card-art img,
-  .card:hover .card-art img {
-    transition: none;
-    transform: none;
-  }
 }
 /* hľadanie a filter technológií v menu */
 .menu-tools {
@@ -1326,7 +1309,7 @@ html[data-mode='modern-menu'] {
   border-radius: 18px;
   box-shadow: 0 6px 22px -12px #0008;
 }
-.modern-card .card-art {
+.card.modern-card .card-art {
   background: linear-gradient(160deg, #353e49, #2b333d);
   color: #b5c0cc;
 }
