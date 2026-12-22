@@ -28,13 +28,13 @@ import {
   SegRow,
   Slider,
   StepSelect,
-  Toggle,
   ViewSection,
   mkParts,
   useMachine,
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 
 // =====================================================================
 // STĹPOVÁ VŔTAČKA TOS SV16
@@ -1069,17 +1069,15 @@ function DrillSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => {
                   const v = !ui.power;
                   set('power', v);
                   if (!v) set('running', false);
-                }}
-              />
-            </div>
+                }),
+              ]}
+            />
             <div className="mt-3">
               <StepSelect
                 id="drpm"

@@ -42,6 +42,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { dec } from '../core/format';
 
 // =====================================================================
@@ -1210,11 +1211,7 @@ function HorizSimulator({ onBack, params }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
+              <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
               <Toggle
                 on={ui.light}
                 label={L('Pracovné osvetlenie', 'Work light')}

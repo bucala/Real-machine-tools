@@ -30,6 +30,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 
 // =====================================================================
 // STROJNÁ PÁSOVÁ PÍLA TOS PPN
@@ -1036,17 +1037,15 @@ function BandSawSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop píly', '■ Stop saw') : L('▶ Štart píly', '▶ Start saw')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => {
                   const v = !ui.power;
                   set('power', v);
                   if (!v) set('running', false);
-                }}
-              />
-            </div>
+                }),
+              ]}
+            />
             <div className="mt-3">
               <SegRow
                 label={L('Rýchlosť pásu', 'Blade speed')}

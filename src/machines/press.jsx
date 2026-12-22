@@ -32,13 +32,13 @@ import {
   SceneView,
   SegRow,
   Slider,
-  Toggle,
   ViewSection,
   mkParts,
   useMachine,
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { dec } from '../core/format';
 
 // =====================================================================
@@ -1185,29 +1185,31 @@ function PressSimulator({ onBack, params }) {
                 </button>
               )}
             </div>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => {
                   set('power', !ui.power);
                   if (ui.power) set('motor', false);
-                }}
-              />
-              <Toggle
-                on={ui.motor}
-                label={L('Motor a zotrvačník', 'Motor and flywheel')}
-                onClick={() => {
-                  if (!ui.motor && !ui.power) set('power', true);
-                  set('motor', !ui.motor);
-                }}
-              />
-              <Toggle
-                on={ui.guard}
-                label={L('Kryt nástroja sklopený', 'Tool guard lowered')}
-                onClick={() => set('guard', !ui.guard)}
-              />
-            </div>
+                }),
+                {
+                  param: L('Motor a zotrvačník', 'Motor and flywheel'),
+                  off: L('Roztočiť zotrvačník', 'Start the flywheel'),
+                  done: L('Zotrvačník sa točí', 'Flywheel running'),
+                  on: ui.motor,
+                  onClick: () => {
+                    if (!ui.motor && !ui.power) set('power', true);
+                    set('motor', !ui.motor);
+                  },
+                },
+                {
+                  param: L('Kryt nástroja sklopený', 'Tool guard lowered'),
+                  off: L('Sklopiť kryt nástroja', 'Lower the tool guard'),
+                  done: L('Kryt nástroja sklopený', 'Tool guard lowered'),
+                  on: ui.guard,
+                  onClick: () => set('guard', !ui.guard),
+                },
+              ]}
+            />
             <SegRow
               label={L('Režim', 'Mode')}
               value={ui.mode}

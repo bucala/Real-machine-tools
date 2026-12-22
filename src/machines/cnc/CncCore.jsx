@@ -12,9 +12,9 @@ import {
   useMachine,
   useTele,
   ViewSection,
-  RunDock,
   RunDockSlot,
 } from '../../ui/common';
+import { CycleRun, StartSteps, doorStep } from '../../ui/runPanel';
 import { SectionInfo } from '../../ui/sectionInfo';
 import { useEffect, useRef, useState } from 'react';
 import { WorkResume } from '../../ui/workResume';
@@ -817,43 +817,35 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 </p>
               </SectionInfo>
             </div>
-            <RunDock>
-              <div className="cnc-run" data-running={String(!!tele.run)}>
-                <button type="button" className="btn-run start" onClick={start}>
-                  ▶ {L('Štart cyklu', 'Cycle start')}
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    apiRef.current.hold && apiRef.current.hold();
-                    set('running', false);
-                  }}
-                >
-                  ❚❚ {L('Stop posuvu', 'Feed hold')}
-                </button>
-                <button type="button" className="btn" onClick={() => reload()}>
-                  ■ Reset
-                </button>
-              </div>
-            </RunDock>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <button type="button" className="btn" onClick={() => apiRef.current.ffwd && apiRef.current.ffwd()}>
-                ⏭ {L('Rýchlo na koniec', 'Fast to the end')}
-              </button>
+            <StartSteps
+              steps={[
+                doorStep(!ui.door, () =>
+                  apiRef.current.toggleDoor ? apiRef.current.toggleDoor() : set('door', !ui.door),
+                ),
+              ]}
+              estop={ui.estop}
+              onEstop={() => apiRef.current.emergency?.()}
+            />
+            <CycleRun
+              running={tele.run}
+              onStart={start}
+              onHold={() => {
+                apiRef.current.hold && apiRef.current.hold();
+                set('running', false);
+              }}
+              onReset={() => reload()}
+            />
+            <div className="op-grid">
               <button
                 type="button"
-                className={`btn ${ui.estop ? 'active' : ''}`}
-                onClick={() => apiRef.current.emergency?.()}
-              >
-                {ui.estop ? L('Uvoľniť núdzový STOP', 'Release Emergency STOP') : L('Núdzový STOP', 'Emergency STOP')}
-              </button>
-              <button
-                type="button"
-                className={`btn ${ui.door ? 'active' : ''}`}
+                className="btn"
+                disabled={ui.door}
                 onClick={() => (apiRef.current.toggleDoor ? apiRef.current.toggleDoor() : set('door', !ui.door))}
               >
-                {ui.door ? L('Zatvoriť dvere', 'Close doors') : L('Otvoriť dvere', 'Open doors')}
+                {L('Otvoriť dvere', 'Open doors')}
+              </button>
+              <button type="button" className="btn" onClick={() => apiRef.current.ffwd && apiRef.current.ffwd()}>
+                ⏭ {L('Rýchlo na koniec', 'Fast to the end')}
               </button>
             </div>
             <div className="mt-2">

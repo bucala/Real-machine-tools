@@ -222,6 +222,13 @@ for (const route of MACHINES.filter(
     await page.evaluate(() => (window.__prismo.c.ts = 20));
     await A('power');
     await A('air');
+    // bez počítača a programu sa meranie nespustí
+    await A('start');
+    if ((await T()).phase !== 'idle') fail('prismo', 'meranie sa spustilo bez počítača');
+    await A('pc');
+    await until(page, () => window.__prismo.c.pc === 'on', null, 60000);
+    await A('app');
+    await until(page, () => window.__prismo.c.pcApp, null, 10000);
     await until(page, () => window.__prismo.m.tele().air > 5.6, null, 60000);
     await A('home');
     await until(page, () => window.__prismo.m.tele().homed, null, 120000);

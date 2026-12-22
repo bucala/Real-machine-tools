@@ -13,12 +13,12 @@ import {
   SceneView,
   SegRow,
   Slider,
-  Toggle,
   ViewSection,
   mkParts,
   useMachine,
   useTele,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { BBJ, bbjChecks, grindPass, pinsInfo, throughFeed } from './bbjMath';
 
@@ -263,10 +263,33 @@ function BbjSimulator({ onBack, params }) {
           />
           <div className="sec">
             <h2 className="sec-title mb-2">{L('Kotúče', 'Wheels')}</h2>
-            <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
-            <Toggle on={ui.gw} label={L('Brúsny kotúč', 'Grinding wheel')} onClick={() => set('gw', !ui.gw)} />
-            <Toggle on={ui.rw} label={L('Podávací kotúč', 'Regulating wheel')} onClick={() => set('rw', !ui.rw)} />
-            <Toggle on={ui.coolant} label={L('Chladenie', 'Coolant')} onClick={() => set('coolant', !ui.coolant)} />
+            <StartSteps
+              steps={[
+                powerStep(ui.power, () => set('power', !ui.power)),
+                {
+                  param: L('Brúsny kotúč', 'Grinding wheel'),
+                  off: L('Spustiť brúsny kotúč', 'Start the grinding wheel'),
+                  done: L('Brúsny kotúč beží', 'Grinding wheel running'),
+                  on: ui.gw,
+                  onClick: () => set('gw', !ui.gw),
+                },
+                {
+                  param: L('Podávací kotúč', 'Regulating wheel'),
+                  off: L('Spustiť podávací kotúč', 'Start the regulating wheel'),
+                  done: L('Podávací kotúč beží', 'Regulating wheel running'),
+                  on: ui.rw,
+                  onClick: () => set('rw', !ui.rw),
+                },
+                {
+                  param: L('Chladenie', 'Coolant'),
+                  off: L('Pustiť chladenie', 'Turn on the coolant'),
+                  done: L('Chladenie tečie', 'Coolant flowing'),
+                  on: ui.coolant,
+                  onClick: () => set('coolant', !ui.coolant),
+                },
+              ]}
+            />
+
             <SegRow
               label={L('Otáčky podávacieho', 'Regulating speed')}
               value={ui.nR}

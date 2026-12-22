@@ -22,6 +22,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import {
   MILL_FEEDS,
   MILL_SAFETY,
@@ -227,14 +228,14 @@ function MillSimulator({ onBack, params }) {
               </button>
             </RunDock>
             <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => {
-                  const v = !ui.power;
-                  set('power', v);
-                  if (!v) set('running', false);
-                }}
+              <StartSteps
+                steps={[
+                  powerStep(ui.power, () => {
+                    const v = !ui.power;
+                    set('power', v);
+                    if (!v) set('running', false);
+                  }),
+                ]}
               />
               <Toggle on={ui.coolant} label={L('Chladenie', 'Coolant')} onClick={() => set('coolant', !ui.coolant)} />
               <Toggle

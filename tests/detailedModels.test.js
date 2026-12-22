@@ -41,6 +41,18 @@ describe('PRISMO detailed model', () => {
     const box = new THREE.Box3().setFromObject(ctx.root.getObjectByName('granite-table'));
     expect(box.max.y).toBeCloseTo(PM.GT, 1);
   });
+  it('maják stojí na pravom stĺpe portálu, jazdí s ním a neprekáža vozíku', () => {
+    const ctx = setup(),
+      m = buildPrismo(ctx),
+      sig = ctx.root.getObjectByName('beacon');
+    m.setTip(700, 0, 300, 'T1', 0); // vozík úplne vpravo
+    ctx.root.updateMatrixWorld(true);
+    expect(sig.parent).toBe(m.bridge);
+    const b = new THREE.Box3().setFromObject(sig);
+    expect(b.min.y).toBeCloseTo(PM.BEAM + 2.6, 2);
+    expect(b.max.x).toBeLessThan(PM.HX1 - 0.3);
+    expect(b.intersectsBox(new THREE.Box3().setFromObject(m.carriage))).toBe(false);
+  });
   it('pracovisko má zostavu HP v skutočnej veľkosti a stojí mimo stroja', () => {
     const ctx = setup(),
       m = buildPrismo(ctx);

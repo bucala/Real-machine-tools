@@ -20,6 +20,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { ARG, argChecks, argTask, cutWidth, piecesInfo, qMax } from './pasovkaMath';
 
@@ -305,7 +306,7 @@ function PasovkaSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
               </button>
             </RunDock>
-            <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Rýchlosť pásu m/min', 'Band speed m/min')}
               value={ui.sp}

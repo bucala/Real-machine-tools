@@ -39,6 +39,9 @@ const MATERIALS = {
   steel: { sk: 'Oceľ 16MnCr5', en: 'Steel 16MnCr5', alpha: 11.5e-6 },
 };
 
+// čo chýba, aby program na počítači mohol spustiť meranie: počítač → ZEISS INSPECT
+export const pcNeed = ({ pc, pcApp }) => (pc !== 'on' ? 'pc' : pcApp ? null : 'app');
+
 // ---------- deterministický náhodný generátor (rovnaký obrobok pre rovnaké semienko) ----------
 function rng(seed = 1) {
   let s = seed >>> 0 || 1;

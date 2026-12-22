@@ -22,6 +22,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { FGU, cuttingSpeed, discBottom, fguChecks, isClimb, slotInfo } from './fguMath';
 
@@ -314,13 +315,7 @@ function FguSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop vretena', '■ Stop spindle') : L('▶ Štart vretena', '▶ Start spindle')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
-            </div>
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Otáčky vretena', 'Spindle speed')}
               value={ui.sp}

@@ -41,6 +41,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { dec } from '../core/format';
 
 // =====================================================================
@@ -1060,13 +1061,7 @@ function HobberSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart odvalovania', '▶ Start hobbing')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
-            </div>
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <SegRow
               label={L('Otáčky frézy', 'Hob speed')}
               value={ui.nh}

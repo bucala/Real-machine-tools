@@ -24,18 +24,45 @@ video {
   text-shadow: 0 2px 8px #000;
 }
 #t {
-  font-size: 34px;
+  font-size: clamp(20px, 2.6vw, 34px);
   font-weight: 700;
 }
 #task {
-  font-size: 22px;
+  font-size: clamp(15px, 1.7vw, 22px);
   opacity: 0.9;
   margin-top: 4px;
 }
-#dro {
+#wait {
   position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 80%);
+  text-align: center;
+  font-size: clamp(16px, 1.8vw, 22px);
+  line-height: 1.45;
+}
+#wait[hidden] {
+  display: none;
+}
+/* spodok: nápoveda nad údajmi; pri nedostatku miesta sa zalomia pod seba, nikdy sa neprekryjú */
+#foot {
+  position: absolute;
+  left: 24px;
   right: 24px;
   bottom: 24px;
+  display: grid;
+  gap: 12px;
+}
+#info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+#dro {
+  margin-left: auto;
   display: grid;
   gap: 4px;
   background: rgba(0, 0, 0, 0.55);
@@ -50,21 +77,18 @@ video {
   display: flex;
   justify-content: space-between;
   gap: 28px;
-  font-size: 24px;
+  font-size: clamp(16px, 1.9vw, 24px);
 }
 #dro span {
   opacity: 0.75;
 }
 #msg {
-  position: absolute;
-  left: 24px;
-  bottom: 24px;
-  max-width: 50%;
-  background: rgba(239, 180, 83, 0.9);
+  max-width: 32em;
+  background: #efb453;
   color: #1b1407;
   padding: 10px 14px;
   border-radius: 10px;
-  font-size: 20px;
+  font-size: clamp(15px, 1.6vw, 20px);
   font-weight: 600;
 }
 #msg:empty {
@@ -85,10 +109,16 @@ video {
   display: block;
 }
 #hint {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  font-size: 13px;
-  opacity: 0.55;
+  justify-self: center;
+  max-width: 46em;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: opacity 0.6s;
+}
+#hint.off {
+  opacity: 0;
 }

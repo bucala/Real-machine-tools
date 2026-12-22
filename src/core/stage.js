@@ -392,11 +392,8 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     }
     scene.updateMatrixWorld();
     c.updateMatrixWorld();
-    // VR / AR: kreslí sa každý snímok (hlava sa hýbe), bez šetrenia
-    if (renderer.xr.isPresenting) {
-      rawRender(s, c);
-      return;
-    }
+    // VR / AR: snímku kreslí slučka relácie cez renderXR (hlava sa hýbe), nie slučka stroja
+    if (renderer.xr.isPresenting) return;
     if (!baked) {
       baked = true;
       bakeContact();
@@ -529,7 +526,59 @@ function createStage(mount, { far = 200, floorSize = 140, reach = 34 } = {}) {
     lodCount = tagLod(scene);
     forceNext = true;
   };
-  activeStage.current = { renderer, scene, camera, dom: renderer.domElement, stats, renderNow, retagLod };
+  // ---------- AR / VR ----------
+  // rozmery celého stroja (bez podlahy a haly)
+  const extent = () => {
+    scene.updateMatrixWorld();
+    const b = new THREE.Box3();
+    return contact.measure(b, Infinity) ? b : null;
+  };
+  // v AR zmizne pozadie, podlaha aj hala, zostane len kontaktný tieň; vráti funkciu na obnovenie
+  const enterXR = (ar) => {
+    const bg = scene.background,
+      fog = scene.fog,
+      hidden = [];
+    if (ar) {
+      scene.background = null;
+      scene.fog = null;
+      scene.traverse((o) => {
+        if (!o.userData.stageFloor || !o.visible || o.name === 'contact-shadow') return;
+        o.visible = false;
+        hidden.push(o);
+      });
+    }
+    return () => {
+      scene.background = bg;
+      scene.fog = fog;
+      hidden.forEach((o) => (o.visible = true));
+      applyTheme();
+      resize();
+    };
+  };
+  // snímka v relácii: kamery sú už prepočítané do súradníc scény (core/xr.js)
+  const renderXR = () => {
+    scene.updateMatrixWorld();
+    const c = renderer.xr.getCamera(),
+      ss = sceneSig();
+    if (ss !== lastScene) renderer.shadowMap.needsUpdate = true;
+    lastScene = ss;
+    LOD.cam.setFromMatrixPosition(c.matrixWorld);
+    LOD.k = (window.innerHeight * (window.devicePixelRatio || 1) * c.projectionMatrix.elements[5]) / 2;
+    LOD.culled = 0;
+    rawRender(scene, camera);
+  };
+  activeStage.current = {
+    renderer,
+    scene,
+    camera,
+    dom: renderer.domElement,
+    stats,
+    renderNow,
+    retagLod,
+    extent,
+    enterXR,
+    renderXR,
+  };
   return { renderer, scene, camera, dispose, stats, snapshot };
 }
 

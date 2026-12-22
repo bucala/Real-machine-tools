@@ -21,6 +21,7 @@ import {
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { TOOL, clipPoly, toolAngles, toolPoly } from './toolGrindMath';
 
@@ -295,7 +296,7 @@ function BbtSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop', '■ Stop') : L('▶ Štart', '▶ Start')}
               </button>
             </RunDock>
-            <Toggle on={ui.power} label={L('Hlavný vypínač', 'Main switch')} onClick={() => set('power', !ui.power)} />
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
             <Toggle on={ui.cool} label={L('Chladiaca emulzia', 'Coolant')} onClick={() => set('cool', !ui.cool)} />
           </div>
           <div className="sec">

@@ -14,13 +14,13 @@ import {
   SceneView,
   SegRow,
   Slider,
-  Toggle,
   ViewSection,
   mkParts,
   useMachine,
   useTele,
   RunDock,
 } from '../ui/common';
+import { StartSteps, powerStep } from '../ui/runPanel';
 import { createClassicScene, mainSwitch, panelButton } from './classic/scaffold';
 import { TOOL, area, clipPoly, grindChecksTool, toolAngles, toolPoly } from './toolGrindMath';
 
@@ -285,13 +285,7 @@ function BnSimulator({ onBack, params }) {
                 {ui.running ? L('■ Stop kotúča', '■ Stop wheel') : L('▶ Štart kotúča', '▶ Start wheel')}
               </button>
             </RunDock>
-            <div className="mt-2">
-              <Toggle
-                on={ui.power}
-                label={L('Hlavný vypínač', 'Main switch')}
-                onClick={() => set('power', !ui.power)}
-              />
-            </div>
+            <StartSteps steps={[powerStep(ui.power, () => set('power', !ui.power))]} />
           </div>
           <div className="sec">
             <div className="section-heading">

@@ -14,9 +14,9 @@ import {
   useMachine,
   useTele,
   ViewSection,
-  RunDock,
   RunDockSlot,
 } from '../ui/common';
+import { CycleRun, StartSteps } from '../ui/runPanel';
 import { createEdmSparks } from './precision/edmSparks';
 import { drawOscarScreen, oscarHmiHit, oscarHmiKey } from '../ui/oscarScreen';
 import { stockSnapshot } from '../core/workSession';
@@ -982,35 +982,40 @@ export default function OscarSimulator({ onBack, params }) {
         <RunDockSlot />
         <div className="sec">
           <h2 className="sec-title mb-2">{L('Prevádzka', 'Operation')}</h2>
-          <RunDock>
-            <div className="cnc-run" data-running={String(!!tele.run)}>
-              <button className="btn-run start" disabled={ui.unclamped} onClick={() => apiRef.current.start?.()}>
-                ▶ {L('Štart cyklu', 'Cycle start')}
-              </button>
-              <button className="btn" onClick={() => apiRef.current.hold?.()}>
-                ❚❚ {L('Stop posuvu', 'Feed hold')}
-              </button>
-              <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.reset?.()}>
-                ↺ Reset
-              </button>
-            </div>
-          </RunDock>
-          <div className="flex gap-2 flex-wrap mt-2">
-            <button
-              className={`btn ${ui.estop ? 'active' : ''}`}
-              onClick={() => apiRef.current.hmiAction?.('emergency')}
-            >
-              {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
-            </button>
-            <button className="btn" disabled={ui.unclamped} onClick={() => apiRef.current.toggleGate?.()}>
-              {ui.door ? L('Zatvoriť nádrž', 'Close tank') : L('Otvoriť nádrž', 'Open tank')}
+          <StartSteps
+            steps={[
+              {
+                off: L('Zatvoriť nádrž', 'Close tank'),
+                done: L('Nádrž zatvorená', 'Tank closed'),
+                on: !ui.door,
+                disabled: ui.unclamped,
+                onClick: () => apiRef.current.toggleGate?.(),
+              },
+              {
+                param: L('Napustiť dielektrikum', 'Fill dielectric'),
+                off: L('Napustiť dielektrikum', 'Fill dielectric'),
+                done: L('Dielektrikum napustené', 'Dielectric filled'),
+                on: ui.fill,
+                onClick: () => apiRef.current.toggleFill?.(),
+              },
+            ]}
+            estop={ui.estop}
+            onEstop={() => apiRef.current.hmiAction?.('emergency')}
+          />
+          <CycleRun
+            running={tele.run}
+            noStart={ui.unclamped}
+            noReset={ui.unclamped}
+            onStart={() => apiRef.current.start?.()}
+            onHold={() => apiRef.current.hold?.()}
+            onReset={() => apiRef.current.reset?.()}
+          />
+          <div className="op-grid">
+            <button className="btn" disabled={ui.unclamped || ui.door} onClick={() => apiRef.current.toggleGate?.()}>
+              {L('Otvoriť nádrž', 'Open tank')}
             </button>
           </div>
-          <Toggle
-            on={ui.fill}
-            label={L('Napustiť dielektrikum', 'Fill dielectric')}
-            onClick={() => apiRef.current.toggleFill?.()}
-          />
+
           <Toggle
             on={ui.sparks}
             label={L('Iskrenie erózie', 'EDM discharge effect')}

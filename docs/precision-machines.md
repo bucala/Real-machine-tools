@@ -205,7 +205,7 @@ naťahujú a skracujú; vozík s vysokým krytom osi Z a modrým znakom ZEISS; b
 výmenným snímačom. Na čele podstavca je ovládací panel s dvoma joystickmi, displejom,
 tlačidlami, regulátorom rýchlosti a núdzovým STOP; v rohoch podstavca dva laserové skenery s ochranným poľom na podlahe.
 Na granite stojí keramická referenčná guľa Ø30 mm a zásobník s piatimi snímačmi, vedľa stroja pracovisko s počítačom a skriňa
-riadenia C99m s hlavným vypínačom a stavovým majákom; na pravej skrini regulátor vzduchu s manometrom a ventilom. Výška stola (820
+riadenia C99m s hlavným vypínačom, na vrchu pravého stĺpa portálu stavový maják; na pravej skrini regulátor vzduchu s manometrom a ventilom. Výška stola (820
 mm), proporcie stĺpov a krytu osi Z sú odhad z fotografií.
 
 Pracovisko (`prismoDesk.js`) je podľa dodanej fotografie: čierny pult na výškovo nastaviteľnom stĺpe, na hornej polici
@@ -216,10 +216,11 @@ zakrivený 34" monitor HP, pod ňou klávesnica a myš HP, na podnoži tlačiare
 vľavo merací program a vpravo náhľad protokolu, plocha počítača je na celú šírku.
 
 Postup merania kopíruje prácu s CALYPSO: hlavný vypínač C99m → otvorenie vzduchu (vzduchové ložiská potrebujú ≥ 5,5 bar,
-model ide na 6 bar) → referencovanie osí → kalibrácia snímača na referenčnej guli (9 bodov, zistí sa efektívny polomer
+model ide na 6 bar) → zapnutie počítača → spustenie programu ZEISS INSPECT → referencovanie osí → kalibrácia snímača na referenčnej guli (9 bodov, zistí sa efektívny polomer
 guľôčky a jej ofset voči hlave; bez kalibrácie sa iné plány nespustia) → upnutie obrobku → vyrovnanie (báza: rovina A,
-stred diery B1 ako počiatok, smer B1 → B2 ako os X; poloha v upínači je známa len na ±1,2 mm a ±1°) → CNC merací plán.
-Dráhy sú polohovanie 300 mm/s (override CNC) a dotyk 5 mm/s z 3 mm pred povrchom; bezpečná rovina nad obrobkom.
+stred diery B1 ako počiatok, smer B1 → B2 ako os X; poloha v upínači je známa len na ±1,2 mm a ±1°) → merací plán (Spustiť meranie). Bez počítača a programu sa meranie
+nespustí, zatvorenie programu ho pozastaví.
+Dráhy sú polohovanie 300 mm/s (Rýchlosť merania v %) a dotyk 5 mm/s z 3 mm pred povrchom; bezpečná rovina nad obrobkom.
 
 Snímače (zostava je výučbová, nie z katalógu; dĺžky a priemery sú bežné veľkosti):
 
@@ -249,11 +250,11 @@ polôh stredu guľôčky sa vyhodnotí hádzanie Fr (≤ 0,030 mm, orientačne p
 Teplota: obrobok sa rozťahuje (hliník 23,4 µm/m·K, oceľ 11,5 µm/m·K); teplotná kompenzácia prepočíta rozmery na 20 °C.
 Mimo 19 – 22 °C rastie rozptyl snímania a úloha nevyhovie. Ručný posuv (tlačidlá v paneli, joysticky v scéne a v HMI)
 kontroluje kolíziu guľôčky, drieku a hlavy VAST s granitom, obrobkom a referenčnou guľou; pri náraze sa osi zastavia s
-alarmom kolízie. Obsluha v ochrannej zóne skenerov počas CNC behu zníži rýchlosť na 25 %.
+alarmom kolízie. Obsluha v ochrannej zóne skenerov počas merania zníži rýchlosť na 25 %.
 
 HMI: dvojklik na monitor v ručnom režime alebo tlačidlo CALYPSO otvorí obrazovku CALYPSO na celú obrazovku – merací plán
 s krokmi, pohľad zhora na stôl s obrobkom a nameranými bodmi, tabuľka znakov s tolerančnými pásmi, poloha osí, teplota a
-tlak, dotykové tlačidlá (referencovanie, kalibrácia, vyrovnanie, CNC štart, stop, reset). Pod monitorom je replika
+tlak, dotykové tlačidlá (referencovanie, kalibrácia, vyrovnanie, spustenie merania, stop, reset). Pod monitorom je replika
 ovládacieho panelu: joystick X/Y, joystick Z, štart, stop, reset, pomalý posuv, referencovanie, rýchlosť a núdzový STOP.
 Lišta má Priestor (kamera pri snímači), Split a zvuk. Protokol sa dá stiahnuť ako HTML.
 
@@ -348,8 +349,8 @@ priečny nosník je nižšie; vľavo jazdí po vedení v stene, vpravo nohou po 
 (cutting pallet) sa vysúva tlačidlom PALLET na HMI, v aplikácii alebo za rukoväte: párne lamely hrotového roštu sa
 vysúvajú s ňou, nepárne ostávajú v stroji; pri vysúvaní sa paleta s plechom mierne nadvihne nad pevné lamely, po
 zasunutí klesne a plech leží na hrotoch všetkých lamiel. Ovládanie zjednotené ako pri iných strojoch: nad scénou len
-Pozrieť obrobok a HMI, v paneli sekcia Prevádzka s tlačidlami (štart, zastaviť, reset, stroj, laser, núdzový STOP,
-dvere, bočné kryty, paleta) a prepínačom osvetlenia; dvojklik na obrazovku v ručnom režime otvorí HMI AMNC 3i na celú
+Pozrieť obrobok a HMI, v paneli kroky zapnutia (stroj, dvere, laser), núdzový STOP a lišta chodu, v sekcii Prevádzka
+dvere, bočné kryty, paleta, plech a prepínač osvetlenia; dvojklik na obrazovku v ručnom režime otvorí HMI AMNC 3i na celú
 obrazovku. Fullscreen je verná kópia tabletu z modelu v rovnakých proporciách (gumené rohy, rebrované úchopy, horné
 držadlo, logá, strieborná doska s čiernym panelom) so živou obrazovkou zo scény; núdzový STOP, regulátor OVERRIDE (klik
 na ľavú/pravú polovicu, koliesko, šípky), kľúčový spínač laseru, POWER a štvorcové tlačidlá sú na rovnakých miestach ako
