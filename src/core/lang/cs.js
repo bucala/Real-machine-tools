@@ -2,6 +2,8 @@
 // Generuje a dopĺňa scripts/i18n.mjs (todo / merge / prune) – ručne upravuj len preklady.
 export default `
 1013g4q\tKotouč Ø300 × 40 mm
+101wysp\tDíl nevyhovuje
+103lnms\tOtočit doprava
 104crne\t45 µS/cm, filtr ucpaný
 1082wp7\tŘezání
 10ciq4n\thučení a periodické drhnutí z vřeteníku
@@ -23,6 +25,7 @@ export default `
 11d273a\tVšechny stroje nyní fungují offline.
 11esbzz\tdráha (mm)
 11f9him\tDokončování
+11ij4hy\tPŘÍŠERY
 11k9y6o\tMěřidlo
 11kgn8b\tpopisky dílů stroje
 11mcsoo\tProtokol se stahuje – otevřete ho v prohlížeči a vytiskněte nebo uložte jako PDF.
@@ -37,9 +40,11 @@ export default `
 12o5owi\tpovinné části
 12omfp1\tZkontrolovat napnutí pásu a směr zubů
 12u6hu3\tVýrobní linka: časy, úzké místo, cena za kus
+12vj743\tMěření
 12ymx7s\tOdvalovací frézka
 12zz3x5\tZavřít informace
 132leld\tVrtání vřetena Ø41, 6 kW
+133mngd\tVypnout počítač
 1347f4i\tSimulátor se nepodařilo spustit
 135fpb9\totáčení pohledu
 139ci89\tFazetová CAD geometrie ze simulátoru, bez parametrické historie. Podrobný stroj může vytvořit velký soubor.
@@ -74,7 +79,9 @@ export default `
 15esfwz\tMateriál obrobku
 15fov2q\tNebyla nalezena žádná kontura.
 15freqt\truční ovládání / kamera (Esc zpět na kameru)
+15j8zo9\tVytvořit protokol
 15jva86\tSimulátory obráběcích a tvářecích strojů
+15l6kkx\tZkušební těleso 200 × 140 × 60
 15owbnc\tFrézování boků na rozměr
 15p97zy\tvyhovuje
 15pjcf1\tExport se nezdařil. Zkuste to znovu nebo zvolte jiný formát.
@@ -95,6 +102,7 @@ export default `
 16us7mj\tJazyk
 16y197i\tObrážení drážek pro pero a tvarových otvorů v nábojích: svislé smykadlo s kulisovým pohonem, křížový stůl s rohatkovým posuvem a dělicí otočný stůl.
 16yl3qe\tkvalita
+172ajty\tTo vážně?!
 174s588\tnaprázdno odpovídají, při zatížení −18 %
 175dzaw\tSeřídit matici šroubu a klínovou lištu
 175i40k\tVyčistit magnetickou desku a díl
@@ -102,6 +110,7 @@ export default `
 17bfqdo\totáčky mimo rozsah
 17dh07v\tKování 1 200 – 850 °C
 17ewv00\tOtevřené stroje se ukládají automaticky.
+17ezgqd\tOdemknout
 17fdh4f\tOpotřebení nástrojů (nože, střižníky, matrice)
 17hsaow\tnerezová ocel
 17jw1pv\tKontrola
@@ -113,9 +122,11 @@ export default `
 17s3pxu\tPříčina…
 17v7xt6\tmosaz
 17vmof5\tNejrozšířenější školní soustruh: menší a lehčí než SN – oběžný průměr nad ložem 380 mm, výška hrotů 190 mm. Stejné ovládání, nože, závity i úlohy jako SN, pro porovnání velikostí.
+17yho0e\tMěřil/a
 180gawo\tPracovní poloha H a V
 1829hjl\tHledat stroj
 182b5tl\tPrezentace
+185hvf4\tOzubené kolo m 2,5, z 24
 186wx64\tZapsat
 1879u74\tRozměrová kontrola
 18b0lu5\tNáprava
@@ -130,7 +141,9 @@ export default `
 1926n4d\tBez chyby (100 %, bez varování)
 1935hyy\tRozměry se liší podle směru najetí.
 1967ib0\tVýstředníkový lis
+196vftv\tJmenovitá
 19bqv56\tVyhodnotit
+19duxw4\tnekalibrovaný
 19greyv\tSvislá pásová pila
 19hxh1b\tVyjiskření
 19jfn4u\tRozpracovaná práce
@@ -160,6 +173,7 @@ export default `
 1b9acux\tRychloposuv 40 m/min · AMNC 3i
 1bheuhe\tpřídavek (mm)
 1bhmbp3\tMosazný drát řeže kalenou ocel v deionizované vodě: napuštění nádrže, navlečení drátu do startovacího otvoru, ISO program s korekcí drátu, hlavní a dokončovací řezy, kužel U/V, přetržení drátu, odstranění výpadku, korekce ofsetu, měření otvoru a protokol.
+1bicsne\tvypnuto
 1bipuuc\tPokračovat
 1bjhqwd\tPomoci může i aktualizace ovladače grafické karty.
 1bknijl\tC 32: 650 / 650 / 500 mm, stůl Ø650
@@ -167,6 +181,8 @@ export default `
 1boiev\tRežim zkoušky (bez nápověd, vyhodnocení při odevzdání)
 1c6lasb\tžádná
 1c7r8bb\tVyzkoušet
+1c7vrcq\tReferencovat
+1c9az5\tTeplotní kompenzace
 1c9niwm\tKleština
 1caf6hf\tKotouč Ø400 × 40 mm
 1chsgsh\tOtáčky lze měnit jen při zastaveném vřetenu.
@@ -180,6 +196,7 @@ export default `
 1d9zm67\tNalezené stroje
 1dcs2dd\tVýroba čelních ozubených kol odvalováním: dělicí výměnná kola i = 24 / z, natočení frézy o úhel stoupání, radiální přísuv na 2,25 · m, svislý posuv a kontrola měření přes zuby Wk.
 1ddl861\tPříprava (min)
+1dduj66\tPříčina:
 1dhfs0h\tPlátno
 1dhhw5e\tStupnice mikrometru
 1dijwz1\tdlouhá štíhlá tyč (L/D > 4)
@@ -204,6 +221,7 @@ export default `
 1eiazk1\tKaruselový soustruh
 1eicl3a\tObloukový stojan se smykadlem vpředu, křížový a otočný stůl Ø500: více drážek pro pero v náboji dělených otočným stolem, vnější oblouk kruhovým posuvem, délka a poloha zdvihu, dorazy posuvu, kolize se stolem a upínkami.
 1ejdh12\tStůl 920 × 140 mm
+1eklc4n\tVýuková simulace – není to skutečný protokol.
 1ely9v7\tRežim zkoušky: bez průvodce a doporučení, požadavky se vyhodnotí až při odevzdání.
 1enqaqj\tDiagnostik – porucha nalezena
 1eogkt2\tVliv na rozměr
@@ -221,14 +239,17 @@ export default `
 1fhj2ag\tVyměnit bovden, nastavit přítlak kladek
 1fk6ipm\tPrůběžná doba – kus po kuse
 1frhcd2\tRychlost 3 / 5 / 8 m/min
+1fufhe\tKalibrace snímače
 1fw518i\tHrubování
 1fwwcmj\tOběžný průměr až Ø1 300 mm
+1fz1erf\tRozměr přes kuličky MdK
 1fz1ngc\tVrstva ap (mm)
 1g5wsa6\tKontrolka mazání bliká a vedení vypadají suchá.
 1g66b8t\tSkrytá porucha
 1g84hqe\tsoustružení
 1g8mlh0\tznámka
 1gc6ny4\tTlak stlačeného vzduchu a odkalení
+1gcp3m7\tpřipojeno, osy bez reference
 1gdwfbq\tÚzké místo
 1gjftn0\tČas (s)
 1gk8wxb\tVykládání dílů
@@ -244,22 +265,27 @@ export default `
 1h9ujpy\tOHRAŇOVÁNÍ
 1hadt6n\tObrobek lze uložit v prohlížeči a později znovu upnout, nebo stáhnout jako STL.
 1hb2j54\tpřiblížení a oddálení
+1hb94c2\tVzduchová ložiska
 1hez39c\tZavřít průvodce
 1hha5wj\tPojezdy 560 × 450 mm
 1hj9moq\tŘezání závitu závitníkem
 1hpqu3m\tPřeskočit
 1hrh82t\tMezerník
 1htntib\tMezi konvenčními stroji
+1hu8goq\tUloženo:
+1hv7j9l\tkalibrovaný
 1hvtddh\tSoubor simulátoru se nepodařilo stáhnout – zkontrolujte připojení k internetu a obnovte stránku.
 1hzmxtu\tZpět
 1i0tqa1\tNakreslete díl v CAD a uložte ho jako DXF (úsečky, oblouky, kružnice, lomené čáry), nebo zadejte body kontury po řádcích „x y“. Program se vypočítá s korekcí poloměru (dráha středu nástroje) a načte se do řídicího systému.
 1i2zwnu\tObrobek
 1i5k2m8\tPříčina správně.
+1i5qeyt\tV toleranci
 1i6fvlt\tRežim ovládání
 1ibfble\tvrtání
 1ichb36\tBezpečnostní kontrola před startem
 1ij94q8\tNapnout nebo vyměnit klínové řemeny
 1immnrw\tStahuje se STL model obrobku (mm).
+1ip1hlj\tProtokol o měření
 1ipmi47\tNula = poloha − r
 1isscap\tsprávný odečet
 1iw7fph\tSíla 400 kN
@@ -272,12 +298,16 @@ export default `
 1j8l2eh\tHlava ±45°
 1j8s2pg\tVarování
 1janckz\tMateriál (€/ks)
+1jdzb6i\tvolných 296 GB z 476 GB
+1jersk6\tKonec
 1jown48\tTolerance h5 / h6
+1jp9kcu\tTento počítač
 1jpnwyd\tHotovo – zapsat
 1js3da1\tSvar je pórovitý / řez má otřepy.
 1jt6r0x\tVýplňová housenka
 1juc0nf\tNastavení → Obecné → Výkon → zrušte „Použít doporučené nastavení výkonu“ a zaškrtněte „Použít hardwarovou akceleraci, je-li k dispozici“.
 1juf6sh\tzuby
+1jvph5l\tCHYBA_PRACOVNI_DOBA
 1jwx5l1\t12 otáček 31,5 – 1 400
 1jyr6iy\tLinka načtena.
 1k1hguf\tStehovat a zkontrolovat pravoúhlost
@@ -288,14 +318,20 @@ export default `
 1kgmicc\tPodpis uživatele
 1kkqnql\tStroj ve virtuální realitě (VR)
 1kr4amm\tHrotová bruska na kulato
+1kvnxx2\tMěřicí plán
 1l0aqsn\tFrézování drážky
 1l0xxoj\tZavřít
+1l2r8p9\tJak tomu předejít:
 1l49ooy\tNastavení → Systém → zapněte „Použít grafickou akceleraci, je-li k dispozici“ a restartujte prohlížeč.
+1l5pob3\tZDRAVÍ
 1l5ygy4\t3 poháněné válce v pyramidě
 1l7mzcf\tOhyb na vzduchu ve V-matrici: synchronizovaný beran, zadní dorazy X/R/Z, přední podpěry a mobilní dotykové HMI. Nastavení materiálu, nástrojů a úhlu s kontrolou ohybové síly.
+1lakgpy\tMáš pracovat, a ne si hrát! Tak opravdu – zpátky do práce a neflákej se!
 1lbtu9w\tModel stroje se ještě načítá.
+1ld60ld\t▶ Měřit
 1lee0uf\tBroušení hřídelů mezi hroty na mikrometry: hydraulický stůl s narážkami, přísuv kotouče 0,005 mm, automatický přísuv při reverzaci, vyjiskření, popálení při velkém přísuvu a měření mikrometrem.
 1ljqvgc\thladina v pořádku, průtok 6 l/min
+1llx3uw\tTolerance
 1locqai\tHázení sklíčidla / vřetena úchylkoměrem
 1lrauw5\tUložit .nc
 1lsm3al\todečet správný
@@ -307,6 +343,7 @@ export default `
 1m5xsdj\tNástroj
 1m88um8\tZnečištěné dielektrikum
 1m8u6g9\tKlik = celá obrazovka · myš = laserové ukazovátko · stroj se ovládá v hlavním okně
+1m95i90\tOzubené kolo
 1m9dff8\tVypnout, nechat elektrikáře vyměnit pojistku a najít příčinu
 1mft17c\tStáhnout STL
 1mi0zt0\tDokončili jste všechny kroky. Nyní zkuste výkresovou úlohu v sekci Úloha.
@@ -319,6 +356,7 @@ export default `
 1my7fcn\tUpnutí bez deformace, všechny prvky přístupné
 1myktgc\tlitina
 1mylmd7\thloubka (mm)
+1n2rlvs\tbez kompenzace
 1n2xdwk\tVyvrtávání otvorů ve skříňových odlitcích: vřeteník na stojanu, výsuvné vřeteno W, křížový stůl a otočný stůl s aretací po 90°, mikrometrická vyvrtávací hlava a průhyb tyče podle vyložení.
 1n6bim7\tSkrýt upozornění
 1n8fx4d\tDalší tlačítka scény
@@ -342,6 +380,7 @@ export default `
 1oaqow8\tNavrtání
 1oe4fw0\tVláknový laser
 1ogs4xg\tDokončovací obrážení
+1ohm4fn\tZavřít vzduch
 1oiqaey\tFrézování drážky
 1onbicr\tParametry výukového modelu v informacích
 1outzns\tNačítání simulátoru…
@@ -360,6 +399,7 @@ export default `
 1pro9j0\tStáhnout STP
 1ptuyze\tnesprávné pořadí
 1puz9gx\tVolné kování tyče: ohřev v plynové peci, přenášení kleštěmi, energie úderu přepínačem a pedálem, otáčení o 90°, kovací teplota 1 200 – 850 °C, trhliny za studena a spálená ocel.
+1pv2ert\tMěření (D:)
 1pw3df3\tDěrování a vystřihování z pásu: střižná síla podle průměru a tloušťky, seřízení beranu a vnik střižníku, jednotlivý zdvih pedálem, ochranný kryt, přetížení a zlomený střižník.
 1q0oot\tOhýbačka
 1q24n8o\tPřipravuji STP…
@@ -379,6 +419,7 @@ export default `
 1qweba5\tNastavit doraz podle výkresu a zajistit
 1qyapyd\tVyžadovat technologický postup
 1r169vb\tStáhne protokol: zadání, výkres, nastavení stroje, naměřené hodnoty a odchylky, snímek a hodnocení
+1r2xdf8\tDíl
 1r51iq8\tMezi moderními stroji
 1r93lgn\tNová kategorie
 1rbqmum\tPřipojit zemnicí svorku blízko svaru
@@ -398,6 +439,7 @@ export default `
 1s3xh7g\tPrůvodce krok za krokem
 1s4htl9\tNedostatečný průtok plynu
 1s6dmy6\tKamera
+1sb8ldy\tRovinnost A
 1se5vrk\tSkutečná příčina
 1seloag\ttlačítka, vypínače a pedály
 1sfaqet\tk provedení
@@ -408,9 +450,11 @@ export default `
 1sra4vf\t3 l/min, láhev téměř prázdná
 1stmx1w\tsvěrák
 1styelg\tHorizontální vyvrtávačka
+1swenzf\tNázev počítače
 1syze5n\tPrůměr do 63 mm
 1szs466\tdenně
 1t3ul74\tOpotřebeno
+1t4qcxx\tOtevřít vzduch
 1t4vexm\tOtočení dílu
 1t7uh5u\tkvádr
 1tbdjkb\t – příliš pomalu
@@ -432,18 +476,25 @@ export default `
 1u6y852\thluboké bručení, bez rozběhu
 1u8v5b0\tPřipravuji model…
 1uehf8b\tMěření
+1ujnkyd\tTeplota
 1uk3xs5\tDělení tyče
 1uky7o6\tPortálový souřadnicový měřicí stroj se skenovací hlavou VAST XT gold: referencování vzduchu a os, kvalifikace snímače na referenční kouli, vyrovnání dílu, CNC měřicí plán, vyhodnocení rozměru a tvaru (Ø, kruhovitost, rovinnost, vzdálenost, házení ozubení), teplota a protokol CALYPSO.
 1uqim5o\tPrůvodce je dokončen.
 1uqs58c\tvše zapnuto, pojistky v pořádku
 1uuhjgf\tskut.
+1uvx3gc\tZnak
+1v23pg7\tSkutečná
 1v89rmh\tDoplnit olej, vyměnit filtr, zkontrolovat čerpadlo
+1v9i13r\tSnímač VAST XT gold
 1vi5ui5\tØ820 × 3 048 mm · osa Y 500 mm
 1vks92p\tChyba
 1vlk8s6\tŘezání
+1vunv2r\tHázení ozubení Fr
 1vuuehh\tZadavatel zde načte soubory výsledků (.rmt-vysledok.json), které uživatelé uložili po vyhodnocení úlohy. Kontrolní součet odhalí ručně upravené soubory. Přehled lze uložit jako CSV.
+1vvpubt\tZavřít okno
 1vwfxbk\tModerní stroje: obrábění, elektroeroze, tváření a měření
 1vyn60i\tstabilní řez
+1w3mbju\tprotokol_final_final_2.pdf
 1w5lx38\tVýrobní linka
 1w64agf\tDoplnit chladicí kapalinu a vyčistit sítko čerpadla
 1wa5l6r\tVřeteno ≈ 1 560 ot/min
@@ -451,13 +502,18 @@ export default `
 1wflban\tzobrazí jeho název a nastavenou hodnotu
 1wgbut5\tÚhel ohybu až 130°
 1whzn58\tokruh uzavřen, spínače fungují
+1wio94n\tOvládání
+1wjnnbf\tTvar referenční koule
 1wkk9ex\tKulatina do Ø200 mm
 1wpw4ba\tskutečný čas
 1wru5i4\tObrážečka
 1wu7r43\tRučně
 1x1asmm\tSvářečka obalenou elektrodou
+1x1jrqk\tHázení ozubení mimo toleranci – zkontrolovat upínací trn na odvalovačce, díl mezi neshodné.
 1x2dauh\tnižší, než odpovídá zatížení
+1x2dzfb\tŘízení vypnuto
 1x2k52c\tVýsledky ze souborů
+1x3px6l\tbez reference
 1x4jxm7\tZarovnání čela
 1x5es1h\t3 osy · vodorovné vřeteno
 1x7pufp\trychlost simulace
@@ -469,33 +525,44 @@ export default `
 1xihufw\tUpnutí materiálu do svěráku
 1xilair\tNápověda: ovládání a tipy
 1xip1ox\tPrůvodce běží – krok
+1xjhodk\tMěření tělesa
 1xmi4y7\tKonvenční stroje
 1xr9zfy\ttýdně
+1xveiyd\tVysypat koš
 1y397gj\tDokončovací soustružení
 1y7cj8o\tVrtání otvorů Ø3 – Ø16 mm do ocelové desky na podložkách: posuv pinoly pákou, zdvižný stůl, slepé i průchozí otvory.
+1yckuxq\tČíslo výkresu
 1ye3sd1\tInformace
 1yf8wbf\tStroj nedosáhne nastavené síly, pohyb je pomalý.
 1ygpuyg\tUpnutí a vyrovnání
 1yiwyks\tKontrola a založení plechu
 1yjy43t\tŘezání závitu
+1ypsxd1\tKoš je prázdný.
 1ys2z7b\tNáprava správně.
+1ysxtcz\tBez výhrad.
 1ytrkn4\tBroušení rovinných ploch na magnetické upínací desce: hydraulický pohyb stolu, příčný posuv na konci zdvihu, přísuv v setinách mm, chlazení emulzí.
 1yyamn0\tVodorovné vrtání dlouhým jednobřitým vrtákem, vodicí lunety a tlakové chlazení. Prosklené posuvné dveře, odkrytý mechanismus, živé HMI a export stroje i obrobku. Vizuální rekonstrukce řady ZJA13.
 1z0wtc0\tHladina a koncentrace chladicí kapaliny (refraktometr 5 – 8 %)
 203gu9\tZvuk strojů
 26ct92\tano – zmenšete hloubku, podepřete díl, změňte otáčky
 27sl5\tKlik na díl
+2b6onk\tDotyková obrazovka měření
 2cwtzd\tPodpis zadavatele
 2ec28h\tUpichování
 2jzazg\tPorucha centrálního mazání
 2kt6c\tVyrovnat drát / elektrodu kolmo
+2lgv4d\tMěřicí stroj
 2qnnr1\tPředloha
 2shlto\tPro zadavatele: přehled výsledků
+2siqkb\tØ trnu A
 2tp4jq\tVýsledek testu
 2xd6br\thorní
+30xvgf\tStart
 31g7qp\tNáprava…
 31o9ul\t3D simulátory ho potřebují. Zkuste stroj přesto otevřít – pokud se nespustí, zapněte hardwarovou akceleraci nebo použijte jiný prohlížeč.
+32mr26\tZapnout
 33ccfz\tMěření prvků
+39rjx0\tPřipraveno
 3aqdvv\tDigitální odměřování na rameni
 3h9dai\tWebGL je v aktuálním macOS / iOS zapnuté – aktualizujte systém.
 3lx150\tocel
@@ -503,6 +570,7 @@ export default `
 3qzdj6\tPoklepat
 3x4205\tZadní doraz do 1 050 mm
 3ybk3f\tSlinutý karbid
+448v09\tStřílet
 48it14\tDotyk
 4a198b\tOtevřít →
 4anx3\tKontrolní součet výsledku
@@ -518,9 +586,12 @@ export default `
 4odla5\tZdvih pinoly 100 mm
 4s9y4g\tSnímek PNG
 4sialo\tVzdálenost hrotů 750 – 1 250 mm
+4uarze\ts kompenzací
 4ujzfc\tStáhnout model
+4vjzcg\tØ kuličky snímače (efektivní)
 4xaov9\tokruh rozpojen na spínači krytu S2
 4yta0v\tPrůtok ochranného / řezného plynu
+4zdee4\tJdu pracovat
 502k39\tPohledy v panelu (Celek, Detail …) vrátí kameru do přednastavené polohy.
 52pxm8\tzbývá
 54zo5u\tDrsnost Ra
@@ -529,11 +600,13 @@ export default `
 59ah02\tVrtání
 5jw4jq\tUpnout díl na rám, vyrovnat úchylkoměrem
 5k2h1a\tJednochodá fréza Ø70
+5mau71\tPoznámka
 5rbzgh\tPro zadavatele: editor úloh
 5xicfq\t8 otáček 125 – 1400 ot/min
 604k00\tOpotřebení hřbetu VB
 61bgdj\tZapnout magnet a zkusit dílem pohnout rukou
 62cura\tPodávání drátu (kladky, bovden, napnutí)
+62xlr8\tTeplota v místnosti
 65qmqm\tOtočný stůl B
 67qomn\tTříska
 67ygdu\ttrhané – zavřete ostatní karty a programy, zmenšete okno prohlížeče nebo zapněte hardwarovou akceleraci
@@ -545,6 +618,7 @@ export default `
 6qjlx7\tUniverzální konzolová frézka
 6r2m73\tSimulátory obráběcích strojů
 6u3kbl\tOchranné sklíčko a tryska řezací hlavy
+6wrg3b\tZakázka
 6xw79p\tKurzor nad prvkem
 70xdr9\tHloubicí elektroeroze
 71fdi0\tPosuv 0,05 – 1 mm/ot
@@ -555,6 +629,7 @@ export default `
 7acg4s\tObnovit
 7apn17\tUložení se nezdařilo – prohlížeč nemá místo nebo blokuje úložiště.
 7ceppn\tMěření výkonu
+7cr30x\tNová hra
 7dxbuy\tHladina a průtok chladicí kapaliny, sítko čerpadla
 7g2u52\tFormát souboru
 7hc6o2\tUložit linku
@@ -569,6 +644,7 @@ export default `
 8cs3oe\tChvění
 8icj76\tPostup
 8j0go5\tPrizma
+8kw5d8\t← Zpět do složky
 8ms2kr\tZdvih 30 – 420 mm
 8pwtpf\tTažení
 8t0po4\tNula = poloha + r
@@ -577,8 +653,10 @@ export default `
 8xpchw\thobliny
 8yp210\tPřipravit předepsaný polotovar a nástroj
 95ryn3\todpovídají nastavení (−2 % při zatížení)
+978l5f\tPřístup zamítnut. Soukromé věci jiných lidí nech být.
 99m2ok\tNástrojářská bruska na ostření nožů
 9b62sm\tOperace
+9bc3l0\tpřipojeno, osy referencované
 9bucsa\tNástrojářská frézka
 9c35st\tOdebrat
 9cjkmd\tDalší tlačítka
@@ -591,7 +669,9 @@ export default `
 9zccf0\tKopírovat odkaz
 a17t5z\tZačít znovu
 a7vsmh\tNázev
+aeusjp\tvolných 726 GB z 1,8 TB
 afppaz\tŽádný obrobek k exportu.
+aftfdy\tDíl vyhovuje
 ahpog7\tProcvičování: náhodná skrytá porucha
 arefr5\tŘezné podmínky
 aw5ccx\tPoloha úchylkoměru podél čelisti
@@ -614,10 +694,13 @@ c2tjmw\tPosunout níž
 c5dlaw\tNačíst úlohu ze souboru
 c6bmsy\tZkouška
 c7yvpo\tTřmenový mikrometr 0,01 mm
+c9mmbb\tUložit do složky Protokoly
 cdeol8\tNajít netěsnost a nastavit regulátor kompresoru
 ce72nm\tKola Ø720 mm
+cf437c\tHeslo
 cfnmh\tUložení a export
 clxwlq\tMezní kalibr DOBRÝ / ZMETEK
+cr1fzz\tMIMO
 ctkwqa\tHladina hydraulického oleje a netěsnosti hadic
 ctma3a\tL1 a L2 vysoký, L3 nula
 ctww6z\todečet
@@ -628,7 +711,11 @@ d55ve3\tstrojní čas
 d5ks0g\tDělení tyčí na délku: svěrák, délkový doraz se stupnicí, otočné rameno pro šikmé řezy, hydraulický posuv ramene, rychlost pásu podle materiálu, chlazení a přetížení pásu.
 d7vs2x\tČepy Ø20 ±0,01
 d8h7wr\tUpínky a podložky
+dau9s3\tSpustit ukázku kolize
+deg4jj\tSpouští se systém…
+diq7xr\tStáhnout (HTML)
 dizjs0\tVyrovnání svěráku úchylkoměrem
+dk0pn7\tNesprávné heslo.
 dktzsj\tOcelové měřítko 0,5 mm
 dqkqyz\tZkontrolovat láhev, redukční ventil a hadici
 dum0fr\tKlávesové zkratky
@@ -643,9 +730,12 @@ esj03a\tTímto se potvrzuje, že
 esy6a1\t5osé HSC · QUADROGUIDE
 esz06a\tOblouk / jiskra je nestabilní a drát se podává trhaně.
 etbycb\tZadavatel
+ety8xo\tSystém (C:)
 evwb4y\tZkopírováno do schránky.
 ew9em3\tZrušit
+exv709\tUkázka kolize
 f10nwb\tKryty, nouzové zastavení a bezpečnostní spínače
+f2tqeh\tŘízení C99m
 f73w87\tNačíst do řídicího systému
 f7aa5i\tNačíst uložený
 f8nf1p\tKabely, držák a zemnicí svorka nepoškozené
@@ -658,15 +748,20 @@ fqbvm1\tSplněno
 fqffk\tKotouče Ø500 / Ø250
 fssbpe\tČtyřčelisťové sklíčidlo
 ft80rq\tVyžadovat upnutí a vynulování
+fx01ra\tplan_bez_bezpecne_vysky.prg
 fxl7ez\tStupnice posuvného měřítka
 fzvocq\tPila
+g517kl\tOsobní složka účtu metrolog je zašifrovaná. Zadej heslo:
 g6zcb3\tNatočení stolu ±45°
+g7t8a\tDOOM.exe se nepodařilo spustit. Aplikace přestala pracovat a správce systému ji na tomto počítači zablokoval.
 ggjuyh\tDatum
 gnhgfw\tvlastní barva materiálu
 gpbi63\tNízký hydraulický tlak
 gpf9t5\tVadný bezpečnostní spínač krytu
+grfj1\tVyrovnání (báze)
 h2drut\tRuční ohýbačka plechu
 h2gmid\tPracovní délka 3 000 mm
+h40za3\tOtočit doleva
 h6j5z2\tPři sestavování 3D scény došlo k chybě. Zkuste stránku obnovit; pokud se to opakuje, zkuste jiný prohlížeč.
 h6kg0\tEnergie úderu 20 kJ
 h72r2s\tStehování
@@ -688,10 +783,12 @@ i7s0bi\tBezhrotá bruska
 i9lq1l\tČtyřčelisťové sklíčidlo: otáčejte dílem, sledujte úchylkoměr a dotahujte protilehlé čelisti, dokud házení neklesne pod 0,02 mm.
 ia7rvb\tOtočný stůl Ø500
 iapf1k\tHydraulický kovací buchar s pecí
+ibod2w\tObraz hry
 ikr0w0\tNahoru
 ikrkrr\tOtáčky stroboskopem naprázdno a při zatížení
 ip0ddf\tAž 300 mm²/min · Ra 0,14 µm · 4 240 kg
 irc7x8\tModerní stroje
+iuc11z\tKoš
 ivhvuw\tNastavit nulový bod a výšku výplachu
 iwh3fz\tTeplota ložisek vřetena po 10 min
 iwv4dj\tMezi hroty
@@ -704,9 +801,11 @@ j483i2\tvykreslení
 j528yv\tObrábění podle CNC programu: ISO / G-kód i Heidenhain Klartext, programy z CAM, 3osé, 3+2 i simultánní 5osé obrábění s TCP, skutečný úběr materiálu, kolize, zatížení vřetena a export obrobku do STL.
 j8m6w5\tTmavý
 jdg4zz\tČasový limit
+jeyyf7\tOsobní složka
 jhi0ru\tTlak a hladina centrálního mazání
 jjcb8a\tZrychlení opotřebení
 jka5fv\tProtokol
+jmswe0\todpojeno – hlavní vypínač je vypnutý
 jmxs37\tNázvy a loga strojů jsou ochranné známky jejich vlastníků a slouží jen k označení předlohy. Projekt není spojen s výrobci; modely jsou výukové rekonstrukce, ne výrobní dokumentace.
 jspimb\tTrvanlivost při vc
 jtn9kf\tKrok
@@ -724,6 +823,7 @@ ko2aqf\tStroj v rozšířené realitě (AR)
 ktdb8o\tNastavení
 kunohi\tZpět do menu
 kvj454\tModel: Taylorova trvanlivost; VB roste při záběhu a na konci životnosti; tupý nástroj zvětšuje rozměr, zhoršuje drsnost a zatěžuje vřeteno. Hodnoty jsou orientační.
+ky4lc5\tZastavit
 l17574\tOsvědčení
 l3n86w\tUložit všechny stroje pro offline použití
 l9q0to\tZapichování
@@ -736,6 +836,7 @@ lsw27n\tKalibrovat snímač na referenční kouli
 ltbyq8\tano
 luny91\thnědá (240 – 290 °C)
 luqzit\tTechnologický postup
+lwx41s\tKruhovitost B2
 lzx2f2\tHledat stroj nebo model…
 m0spkt\tchyba nuly
 m2xhqs\tPosuvné měřítko 0,02 mm
@@ -751,6 +852,7 @@ mmvd9d\tVřeteno při vyšších otáčkách hučí a na povrchu jsou jemné sto
 mnlzn6\tvnitřní kontura (stěna kapsy)
 mpzgpi\tVýrobní hala okolo stroje
 mqvh5x\tZpětný chod
+mqvx4p\tKruhovitost B1
 mv2hts\tzávěr správný
 n127z7\tNastavení zadního dorazu / dorazu
 n44ilu\tRežim
@@ -761,8 +863,10 @@ ncrz2x\tKaruselový soustruh
 nd6isv\tPojezd X 800 · Y 300 · Z 420 mm
 neayov\tVýpadek fáze (spálená pojistka)
 neefhm\tPlech do 2 mm
+nej7fv\tŠipky nebo W A S D – pohyb, mezerník – střelba
 nfmtmc\tCena dávky
 nftgr8\t3D model stroje
+niblo4\tPřejít na měření
 niqeod\tÚdržba stroje
 nkt08j\tTlak stlačeného vzduchu
 nnqvpi\tČas na kus (min)
@@ -776,6 +880,9 @@ ntiqml\tPás 20 × 0,9 mm, 40 / 80 m/min
 nxds6u\tkontur
 o7r4mg\tZvolte měřidlo podle tolerance, přiložte ho k hotovému dílu, odečtěte stupnici a rozhodněte, zda rozměr vyhovuje.
 o81uml\tKontrola Wk ±0,05
+o90ezm\tvymluvy_proc_jsem_prisel_pozde.docx
+o9908w\tVypnout
+oay2cq\tSmazat
 odcvb2\tHloubka je větší než výška polotovaru.
 ods2kz\tVolná práce, bez úlohy
 oel25w\tOdvalovací frézka na ozubení
@@ -799,6 +906,7 @@ pbp0d8\tMotor bručí, nerozběhne se a po chvíli vypadne jistič.
 pc0e9t\tPás 3 / 10 / 25 m/s
 pfcdp4\tPoslech stroje naprázdno
 pj5cos\tFrézka
+pm78be\tVzdálenost B1 – B2
 pnkzvu\tStrana ZMETEK
 ppnj2r\tVyberte díl ze seznamu nebo na něj klikněte v modelu – zvýrazní se a zobrazí se jeho popis.
 ptz4mr\tTváření a stříhání
@@ -812,8 +920,10 @@ qf8mgo\tÚlohy
 qojp70\tRadiální vrtačka
 qoqxng\tUložení se nezdařilo – zkontrolujte připojení.
 qr6ew2\tBeran 920 kg, zdvih 400 mm
+qrseen\tNÁBOJE
 qtro6j\tMagnetická upínací deska
 qu1gw6\thliník
+qyxx3k\tzapnuto
 r5wqai\tNe
 r6yuac\tZnámka
 r85tq9\tOrovnání kotouče
@@ -827,6 +937,7 @@ rgyvc6\tBruska
 rli837\tUniverzální hrotový soustruh
 rmbtd2\tVytížení strojů (čas na kus vůči úzkému místu)
 rstwbk\tOcel, nerez, hliník do 12 mm
+ryjkwv\tOsobní složka – metrolog
 s1iffr\tVizuální kontrola svaru
 s1mwrd\tKontura má prvek menší než poloměr nástroje – zvolte menší frézu.
 s3robe\tPrůměr
@@ -839,6 +950,7 @@ smfenl\tObrážení
 srazny\tStroj
 ssuoln\ttest výkonu
 swyh5c\tCNC vrtání hlubokých otvorů
+szqqpv\tZatím není co zapsat. Upni součástku, změř ji a pak se sem vrať.
 t14t65\tProgram O2000 je v řídicím systému.
 t430rz\tOstření soustružnických nožů na čele kotouče: hrubý a jemný kotouč, sklopný stůl se stupnicí nastaví úhel hřbetu, mezera stolu do 3 mm, broušení za mokra a popálení nasucho.
 t77jek\tTříčelisťové sklíčidlo
@@ -871,7 +983,10 @@ v2tygp\tOtevřít simulátor →
 v7ap8e\tDrát Ø0,8 – 1,2 mm
 v8e9j7\tStav a napnutí pásu
 vbnqgw\tPříčina
+vf0ban\tOtevřít složku
 vi64w9\tNačíst soubory výsledků
+vivi3n\tOsy X, Y, Z
+vj50qc\tOdchylka
 vjfexb\tOvládání kamery
 vnwrcz\tvýkon (cm²/min)
 vt9b6e\tVystružování
@@ -882,6 +997,7 @@ wgocph\tPrvní vyhodnocená úloha
 wklvna\tVaše práce je obnovena. Program začíná od začátku, obrobek je takový, jak byl uložen.
 wnjk2s\tVšechny
 won2yd\tFrézování kapsy
+wwt148\tProtokoly
 x0051o\tÚloha
 x042qq\tSklopné ložisko
 x43a37\tPásová pila
@@ -892,6 +1008,7 @@ xa6hsc\tZahlubování
 xahsgh\tStůl 1 250 × 290 mm
 xe2vn7\tUcpané sítko / málo chladicí kapaliny
 xey2eo\tnízká hladina, 0,5 l/min, sítko plné třísek
+xgdwbe\treferencované
 xisq7r\tSprávná náprava
 xkjd92\tNapnutí a stav řemenů
 xn6edg\tSimulace slouží k výuce – rozměry a dynamika strojů vycházejí z katalogových údajů, řízení je zjednodušené.
@@ -902,6 +1019,7 @@ y68a32\tOtáčky v řezu klesají a při rozběhu je slyšet pískání.
 y6b15c\tnevhodné upnutí
 y6xrj8\tStroj dostane skrytou poruchu. Podle příznaků a měření najděte příčinu a nápravu – každá kontrola stojí čas. Zadavatel může poruchu předepsat v úloze.
 yj1wj3\tTemperování
+ykp2vm\tZapnout počítač
 ylzam9\tUložit výsledek
 yqnmtw\tVůle osy úchylkoměrem při reverzaci
 ys0nza\tSoustružení

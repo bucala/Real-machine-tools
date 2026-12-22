@@ -4,8 +4,8 @@
 // priestor so sendvičovou zadnou stenou z nerezových panelov, LED osvetlením, šnekovým dopravníkom triesok a teleskopickými krytmi osi W;
 // hlavné vreteno so skľučovadlom 15" (hlavné + mäkké stupňovité čeľuste) vľavo, druhé vreteno na osi W vpravo,
 // frézovacia hlava s osou B (bubon s tesneniami, vretenový nos, prstenec chladiacich dýz) na zvislom ramene
-// (os X zvisle, Y naprieč – mech k zadnej stene, Z pozdĺž lôžka), ovládací panel MAZATROL SmoothAi na otočnom
-// ramene, vľavo biely kryt so znakom Mazak a signálny stĺpik, vpravo skriňa bubnového zásobníka nástrojov,
+// (os X zvisle, Y naprieč – mech k zadnej stene, Z pozdĺž lôžka), ovládací panel MAZATROL SmoothAi (smoothAi.js) na
+// otočnom stĺpiku, vľavo biely kryt so znakom Mazak a signálny stĺpik, vpravo skriňa bubnového zásobníka nástrojov,
 // vzadu čierne opláštenie, rozvádzač s klimatizáciou, káblový žľab, hydraulický a mazací agregát, nádrž chladiacej
 // emulzie s čerpadlami a článkový dopravník triesok s vozíkom.
 import * as THREE from 'three';
@@ -21,6 +21,7 @@ import {
   texRepeat,
   textDraw as text,
 } from './precisionDetail';
+import { FACE, KP, MAZAK_ORANGE, STRIPS, drawKeypadFace, drawMonitorFace, drawScreenFace } from './smoothAi';
 
 export const IM = {
   AX: 11.5, // os vretien nad podlahou (1 150 mm)
@@ -38,8 +39,6 @@ export const IM = {
 };
 // súradnice stroja (Zm, X, Y v mm) → svet
 export const m2w = (zm, x, y = 0) => [IM.X0 + zm / 100, IM.AX + x / 100, y / 100];
-
-export const MAZAK_ORANGE = '#e8501b';
 
 export function buildIntegrex({ kit, det, M, grp }) {
   const { add, box, cylX, cylY, cylZ, hitProxy } = kit;
@@ -1161,387 +1160,219 @@ export function buildIntegrex({ kit, det, M, grp }) {
     cylZ(drum, r, r, 0.95, 0.95 + len, x, y, i % 3 ? M.carbide : P.hardened, 12);
   }
 
-  // ================= ovládací panel MAZATROL SmoothAi na otočnom ramene =================
-  // jedno čierne teleso s chrómovým zaobleným rámom: hore široký horný displej (na šírku) zabudovaný priamo
-  // v telese, pod ním oranžový pás s nápisom, hlavný dotykový displej na výšku, klávesnica s oranžovými
-  // a červenými popismi, NC tlačidlá, núdzový STOP, prepínače korekcií, kľúčový spínač a zavesený ručný
-  // ovládač s kolieskom; vzadu kryt s odvetraním, montážna doska ramena a priechodka káblov
+  // ================= ovládací panel MAZATROL SmoothAi na otočnom stĺpiku =================
+  // podľa fotografií: samostatný horný monitor na kĺbe, pod ním k obsluhe naklonený pult s veľkou dotykovou
+  // obrazovkou a klávesnicou, hliníkové ryhované bočnice, skosená spodná hrana s USB a reproduktorom;
+  // čierny stĺpik vychádza zo skrinky na podstavci stroja; na boku visí ručný ovládač s kolieskom
   const panelG = grp('panel');
   const pnl = sub(panelG);
-  pnl.position.set(6.6, 0, FRONT + 2.1);
-  const HY0 = -3.1, // spodok telesa (lokálne v hlave)
-    HY1 = 10.3; // vrch telesa s horným displejom
-  rbox(pnl, -0.9, 0.9, 0, 0.12, -1.8, 0, M.plinth, 0.04);
-  cylY(pnl, 0.22, 0.22, 0.12, 9.2 + HY0 + 0.2, 0, -0.9, M.darkGrey, 20);
-  cylY(pnl, 0.3, 0.3, 0.12, 0.5, 0, -0.9, P.anodDark, 20);
-  rbox(pnl, -0.15, 0.15, 8.6, 9.4, -2.3, -1.0, M.darkGrey, 0.05); // rameno ku kapotáži
-  cylY(pnl, 0.3, 0.3, 8.4, 9.6, 0, -2.2, P.anodDark, 20); // otočný kĺb pri kapotáži
-  cable(
-    pnl,
-    [
-      [0.25, 0.2, -0.7],
-      [0.25, 3.0, -0.66],
-      [0.2, 9.2 + HY0 + 0.3, -0.75],
-    ],
-    0.06,
-    P.cable,
-  );
+  pnl.position.set(7.9, 0, FRONT + 2.9);
+  rbox(pnl, -0.85, 0.85, 1.0, 4.3, -3.1, 1.75, M.panelBody, 0.3); // skrinka s otočným ložiskom
+  cylY(pnl, 0.62, 0.62, 4.28, 4.5, 0, 0.95, P.anodDark, 32);
+  cylY(pnl, 0.4, 0.4, 4.4, 8.9, 0, 0.95, M.panelBody, 28);
+  cylY(pnl, 0.52, 0.52, 7.9, 8.2, 0, 0.95, P.anodDark, 28);
   const head = sub(pnl);
-  head.position.set(0, 9.2, 0);
-  head.rotation.y = -0.18;
-  const rrect = (s, x0, x1, y0, y1, r) => {
-    s.moveTo(x0 + r, y0);
-    s.lineTo(x1 - r, y0);
-    s.quadraticCurveTo(x1, y0, x1, y0 + r);
-    s.lineTo(x1, y1 - r);
-    s.quadraticCurveTo(x1, y1, x1 - r, y1);
-    s.lineTo(x0 + r, y1);
-    s.quadraticCurveTo(x0, y1, x0, y1 - r);
-    s.lineTo(x0, y0 + r);
-    s.quadraticCurveTo(x0, y0, x0 + r, y0);
-    return s;
-  };
-  const frameRing = (p, x0, x1, y0, y1, r, w, z0, z1, mat) => {
-    const s = rrect(new THREE.Shape(), x0, x1, y0, y1, r);
-    s.holes.push(rrect(new THREE.Path(), x0 + w, x1 - w, y0 + w, y1 - w, Math.max(0.02, r - w)));
-    return add(
-      p,
-      new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 8 }),
-      mat,
-      0,
-      0,
-      z0,
-    );
-  };
-  rbox(head, -2.0, 2.0, HY0, HY1, -0.45, 0.25, M.panelBody, 0.14);
-  frameRing(head, -2.04, 2.04, HY0 - 0.04, HY1 + 0.04, 0.2, 0.12, 0.2, 0.31, P.chrome); // chrómový rám telesa
-  // horný displej na šírku cez celú šírku telesa
-  rbox(head, -1.86, 1.86, 7.62, HY1 - 0.16, 0.2, 0.27, M.black, 0.06);
-  frameRing(head, -1.8, 1.8, 7.7, HY1 - 0.24, 0.08, 0.05, 0.27, 0.3, P.chrome);
-  const monTex = canvasTex(
-    560,
-    344,
-    (g, w, h) => {
-      g.fillStyle = '#101317';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#1d2026';
-      g.fillRect(0, 0, w, 34);
-      g.fillStyle = MAZAK_ORANGE;
-      g.fillRect(0, 34, w, 3);
-      g.font = 'bold 17px Arial';
-      g.fillStyle = '#f2f2f2';
-      g.fillText('SMOOTH MONITOR', 12, 23);
-      g.fillStyle = '#2e9b4a';
-      g.fillRect(w - 112, 8, 100, 20);
-      g.fillStyle = '#fff';
-      g.font = 'bold 12px Arial';
-      g.fillText('OPERATING', w - 98, 22);
-      const tile = (x, y, tw, th, title) => {
-        g.fillStyle = '#191c21';
-        g.fillRect(x, y, tw, th);
-        g.strokeStyle = MAZAK_ORANGE;
-        g.lineWidth = 2;
-        g.strokeRect(x + 1, y + 1, tw - 2, th - 2);
-        g.fillStyle = '#9aa3ad';
-        g.font = '12px Arial';
-        g.fillText(title, x + 8, y + 16);
-      };
-      tile(8, 46, 180, 140, 'UTILIZATION');
-      g.lineWidth = 16;
-      g.strokeStyle = '#2a2f36';
-      g.beginPath();
-      g.arc(98, 126, 42, 0, Math.PI * 2);
-      g.stroke();
-      g.strokeStyle = '#2fa34f';
-      g.beginPath();
-      g.arc(98, 126, 42, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.86);
-      g.stroke();
-      g.fillStyle = '#f4f6f8';
-      g.font = 'bold 20px Arial';
-      g.textAlign = 'center';
-      g.fillText('86 %', 98, 133);
-      g.textAlign = 'left';
-      tile(196, 46, 356, 140, 'SPINDLE LOAD / TOOL LIFE');
-      [
-        ['SP1', 0.42, '#2fa34f'],
-        ['SP2', 0.18, '#2fa34f'],
-        ['MILL', 0.66, '#e3a21a'],
-        ['T07', 0.91, '#d23a31'],
-        ['T12', 0.35, '#2f8fd6'],
-      ].forEach(([k, v, c], i) => {
-        const y = 72 + i * 22;
-        g.fillStyle = '#c9d0d7';
-        g.font = 'bold 12px Arial';
-        g.fillText(k, 208, y + 11);
-        g.fillStyle = '#2a2f36';
-        g.fillRect(250, y, 250, 13);
-        g.fillStyle = c;
-        g.fillRect(250, y, 250 * v, 13);
-        g.fillStyle = '#c9d0d7';
-        g.fillText(`${Math.round(v * 100)}`, 510, y + 11);
-      });
-      tile(8, 194, 544, 142, 'PRODUCTION');
-      const bars = [6, 8, 7, 9, 8, 10, 9, 11, 10, 12, 11, 9];
-      bars.forEach((b, i) => {
-        g.fillStyle = i === bars.length - 1 ? MAZAK_ORANGE : '#4f87b8';
-        g.fillRect(24 + i * 26, 322 - b * 9, 18, b * 9);
-      });
-      g.fillStyle = '#f4f6f8';
-      g.font = 'bold 26px Arial';
-      g.fillText('248 / 300', 360, 262);
-      g.fillStyle = '#9aa3ad';
-      g.font = '12px Arial';
-      g.fillText('PARTS · SHIFT 2', 362, 284);
-    },
-    { key: 'itx-smooth-monitor' },
-  );
-  const cam = add(
-    head,
-    new THREE.PlaneGeometry(3.5, (3.5 * 344) / 560),
-    new THREE.MeshBasicMaterial({ color: monTex ? 0xffffff : 0x1c2a36, map: monTex, toneMapped: false }),
-    0,
-    (7.75 + HY1 - 0.29) / 2,
-    0.275,
-  );
-  cam.userData.noMerge = true;
-  // oranžový pás s nápisom medzi displejmi
-  box(head, -1.96, 1.96, 7.12, 7.5, 0.2, 0.29, M.orangeTrim);
-  decal(head, 1.4, 0.3, text('MAZATROL', '#1b1d20', { size: 0.66, italic: true }), -1.05, 7.31, 0.292, 0, 256);
-  decal(head, 1.3, 0.3, text('SmoothAi', '#ffffff', { size: 0.66, italic: true }), 1.15, 7.31, 0.292, 0, 256);
-  rbox(head, -1.8, 1.8, 2.15, 6.95, 0.2, 0.27, M.black, 0.04); // rám hlavného displeja
-  // hlavný displej (na výšku)
-  const display = add(
-    head,
-    new THREE.PlaneGeometry(3.3, 4.4),
-    new THREE.MeshBasicMaterial({ color: 0x0b0f14, toneMapped: false }),
-    0,
-    4.55,
-    0.275,
-  );
-  display.userData.noMerge = true;
-  // oranžové akcenty na ráme displeja (zvislé linky a zalomené rohy) a chrómové madlo na pravom boku
-  for (const sx of [-1, 1]) {
-    box(head, sx * 1.76 - 0.025, sx * 1.76 + 0.025, 2.9, 6.2, 0.27, 0.278, M.orangeTrim);
-    for (const [y, dy] of [
-      [6.2, 1],
-      [2.9, -1],
-    ]) {
-      const b = box(head, -0.025, 0.025, 0, 0.36, 0.27, 0.278, M.orangeTrim);
-      b.position.set(sx * 1.7, y + dy * 0.1, 0.274);
-      b.rotation.z = sx * dy * 0.9;
+  head.position.set(0, 16.3, 0);
+  head.rotation.y = -0.16;
+  const U = 0.049, // 1 jednotka čela panela (šírka 100 = 490 mm)
+    PW = 100 * U,
+    uy = (y) => -y * U,
+    ux = (x) => (x - 50) * U,
+    SH = FACE.screen.h * U,
+    KH = FACE.keypad.h * U;
+  // telo s hliníkovými bočnicami; y1 = horná hrana, čelo v rovine z = 0
+  const body = (p, h, d) => {
+    rbox(p, -PW / 2, PW / 2, -h, 0, -d, 0, M.panelBody, 0.08);
+    for (const sx of [-1, 1]) {
+      const x0 = sx < 0 ? -PW / 2 - 0.2 : PW / 2 - 0.02;
+      rbox(p, x0, x0 + 0.22, -h, 0, -d + 0.02, 0.05, P.anodized, 0.1);
+      for (let i = 0; i < 4; i++) {
+        const z = 0.0 - d * (0.2 + i * 0.2),
+          x = sx * (PW / 2 + 0.2);
+        box(p, x - 0.012, x + 0.012, -h + 0.12, -0.12, z - 0.02, z + 0.02, P.anodDark);
+      }
     }
+  };
+  const art = (p, h, draw, y) => {
+    const m = decal(p, PW - 0.04, h * U, draw, 0, y - (h * U) / 2, 0.006, 0, 1024);
+    if (m) m.material.roughness = 0.28;
+  };
+  const screenMesh = (p, [x, y, w, h], y0) => {
+    box(p, ux(x) - 0.03, ux(x + w) + 0.03, y0 + uy(y + h) - 0.03, y0 + uy(y) + 0.03, 0, 0.012, M.black);
+    const m = add(
+      p,
+      new THREE.PlaneGeometry(w * U, h * U),
+      new THREE.MeshBasicMaterial({ color: 0x0b0f14, toneMapped: false }),
+      ux(x + w / 2),
+      y0 + uy(y + h / 2),
+      0.02,
+    );
+    m.userData.noMerge = true;
+    return m;
+  };
+  const louvresBack = (p, z, y0, y1) => {
+    const b = sub(p);
+    b.position.z = z;
+    b.rotation.y = Math.PI;
+    louvres(kit, b, -1.4, 1.4, y0, y1, 0.01, 9, M.black, 0.04);
+  };
+  // horný monitor
+  const mon = sub(head);
+  mon.position.set(0, 0.24, -1.55);
+  mon.rotation.x = -0.1;
+  const monIn = sub(mon);
+  monIn.position.y = FACE.monitor.h * U;
+  body(monIn, FACE.monitor.h * U, 0.42);
+  art(monIn, FACE.monitor.h, drawMonitorFace, 0);
+  const monitor = screenMesh(monIn, FACE.monitor.screen, 0);
+  louvresBack(monIn, -0.42, -2.4, -0.7);
+  // kĺb medzi monitorom a pultom
+  cylX(head, 0.16, 0.16, -1.5, 1.5, 0.1, -1.78, P.anodDark, 20);
+  for (const x of [-1.2, 1.2]) rbox(head, x - 0.22, x + 0.22, -0.35, 0.55, -2.12, -1.86, P.anodDark, 0.05);
+  // naklonený pult
+  const con = sub(head);
+  con.position.set(0, 0, -1.55);
+  con.rotation.x = -0.4;
+  const CH = SH + KH,
+    CD = 0.95;
+  body(con, CH, CD);
+  art(con, FACE.screen.h, drawScreenFace, 0);
+  art(con, FACE.keypad.h, drawKeypadFace, -SH);
+  const display = screenMesh(con, FACE.screen.screen, 0);
+  louvresBack(con, -CD, -6.4, -4.2);
+  {
+    // skosená spodná hrana: kryt USB, zásuvka a mriežka reproduktora
+    const sh = new THREE.Shape();
+    sh.moveTo(0, -CH + 0.06);
+    sh.lineTo(CD, -CH + 0.06);
+    sh.lineTo(CD, -CH - 0.62);
+    sh.lineTo(0.62, -CH - 0.66);
+    sh.closePath();
+    alongX(sh, -PW / 2 - 0.16, PW / 2 + 0.16, M.darkGrey, con, 4);
+    const lip = sub(con);
+    lip.position.set(0, -CH - 0.3, -0.31);
+    lip.rotation.x = Math.atan2(0.62, 0.72);
+    rbox(lip, -1.75, -1.25, -0.14, 0.18, -0.02, 0.03, M.black, 0.03);
+    box(lip, -1.62, -1.4, -0.04, 0.1, 0.03, 0.04, M.whiteGrey);
+    cylZ(lip, 0.06, 0.06, -0.02, 0.03, -0.75, 0.02, M.black, 14);
+    for (let i = 0; i < 6; i++) box(lip, 0.7, 1.35, -0.2 + i * 0.075, -0.17 + i * 0.075, -0.01, 0.015, M.black);
+    cylZ(lip, 0.09, 0.09, -0.02, 0.03, 1.9, 0.02, M.black, 14);
   }
-  cylY(head, 0.075, 0.075, 1.6, 6.6, 2.32, -0.1, P.chrome, 16);
-  for (const y of [1.7, 6.5]) box(head, 1.98, 2.32, y - 0.07, y + 0.07, -0.16, -0.04, P.chrome);
-  // softvérové klávesy pod displejom
-  for (let i = 0; i < 8; i++) rbox(head, -1.68 + i * 0.425, -1.36 + i * 0.425, 1.88, 2.06, 0.22, 0.29, M.black, 0.03);
-  // modul klávesnice: zapustená doska, mriežka čiernych kláves s popismi
-  rbox(head, -1.88, 1.88, HY0 + 0.14, 1.78, 0.2, 0.25, P.anodDark, 0.05);
-  box(head, -1.88, 1.88, 1.79, 1.82, 0.2, 0.28, P.chrome); // chrómová deliaca linka
-  const KC = [-1.55, -1.16, -0.77, -0.38, 0.01, 0.4],
-    KR = [1.5, 1.18, 0.86, 0.54, 0.22];
-  const legends = [
-    ['MEM', 'MDI', 'EDIT', 'JOG', 'HNDL', 'ZRN'],
-    ['7', '8', '9', 'X', 'Y', 'Z'],
-    ['4', '5', '6', 'B', 'C', 'W'],
-    ['1', '2', '3', 'F', 'S', 'T'],
-    ['−', '0', '.', 'M', 'INP', 'ALM'],
-  ];
-  for (const y of KR) for (const x of KC) rbox(head, x - 0.15, x + 0.15, y - 0.12, y + 0.12, 0.25, 0.32, M.black, 0.03);
-  decal(
-    head,
-    2.4,
-    1.6,
-    (g, w, h) => {
-      const sx = w / 2.4,
-        sy = h / 1.6;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      KR.forEach((y, r) =>
-        KC.forEach((x, c) => {
-          const cx = (x + 1.775) * sx,
-            cy = (1.62 - y) * sy,
-            lab = legends[r][c];
-          const col = r === 0 ? MAZAK_ORANGE : lab === 'ALM' ? '#e0332a' : c > 2 ? MAZAK_ORANGE : '#e8eaec';
-          g.fillStyle = col;
-          g.font = `bold ${Math.round(sy * (lab.length > 2 ? 0.085 : 0.12))}px Arial`;
-          g.fillText(lab, cx, cy - sy * 0.015);
-          g.fillRect(cx - sx * 0.1, cy + sy * 0.07, sx * 0.2, sy * 0.012);
-        }),
-      );
-    },
-    -0.575,
-    0.82,
-    0.322,
-    0,
-    600,
-  );
-  // NC tlačidlá (CYCLE START, FEED HOLD, RESET, dvere)
-  const btn = (x, y, mat, r = 0.16) => {
-    const g = sub(head);
-    g.position.set(x, y, 0.25);
-    cylZ(g, r * 1.25, r * 1.25, -0.02, 0.03, 0, 0, P.chrome, 20);
-    cylZ(g, r, r, 0, 0.08, 0, 0, mat, 20);
-    hitProxy(g, r * 1.5, 0, 0, 0.05);
+  // prvky klávesnice na miestach podľa KP
+  const at = ([x, y]) => [ux(x), -SH + uy(y)];
+  const put = (k) => {
+    const g = sub(con),
+      [x, y] = at(k);
+    g.position.set(x, y, 0.01);
     return g;
   };
+  const lampBtn = (k, mat) => {
+    const g = put(k),
+      r = k[2] * U;
+    cylZ(g, r * 1.12, r * 1.18, 0, 0.07, 0, 0, M.black, 28);
+    cylZ(g, r * 0.86, r * 0.86, 0.06, 0.12, 0, 0, P.chrome, 28);
+    cylZ(g, r * 0.72, r * 0.68, 0.1, 0.17, 0, 0, mat, 28);
+    hitProxy(g, r * 1.5, 0, 0, 0.08);
+    return g;
+  };
+  const resetK = put(KP.reset);
+  hitProxy(resetK, KP.reset[2] * U * 1.3, 0, 0, 0.03);
+  const startLamp = new THREE.MeshStandardMaterial({ color: lin(0xf2f5f7), roughness: 0.3, emissive: 0x000000 });
   const keys = {
-    start: btn(-1.4, -0.55, M.btnGreen, 0.25),
-    hold: btn(-0.72, -0.55, M.sigYellow, 0.22),
-    reset: btn(-0.1, -0.55, M.whiteGrey, 0.18),
-    door: btn(0.45, -0.55, M.blueKey, 0.18),
+    start: lampBtn(KP.start, startLamp),
+    hold: lampBtn(KP.hold, new THREE.MeshStandardMaterial({ color: lin(0x9fb4ff), roughness: 0.3 })),
+    reset: resetK,
+    door: lampBtn(KP.door, P.anodDark),
   };
-  decal(
-    head,
-    2.4,
-    0.2,
-    (g, w, h) => {
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#e8eaec';
-      g.font = `bold ${Math.round(h * 0.36)}px Arial`;
-      [
-        ['CYCLE START', -1.4],
-        ['FEED HOLD', -0.72],
-        ['RESET', -0.1],
-        ['DOOR', 0.45],
-      ].forEach(([t, x]) => g.fillText(t, ((x + 1.775) / 2.4) * w, h / 2));
-    },
-    -0.575,
-    -0.98,
-    0.252,
-    0,
-    512,
-  );
-  // núdzový STOP vpravo od klávesnice
-  const estopG = sub(head);
-  estopG.position.set(1.3, 1.0, 0.25);
-  cylZ(estopG, 0.46, 0.46, -0.02, 0.06, 0, 0, M.sigYellow, 28);
-  const estop = sub(estopG);
-  cylZ(estop, 0.18, 0.18, 0.06, 0.2, 0, 0, M.red, 18);
-  cylZ(estop, 0.37, 0.33, 0.2, 0.38, 0, 0, M.red, 28);
-  hitProxy(estopG, 0.48, 0, 0, 0.2);
-  // kľúčový spínač (ochrana programu) a tlačidlá zapnutia/vypnutia NC
-  cylZ(head, 0.17, 0.17, 0.25, 0.32, 0.95, 0.12, P.chrome, 20);
-  box(head, -0.025 + 0.95, 0.025 + 0.95, 0.02, 0.22, 0.32, 0.34, M.black);
-  rbox(head, 0.89, 1.01, 0.06, 0.18, 0.34, 0.62, M.sigYellow, 0.02); // kľúč
-  for (const [y, m] of [
-    [0.32, M.btnGreen],
-    [-0.02, M.red],
-  ]) {
-    cylZ(head, 0.13, 0.13, 0.25, 0.28, 1.62, y, P.chrome, 16);
-    cylZ(head, 0.1, 0.1, 0.28, 0.33, 1.62, y, m, 16);
-  }
-  // USB a karta pamäte
-  rbox(head, 1.0, 1.84, -0.74, -0.36, 0.25, 0.29, M.black, 0.03);
-  box(head, 1.1, 1.38, -0.6, -0.5, 0.29, 0.3, P.chrome);
-  box(head, 1.48, 1.76, -0.58, -0.52, 0.29, 0.3, P.chrome);
-  // prepínače korekcií so stupnicami: posuv (interaktívny), vreteno, rýchloposuv
-  const dial = (x, y, r, marks) => {
-    decal(
-      head,
-      r * 2.7,
-      r * 2.7,
-      (g, w) => {
-        const c = w / 2;
-        g.strokeStyle = MAZAK_ORANGE;
-        g.lineWidth = w * 0.03;
-        g.beginPath();
-        g.arc(c, c, w * 0.44, Math.PI * 0.75, Math.PI * 2.25);
-        g.stroke();
-        g.fillStyle = '#e8eaec';
-        g.font = `bold ${Math.round(w * 0.085)}px Arial`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        marks.forEach((m, i) => {
-          const a = Math.PI * 0.75 + (i / (marks.length - 1)) * Math.PI * 1.5;
-          g.fillRect(c + Math.cos(a) * w * 0.4 - 1, c + Math.sin(a) * w * 0.4 - 1, 3, 3);
-          g.fillText(m, c + Math.cos(a) * w * 0.33, c + Math.sin(a) * w * 0.33);
-        });
-      },
-      x,
-      y,
-      0.252,
-      0,
-      256,
-    );
+  lampBtn(KP.mute, M.whiteGrey);
+  lampBtn(KP.power, M.sigYellow);
+  const knobMesh = (k, h, pointer) => {
+    const g = put(k),
+      r = k[2] * U;
+    cylZ(g, r, r * 0.97, 0, 0.05, 0, 0, P.anodDark, 40);
+    cylZ(g, r * 0.8, r * 0.7, 0.05, h * 0.5, 0, 0, M.black, 40);
+    box(g, -r * 0.17, r * 0.17, -r * 0.78, r * 0.86, h * 0.5, h, M.black);
+    box(g, -r * 0.07, r * 0.07, r * 0.1, r * 0.84, h, h + 0.012, pointer);
+    return g;
   };
-  dial(-1.15, -1.95, 0.42, ['0', '30', '60', '90', '120', '150']);
-  dial(0.05, -1.95, 0.36, ['50', '70', '90', '110', '120']);
-  dial(1.2, -1.95, 0.36, ['F0', '25', '50', '100']);
-  const knob = sub(head);
-  knob.position.set(-1.15, -1.95, 0.25);
-  cylZ(knob, 0.3, 0.3, -0.02, 0.03, 0, 0, P.chrome, 32);
-  cylZ(knob, 0.25, 0.22, 0, 0.2, 0, 0, M.black, 32);
-  box(knob, -0.03, 0.03, 0.06, 0.24, 0.2, 0.23, M.orangeTrim);
-  hitProxy(knob, 0.35, 0, 0, 0.1);
-  for (const x of [0.05, 1.2]) {
-    cylZ(head, 0.24, 0.24, 0.23, 0.28, x, -1.95, P.chrome, 28);
-    cylZ(head, 0.2, 0.17, 0.28, 0.44, x, -1.95, M.black, 28);
-    box(head, x - 0.025, x + 0.025, -1.92, -1.76, 0.44, 0.46, M.white);
-  }
-  // oranžové akcenty na module klávesnice
-  for (const sx of [-1, 1]) box(head, sx * 1.84 - 0.025, sx * 1.84 + 0.025, HY0 + 0.4, 1.5, 0.25, 0.258, M.orangeTrim);
-  box(head, -1.6, 1.6, HY0 + 0.26, HY0 + 0.31, 0.25, 0.258, M.orangeTrim);
-  // zadná strana: kryt s odvetraním, montážna doska ramena, priechodka káblov a štítok
-  rbox(head, -1.84, 1.84, HY0 + 0.2, HY1 - 0.2, -0.72, -0.4, M.panelBody, 0.12);
+  const knob = knobMesh(KP.feed, 0.3, M.orangeTrim);
+  hitProxy(knob, KP.feed[2] * U * 1.1, 0, 0, 0.12);
+  knobMesh(KP.rapid, 0.26, M.white).rotation.z = -1.1;
+  knobMesh(KP.spindle, 0.26, M.white).rotation.z = -0.5;
+  knobMesh(KP.lock, 0.24, M.white);
   {
-    const back = sub(head);
-    back.position.z = -0.72;
-    back.rotation.y = Math.PI;
-    louvres(kit, back, -1.3, 1.3, 7.9, 9.7, 0.01, 8, M.black, 0.04);
-    louvres(kit, back, -1.3, 1.3, 3.6, 6.2, 0.01, 11, M.black, 0.04);
-    louvres(kit, back, -1.3, 1.3, -2.6, -1.2, 0.01, 6, M.black, 0.04);
-    decal(
-      back,
-      1.2,
-      0.6,
-      (g, w, h) => {
-        g.fillStyle = '#e9eaeb';
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = '#111';
-        g.font = `bold ${Math.round(h * 0.15)}px Arial`;
-        g.fillText('MAZATROL SmoothAi', w * 0.06, h * 0.3);
-        g.font = `${Math.round(h * 0.13)}px Arial`;
-        g.fillText('24 V DC  ·  IP54', w * 0.06, h * 0.58);
-        g.fillText('S/N 2304-1187', w * 0.06, h * 0.8);
-      },
-      0,
-      2.4,
-      0.012,
-      0,
-      256,
-    );
+    // ručné koliesko s ryhovaným okrajom a jamkou na prst
+    const w = put(KP.wheel),
+      r = KP.wheel[2] * U;
+    cylZ(w, r, r, 0, 0.09, 0, 0, P.anodDark, 48);
+    add(w, new THREE.TorusGeometry(r * 0.93, 0.03, 8, 60), M.black, 0, 0, 0.09);
+    cylZ(w, r * 0.74, r * 0.66, 0.08, 0.34, 0, 0, M.black, 48);
+    cylZ(w, r * 0.2, r * 0.2, 0.335, 0.35, r * 0.36, r * 0.2, P.anodDark, 20);
   }
-  rbox(head, -0.9, 0.9, -0.9, 0.9, -0.92, -0.72, P.anodized, 0.06); // montážna doska ramena
-  for (const x of [-0.65, 0.65])
-    for (const y of [-0.65, 0.65]) cylZ(head, 0.07, 0.07, -0.98, -0.92, x, y, P.chrome, 10);
-  cylY(head, 0.16, 0.16, HY0 - 0.25, HY0 + 0.05, 0.6, -0.2, M.black, 16); // priechodka
+  {
+    // kľúčový spínač ochrany programu
+    const g = put(KP.mode),
+      r = KP.mode[2] * U;
+    cylZ(g, r, r, 0, 0.07, 0, 0, P.anodDark, 28);
+    cylZ(g, r * 0.62, r * 0.62, 0.06, 0.12, 0, 0, P.chrome, 28);
+    rbox(g, -0.03, 0.03, -0.1, 0.12, 0.1, 0.42, P.chrome, 0.02);
+  }
+  const estopG = put(KP.estop);
+  {
+    const r = KP.estop[2] * U;
+    cylZ(estopG, r, r, 0, 0.05, 0, 0, M.sigYellow, 36);
+  }
+  const estop = sub(estopG);
+  cylZ(estop, 0.14, 0.14, 0.05, 0.2, 0, 0, M.red, 18);
+  cylZ(estop, 0.26, 0.23, 0.18, 0.38, 0, 0, M.red, 32);
+  hitProxy(estopG, 0.36, 0, 0, 0.2);
+  for (const [x, y, w, h] of STRIPS)
+    for (let i = 0; i < 9; i++) {
+      const x0 = x + (i * w) / 9;
+      rbox(con, ux(x0 + 0.2), ux(x0 + w / 9 - 0.2), -SH + uy(y + h), -SH + uy(y), 0, 0.045, M.darkGrey, 0.02);
+    }
+  // výrobný štítok na zadnej strane pultu
+  decal(
+    con,
+    1.2,
+    0.6,
+    (g, w, h) => {
+      g.fillStyle = '#e9eaeb';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#111';
+      g.font = `bold ${Math.round(h * 0.15)}px Arial`;
+      g.fillText('MAZATROL SmoothAi', w * 0.06, h * 0.3);
+      g.font = `${Math.round(h * 0.13)}px Arial`;
+      g.fillText('24 V DC  ·  IP54', w * 0.06, h * 0.58);
+    },
+    0,
+    -3.2,
+    -CD - 0.012,
+    Math.PI,
+    256,
+  );
   // hák a zavesený ručný ovládač s kolieskom (MPG) na špirálovom kábli
-  box(head, -2.2, -2.0, 0.1, 0.3, -0.2, 0.0, P.chrome);
-  cylZ(head, 0.05, 0.05, -0.2, 0.15, -2.22, 0.24, P.chrome, 10);
   const pend = sub(head);
-  pend.position.set(-2.58, -1.25, -0.05);
+  pend.position.set(-2.98, -6.0, 0.55);
   pend.rotation.z = 0.04;
+  box(pend, -0.05, 0.42, 1.12, 1.22, -0.12, 0.0, P.chrome);
+  cylY(pend, 0.03, 0.03, 0.96, 1.2, 0, -0.06, P.chrome, 10);
   rbox(pend, -0.36, 0.36, -1.0, 1.0, -0.2, 0.2, M.panelBody, 0.12);
   box(pend, -0.37, 0.37, 0.78, 0.92, -0.21, 0.21, M.orangeTrim);
   cylZ(pend, 0.3, 0.3, 0.2, 0.25, 0, -0.35, P.chrome, 32);
   cylZ(pend, 0.27, 0.27, 0.25, 0.32, 0, -0.35, M.black, 32);
   cylZ(pend, 0.05, 0.05, 0.32, 0.46, 0.15, -0.47, P.chrome, 10);
   add(pend, new THREE.TorusGeometry(0.285, 0.018, 6, 40), P.chrome, 0, -0.35, 0.32);
-  for (const [x, m] of [
-    [-0.16, M.black],
-    [0.16, M.black],
-  ]) {
-    cylZ(pend, 0.1, 0.1, 0.2, 0.3, x, 0.3, m, 16);
+  for (const x of [-0.16, 0.16]) {
+    cylZ(pend, 0.1, 0.1, 0.2, 0.3, x, 0.3, M.black, 16);
     box(pend, x - 0.015, x + 0.015, 0.3, 0.4, 0.3, 0.31, M.white);
   }
   cylZ(pend, 0.1, 0.1, 0.2, 0.3, 0, 0.62, M.red, 16);
   for (const sx of [-1, 1]) box(pend, sx * 0.36 - 0.03, sx * 0.36 + 0.03, -0.6, 0.3, -0.1, 0.1, M.sigYellow); // potvrdzovacie tlačidlá
   {
     const pts = [];
-    const a = new THREE.Vector3(-2.58, -2.25, -0.05),
-      b = new THREE.Vector3(-1.5, HY0 + 0.05, -0.2);
+    const a = new THREE.Vector3(-2.94, -7.0, 0.55),
+      b = new THREE.Vector3(-0.6, -7.6, 1.1);
     const n = 160;
     for (let i = 0; i <= n; i++) {
       const t = i / n,
@@ -1604,7 +1435,8 @@ export function buildIntegrex({ kit, det, M, grp }) {
     leaves,
     lamps,
     display,
-    cam,
+    monitor,
+    startLamp,
     keys,
     estop,
     estopG,

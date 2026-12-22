@@ -9,7 +9,8 @@ import { approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { SectionInfo } from '../ui/sectionInfo';
 import { WorkAreaButton } from '../ui/workAreaWindow';
-import { useTouchScreen } from '../ui/touchScreen';
+import { BOOT_MS, PcScreen, drawPc } from '../ui/pc/prismoPc';
+import { loadProtocols, storeProtocols } from '../ui/pc/protocols';
 import {
   HelpFooter,
   PanelHeader,
@@ -123,8 +124,8 @@ const prismoParts = () =>
       'CALYPSO workstation',
       'Riadenie C99m a počítač s CALYPSO',
       'C99m controller and PC with CALYPSO',
-      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím softvérom ZEISS CALYPSO: merací plán, vyrovnanie, výsledky a protokol. Dvojklik na monitor v ručnom režime otvorí CALYPSO na celú obrazovku.',
-      'The C99m controller cabinet with the main switch, and a PC with ZEISS CALYPSO measuring software: inspection plan, alignment, results and report. Double-click the monitor in manual mode to open CALYPSO full screen.',
+      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Maják na stole ukazuje stav stroja.',
+      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen. The stack light on the desk shows the machine state.',
     ],
   ]);
 
@@ -284,6 +285,8 @@ function PrismoSimulator({ onBack, params }) {
     estop: false,
     plan: 'kalibracia',
     crashDemo: false,
+    pc: 'off', // počítač: off → boot (5 s) → on
+    pcApp: false,
     part: '',
     temp: 20.4,
     comp: true,
@@ -296,7 +299,18 @@ function PrismoSimulator({ onBack, params }) {
     manual: false,
   };
   const { ctl, ui, setUi, set, selected, selectPart, apiRef } = useMachine(init);
-  const [hmi, setHmi] = useState(false);
+  const [hmi, setHmi] = useState(false),
+    [wins, setWins] = useState([]),
+    [protocols, setList] = useState(loadProtocols);
+  const setProtocols = (fn) => setList((l) => storeProtocols(fn(l)));
+  // systém nabehne aj vtedy, keď sa okno počítača medzitým zavrie
+  useEffect(() => {
+    if (ui.pc !== 'boot') return undefined;
+    const t = setTimeout(() => set('pc', 'on'), BOOT_MS);
+    return () => clearTimeout(t);
+  }, [ui.pc]);
+  const inspectOpen = wins.includes('inspect');
+  useEffect(() => set('pcApp', inspectOpen), [inspectOpen]);
   useEffect(() => {
     apiRef.current.openHmi = () => setHmi(true);
   }, [apiRef]);
@@ -415,7 +429,7 @@ function PrismoSimulator({ onBack, params }) {
         apiRef={apiRef}
         tools={
           <button type="button" className="scene-btn" onClick={() => setHmi(true)}>
-            CALYPSO
+            {L('Počítač', 'Computer')}
           </button>
         }
         tips={[
@@ -425,7 +439,16 @@ function PrismoSimulator({ onBack, params }) {
           ),
         ]}
       />
-      {hmi && <PrismoHmi apiRef={apiRef} ui={ui} tele={tele} set={set} onClose={() => setHmi(false)} />}
+      {hmi && (
+        <PrismoHmi
+          apiRef={apiRef}
+          ui={ui}
+          tele={tele}
+          set={set}
+          onClose={() => setHmi(false)}
+          pc={{ wins, setWins, protocols, setProtocols }}
+        />
+      )}
       <aside className="panel">
         <fieldset className="machine-settings" disabled={ui.unclamped}>
           <PanelHeader
@@ -518,7 +541,7 @@ function PrismoSimulator({ onBack, params }) {
                 {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
               </button>
               <button type="button" className="btn col-span-2" onClick={() => setHmi(true)}>
-                {L('Otvoriť CALYPSO', 'Open CALYPSO')}
+                {L('Otvoriť počítač', 'Open the computer')}
               </button>
             </div>
             <SegRow
@@ -760,22 +783,14 @@ function JoyPad({ label, axes, apiRef, slot }) {
     </div>
   );
 }
-function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
-  const canvasRef = useRef(null),
-    closeRef = useRef(null);
-  const paint = () => {
-    apiRef.current.paintHmi?.();
-    const src = apiRef.current.getHmiCanvas?.(),
-      cv = canvasRef.current;
-    if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-  };
-  const touch = useTouchScreen(apiRef, paint);
+function PrismoHmi({ apiRef, ui, tele, set, onClose, pc }) {
+  const closeRef = useRef(null);
   useEffect(() => {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus({ preventScroll: true });
     const key = (e) => {
-      if (document.querySelector('.work-area-dialog[open]')) return;
+      if (document.querySelector('.work-area-dialog[open], .caught')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -783,19 +798,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
       }
     };
     document.addEventListener('keydown', key, true);
-    let raf,
-      last = -1;
-    const draw = (now) => {
-      raf = requestAnimationFrame(draw);
-      if (now - last < 65) return;
-      last = now;
-      const src = apiRef.current.getHmiCanvas?.(),
-        cv = canvasRef.current;
-      if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-    };
-    raf = requestAnimationFrame(draw);
     return () => {
-      cancelAnimationFrame(raf);
       document.removeEventListener('keydown', key, true);
       document.body.style.overflow = overflow;
       apiRef.current.joy?.(0, [0, 0]);
@@ -823,7 +826,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
     >
       <header className="hmi-full-toolbar">
         <strong id="prismo-hmi-title">
-          ZEISS PRISMO 7/9/5 <span>CALYPSO</span>
+          ZEISS PRISMO 7/9/5 <span>{L('Počítač', 'Computer')}</span>
         </strong>
         <span className={`hmi-full-message ${tele.alarm || ui.estop ? 'alarm' : ''}`} role="status">
           {message}
@@ -841,15 +844,9 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
           ×
         </button>
       </header>
-      <section className="prismo-monitor" aria-label={L('Monitor CALYPSO', 'CALYPSO monitor')}>
-        <div className="prismo-bezel">
-          <canvas
-            ref={canvasRef}
-            width="960"
-            height="570"
-            {...touch}
-            aria-label={L('Dotyková obrazovka CALYPSO', 'CALYPSO touch screen')}
-          />
+      <section className="prismo-monitor" aria-label={L('Monitor počítača', 'Computer monitor')}>
+        <div className="prismo-bezel with-pc">
+          <PcScreen apiRef={apiRef} ui={ui} tele={tele} set={set} {...pc} />
           <b>ZEISS</b>
         </div>
       </section>
@@ -1232,7 +1229,10 @@ function buildPrismoScene(x) {
   const drawScreen = () => {
     if (!scr) return;
     const g = scr.cv.getContext('2d');
-    if (!c.power) {
+    if (c.pc !== 'on' || !c.pcApp) {
+      lastW = [];
+      drawPc(g, 960, 570, c.pc, performance.now() / 1000);
+    } else if (!c.power) {
       lastW = [];
       g.fillStyle = '#05080b';
       g.fillRect(0, 0, 960, 570);
