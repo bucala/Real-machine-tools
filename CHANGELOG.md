@@ -8,6 +8,15 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+AR a prezentácia:
+
+- **AR:** stroj sa postaví na podlahu pred používateľa, čelom k nemu. Telefón najprv nájde podlahu a ukáže na nej obrys
+  stroja, ťuknutím sa potvrdí miesto. Stroj sa dá premiestniť, otočiť, výškovo doladiť a zmenšiť (1 : 2, 1 : 5, 1 : 10).
+  Predtým sa pri väčšom stroji používateľ ocitol v ňom alebo pod ním.
+- **Prezentácia s laserom** funguje priamo na obrazovke, aj na telefóne: Ukazovať / Otáčať, veľké údaje, nápoveda. Okno
+  pre projektor má nové rozloženie bez prekrývania a povie, keď nemá obraz.
+- Pred spustením prezentácie aj AR / VR sa ukáže krátky návod.
+
 Presnosť, kolízie a meranie:
 
 - **Kvalita obrobkov:** hotové plochy zodpovedajú Ra 1,6 a rozmery ±0,05 mm; export STEP má hladké plochy namiesto

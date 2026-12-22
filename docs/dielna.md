@@ -60,11 +60,19 @@ a exportuje do CSV. Karta **Výsledky zo súborov** (`#dielna/vysledky`) je preh
 
 ## Prezentácia, AR / VR a výkon
 
-- **Prezentácia** (ikona monitora pri štítkoch scény): nové okno pre projektor s živým obrazom scény (`captureStream`),
-  názvom stroja, úlohou, odčítaním DRO a hlásením; klik = celá obrazovka, myš = laserové ukazovátko. Stránka je
-  `static/presenter.html` (bez inline skriptov, kvôli CSP).
-- **AR / VR**: tlačidlá sa zobrazia len na zariadení s WebXR (`immersive-ar` / `immersive-vr`). Stroj sa zobrazí
-  v skutočnej veľkosti 2,5 m pred používateľom; v AR bez podlahy a pozadia (`src/core/xr.js`).
+- **Prezentácia** (ikona monitora pri štítkoch scény) otvorí okno s vysvetlením a dvomi možnosťami:
+  - **Na tejto obrazovke** – stroj na celú obrazovku s názvom, úlohou, hlásením a odčítaním DRO. **Ukazovať** = červený
+    bod pod prstom alebo myšou, **Otáčať** = ovládanie kamery, **Údaje** = skryť hlásenie a DRO, **?** = nápoveda. Obraz
+    telefónu sa dá preniesť na televízor alebo projektor (`src/ui/sceneShare.jsx`).
+  - **Okno pre projektor** (len počítač) – živý obraz scény (`captureStream`) v druhom okne; klik = celá obrazovka, myš =
+    laser. Hlavné okno musí zostať viditeľné, inak prehliadač kreslenie uspí. Na telefóne sa preto neponúka. Stránka je
+    `static/presenter.html` (bez inline skriptov, kvôli CSP).
+- **AR / VR**: tlačidlá sa zobrazia len na zariadení s WebXR (`immersive-ar` / `immersive-vr`). Pred spustením okno ukáže
+  postup, rozmery stroja a mierku 1 : 1, 1 : 2, 1 : 5 alebo 1 : 10. V AR telefón nájde podlahu (hit-test), ukáže na nej
+  pôdorys, obrys a šípku prednej strany; ťuknutie stroj postaví prednou hranou na zvolené miesto, čelom
+  k používateľovi. Potom sa dá premiestniť, otočiť, výškovo doladiť a zmenšiť. Keď sa podlaha nenájde, tlačidlo
+  **Postaviť predo mňa** ho dá 1,5 m pred používateľa s odhadnutou výškou podlahy. Vo VR stojí hneď 1,2 m pred
+  používateľom. Scéna sa neškáluje, prepočítajú sa kamery relácie (`src/core/xr.js`, ovládanie `src/ui/xrOverlay.js`).
 - **LOD**: drobné diely (polomer pod 6 mm), ktorých obraz je menší ako 1,5 px, sa nevykresľujú; stav stroja sa nemení.
   Meranie výkonu ukazuje počet vynechaných dielov. Vypnutie: `?nolod`.
 

@@ -35,6 +35,7 @@ export default `
 11zq1n3\tHelyiség hőmérséklete 20 ± 1 °C
 12385sg\tdöntés…
 12795qx\tA dielektrikum vezetőképessége és tisztasága, szűrők
+12fe2te\tAR indítása
 12iob7z\tVilágos
 12jf0ph\tHajlítási hossz 1040 mm
 12o5owi\tkötelező részek
@@ -43,6 +44,7 @@ export default `
 12vj743\tMérés
 12ymx7s\tLefejtő marógép
 12zz3x5\tInformáció bezárása
+1307sk0\tHelyigénye
 132leld\tOrsófurat Ø41, 6 kW
 133mngd\tLeállítás
 1347f4i\tA szimulátort nem sikerült elindítani
@@ -62,6 +64,7 @@ export default `
 1409hpa\tKismegszakítók és biztosítékok a kapcsolószekrényben
 142pi5p\tTipp: a szűk keresztmetszetet párhuzamos gép, jobb forgácsolási adatok vagy a művelet megosztása rövidíti. Kis sorozatnál az előkészítési idő dönt – hasonlítsa össze a darabárat 5 és 500 db esetén.
 145nywo\tMotoráram lakatfogóval
+147cfcu\tBemutató lézermutatóval
 147ditq\tModern gyártástechnológiák közös felületen. Válasszon elérhető gépet, készítse elő a szerszámot és a programot, és kövesse a munkafolyamatot 3D-ben.
 148j6ih\tA művelet neve
 148v3w1\tLökethossz és -helyzet beállítása
@@ -129,6 +132,7 @@ export default `
 185hvf4\tFogaskerék m 2,5, z 24
 186wx64\tRögzítés
 1879u74\tMéretellenőrzés
+18a6ubm\tA gép elhelyezése padlókeresés nélkül
 18b0lu5\tMegoldás
 18emgib\tFényvillanásokat tartalmaz. A villogás a panelen kikapcsolható (Villanási effektek).
 18fdofk\tNagyoló gyalulás
@@ -136,6 +140,7 @@ export default `
 18gp95s\tegyenletes, csúszás nélkül
 18h4gpe\tHarántgyalugép
 18hksst\ta vonalon (gravírozás)
+18nqh6g\tA gép a padlóra kerül, kb. 1,2 m-re előtted, veled szemben.
 18smn1v\tESZTERGÁLÁS-MARÁS
 18zg317\tKörasztal, osztás 2 – 8
 1926n4d\tHibátlan (100 %, figyelmeztetés nélkül)
@@ -154,6 +159,7 @@ export default `
 19p12fz\tVisszafogás
 1a2hp13\tHátsó ütköző 750 mm-ig
 1a4116n\tA nyersdarab előkészítése és ellenőrzése
+1a491tk\tHúzd ezt az ablakot a kivetítőre, és kattints a teljes képernyőhöz. Az egérrel a piros ponttal mutatsz. A gépet a főablakban kezeld.
 1a7vmin\tA szerszámcsere / légcsapágyak nyomáshibát jeleznek.
 1aac6wl\tA tapintó kalibrálása
 1aebrxn\tKovácskalapács
@@ -189,6 +195,7 @@ export default `
 1cigwbd\tMegmunkálás
 1cilujf\tkeményfém
 1cpm6u5\tSzikraforgácsolás és lézer
+1cpy58s\tA gép bemutatására szolgál: a képernyőn csak a gép, a nagy tengelykijelzés és egy piros pont marad, amellyel lézermutatóként mutathatsz.
 1ctarg9\telőkészítés (perc)
 1cx2qz2\tMérőeszközök és ellenőrzés
 1d6qzga\tModern CNC-technológiák: 5 tengelyes marás, precíziós megmunkálás, süllyesztő szikraforgácsolás, lézervágás, CNC élhajlítás és koordinátamérés közös szimulátorkörnyezetben.
@@ -259,7 +266,6 @@ export default `
 1gx8ltk\tAz élek előkészítése és tisztítása
 1gxhm5e\tVálasszon gépet. Minden modell 3D-ben készült, forgatható, lehet vele forgácsolni, és kézi üzemmódban kézikerekekkel, karokkal és gombokkal kezelhető, mint a valódi gép.
 1gzxer4\tÁtfutási idő – a teljes sorozat egyszerre
-1h0svbb\tBemutató új ablakban
 1h43jwd\t80 bar, szint a minimum alatt, habos olaj
 1h4e83y\tTisztítsa meg az éleket a revétől és a zsírtól
 1h71akh\tHelyezze a darabot több pólusra, a kis darabokat támassza ütközővel
@@ -318,6 +324,7 @@ export default `
 1k4lkx0\ttöredezett
 1kaylab\tnévleges
 1kb5wtq\tUniverzális szögmérő 5′
+1kbnnq1\tA „Mutatás” bekapcsolja a lézert, a „Forgatás” gombbal forgathatod és nagyíthatod a gépet.
 1kgmicc\tA felhasználó aláírása
 1kkqnql\tA gép virtuális valóságban (VR)
 1kr4amm\tPalástköszörű
@@ -326,6 +333,7 @@ export default `
 1l0xxoj\tBezárás
 1l2r8p9\tHogyan előzhető meg:
 1l49ooy\tBeállítások → Rendszer → kapcsolja be a „Grafikus gyorsítás használata, ha elérhető” opciót, és indítsa újra a böngészőt.
+1l5icco\tVárakozás a gép képére. Hagyd nyitva és láthatóan az alkalmazás főablakát – ne kicsinyítsd le és ne takard el.
 1l5pob3\tÉLETERŐ
 1l5ygy4\t3 hajtott görgő piramisban
 1l7mzcf\tLevegőben hajlítás V-matricában: szinkronizált nyomófej, X/R/Z hátsó ütközők, elülső támaszok és mobil érintős HMI. Anyag, szerszámok és szög beállítása hajlítóerő-ellenőrzéssel.
@@ -335,6 +343,7 @@ export default `
 1ld60ld\t▶ Mérés
 1lee0uf\tTengelyek köszörülése csúcsok között mikronra: hidraulikus asztal ütközőkkel, 0,005 mm korong-fogásvétel, automatikus fogásvétel irányváltáskor, kiszikráztatás, égés túl nagy fogásvételnél és mikrométeres mérés.
 1ljqvgc\tszint rendben, áramlás 6 l/perc
+1llf32i\tVége
 1llx3uw\tTűrés
 1locqai\tTokmány / orsó ütése mérőórával
 1lrauw5\t.nc mentése
@@ -342,11 +351,11 @@ export default `
 1lu0knp\tTapintson síkot, egyenest és pontot (3-2-1)
 1lu53qi\tA munkadarab megtekintése
 1lxhs2b\tCserélje ki az orsócsapágyakat, és ellenőrizze a kenést
+1lxpuxp\tEmelés 5 cm-rel
 1lyjnxe\tKezek a veszélyes zónán kívül, kétkezes / pedálos vezérlés
 1m36ud4\tInstabil kisülések, gyakori rövidzárlatok, lassú anyagleválasztás.
 1m5xsdj\tSzerszám
 1m88um8\tSzennyezett dielektrikum
-1m8u6g9\tKattintás = teljes képernyő · egér = lézermutató · a gép a főablakban vezérelhető
 1m95i90\tFogaskerék
 1m9dff8\tKapcsolja ki, cseréltesse ki villanyszerelővel a biztosítékot, és keresse meg az okot
 1mft17c\tSTL letöltése
@@ -365,7 +374,7 @@ export default `
 1n6bim7\tFigyelmeztetés elrejtése
 1n8fx4d\tTovábbi jelenetgombok
 1n9drvb\tVágási hossz 2000 mm
-1nev9d5\tBemutató – a gép élő képe új ablakban projektorhoz vagy második monitorhoz
+1nb00ua\tmagasság
 1nginu5\tMetrológus – minden mérés helyes
 1njf9g8\tCsapok átmenő köszörülése a köszörű- és a szabályozókorong között: rés = átmérő, α dőlés és átmenő sebesség, támaszmagasság és köralak, fogás áthaladásonként.
 1nl31bt\tA darab befogása és nullázása
@@ -401,6 +410,7 @@ export default `
 1pdsfiy\tFordulatszám n (f/perc)
 1pdswp\tA gép elemeinek kézi vezérlése (M)
 1plomu\tDöntés
+1pmytu4\tIrányítsd a kört oda, ahol a gép elülső éle legyen, és koppints. A gép veled szemben áll fel.
 1pnsr51\tA diagnosztika lezárása
 1pro9j0\tSTP letöltése
 1ptuyze\thelytelen sorrend
@@ -425,6 +435,7 @@ export default `
 1quewx6\tPozíció
 1qweba5\tÁllítsa az ütközőt a rajz szerint, és rögzítse
 1qyapyd\tTechnológiai terv megkövetelése
+1qzp4bv\t1. Irányítsd a telefont a padlóra, és mozgasd lassan oldalra.
 1r169vb\tLetölti a jegyzőkönyvet: feladat, rajz, gépbeállítások, mért értékek és eltérések, pillanatkép és értékelés
 1r2xdf8\tAlkatrész
 1r51iq8\tA modern gépek között
@@ -463,15 +474,18 @@ export default `
 1syze5n\tÁtmérő 63 mm-ig
 1szs466\tnaponta
 1t3ul74\tElhasznált
+1t3ya7l\tMutatás
 1t4qcxx\tLevegő nyitása
 1t4vexm\tA darab elforgatása
 1t7uh5u\thasáb
 1tbdjkb\t – túl lassú
 1tejkg6\tA mentett munkadarab be van fogva.
+1thqa0a\tForgatás
 1tiagid\tCSV letöltése
 1tjubfg\tSimító köszörülés
 1tk6gs1\tKitűzők
 1tlu3pa\tFúrógép
+1tmaror\tGép VR-ban
 1tok9q8\tEllenőrizze a lemez síklapúságát és tisztaságát
 1tqfw1x\tEszterga
 1tqnssg\tkarbantartás
@@ -513,6 +527,7 @@ export default `
 1whzn58\ta kör zárt, a kapcsolók működnek
 1wio94n\tIrányítás
 1wjnnbf\tReferenciagömb alakja
+1wk4vtm\tJárd körbe. Az alsó gombokkal áthelyezheted, elforgathatod vagy átméretezheted.
 1wkk9ex\tKöracél Ø200 mm-ig
 1wpw4ba\tvalós idő
 1wru5i4\tGyalugép
@@ -539,6 +554,7 @@ export default `
 1xr9zfy\thetente
 1xveiyd\tLomtár ürítése
 1y397gj\tSimító esztergálás
+1y6jp95\tElém helyezés
 1y7cj8o\tØ3 – Ø16 mm furatok fúrása acéllemezbe alátéteken: hüvelyelőtolás karral, emelhető asztal, zsák- és átmenő furatok.
 1yckuxq\tRajzszám
 1ye3sd1\tInformáció
@@ -550,9 +566,11 @@ export default `
 1ypsxd1\tA lomtár üres.
 1ys2z7b\tA megoldás helyes.
 1ysxtcz\tÉszrevétel nélkül.
+1yt5vw8\tKilépés az AR-ból
 1ytrkn4\tSíkfelületek köszörülése mágneses felfogólapon: hidraulikus asztalmozgás, keresztelőtolás a löket végén, fogásvétel századmilliméterben, emulziós hűtés.
 1yyamn0\tVízszintes fúrás hosszú egyélű fúróval, vezetőtámaszok és nyomás alatti hűtés. Üvegezett tolóajtók, látható mechanizmus, élő HMI és a gép/munkadarab exportja. A ZJA13 család vizuális rekonstrukciója.
 1z0wtc0\tHűtőfolyadék szintje és koncentrációja (refraktométer 5 – 8 %)
+1z0y2pt\t– húzd az ujjad vagy az egeret a képen, a piros pont lézerként mutatja a helyet.
 203gu9\tGépzaj
 26ct92\tigen – csökkentse a fogásmélységet, támassza meg a darabot, változtasson fordulatszámot
 27sl5\tKattintás egy alkatrészre
@@ -562,11 +580,13 @@ export default `
 2jzazg\tA központi kenés meghibásodása
 2kt6c\tÁllítsa merőlegesre a huzalt / elektródát
 2lgv4d\tMérőgép
+2nw34p\tHa a gépnek működnie kell, előbb indítsd el.
 2qnnr1\tMinta
 2shlto\tFeladatkiadóknak: eredmények áttekintése
 2siqkb\tØ tüske A
 2tp4jq\tA teszt eredménye
 2xd6br\tfelső
+305s2r\tÚj hely választása a gépnek
 30xvgf\tStart
 31g7qp\tMegoldás…
 31o9ul\tA 3D szimulátoroknak szükségük van rá. Próbálja meg mégis megnyitni a gépet – ha nem indul el, kapcsolja be a hardveres gyorsítást, vagy használjon másik böngészőt.
@@ -676,9 +696,11 @@ export default `
 9itgkx\tlila (290 – 330 °C)
 9k4qt4\t±45°-ban skála szerint elfordítható függőleges fej, hüvely, Ø12 / Ø16 ujjmarók: élletörés a maró homlokával és hornyok, keresztasztal X és Y előtolással.
 9s8hoq\trövidre tört (jó)
+9tnu0q\tBemutató befejezése
 9x93ba\tFektesse a lemezt mindkét sarkával az ütközőhöz
 9zccf0\tHivatkozás másolása
 a17t5z\tÚjrakezdés
+a6b2dx\tEgy képernyőnél válaszd az „Indítás ezen a képernyőn” lehetőséget. Kivetítőnél nyisd meg a második ablakot, húzd át a kivetítőre, és a gépet ebben az ablakban kezeld.
 a7vsmh\tCím
 aeusjp\t726 GB szabad, összesen 1,8 TB
 afppaz\tNincs exportálható munkadarab.
@@ -690,6 +712,7 @@ axhnw4\tMegmunkálás előtt rendezze sorba a műveleteket, válassza ki a befog
 axvq0z\tMarás 10 000 min⁻¹ · B 240° · 40 szerszám
 b01cxb\tExportálás bezárása
 b3l5is\tFurat Ø80 H7
+b6rpxt\tMéretarány
 b7510c\tElőtolás 0 – 2 mm, gyorsjárat
 b8caoj\tEnnek a feladatnak nincsenek mérendő tűrésezett méretei.
 b9clhq\tC 42: 800 / 800 / 550 mm, asztal Ø800
@@ -725,6 +748,7 @@ d7vs2x\tCsapok Ø20 ±0,01
 d8h7wr\tLeszorítók és alátétek
 dau9s3\tÜtközéses példa indítása
 deg4jj\tA rendszer indul…
+dev6mr\tÁllj fel, és irányítsd a telefont a padlóra. Mozgasd lassan oldalra, amíg meg nem jelenik a zöld kör a gép körvonalával.
 diq7xr\tLetöltés (HTML)
 dizjs0\tA satu beállítása mérőórával
 dk0pn7\tHibás jelszó.
@@ -765,10 +789,13 @@ fxl7ez\tA tolómérő skálája
 fzoah4\tE tengely az A síktól
 fzvocq\tFűrész
 g517kl\tA metrolog fiók személyes mappája titkosított. Add meg a jelszót:
+g5keii\tTévére vagy kivetítőre a telefon képernyőjének tükrözésével küldheted (Androidon „Átküldés” vagy „Smart View”).
 g6zcb3\tAsztalelfordítás ±45°
 g7t8a\tA DOOM.exe nem indítható el. Az alkalmazás leállt, és a rendszergazda letiltotta ezen a számítógépen.
 ggjuyh\tDátum
 gnhgfw\taz anyag saját színe
+gnil17\tGép kiterjesztett valóságban
+gof1q4\t– húzással forgatod a gépet, két ujjal vagy a görgővel nagyítasz.
 gpbi63\tAlacsony hidraulikus nyomás
 gpf9t5\tHibás burkolat-biztonsági kapcsoló
 grfj1\tBázis beállítása
@@ -784,6 +811,7 @@ ha86op\t8 µS/cm, szűrő tiszta
 hfqzhz\tKenje meg a vezetékeket / ellenőrizze a központi kenést
 hgv0nb\tTechnológus – terv 100 %-on
 hk3k1s\tÚj művelet
+hki9qd\tAdatok
 hl254k\tNémítás
 hm52dt\tTöltse be a felhasználók által beadott eredményfájlokat (.rmt-vysledok.json). Az ellenőrzőösszeg felfedi a fájl kézi módosításait.
 hof1ex\tVizsga 1-es vagy 2-es jeggyel
@@ -808,9 +836,11 @@ iwh3fz\tAz orsócsapágyak hőmérséklete 10 perc után
 iwv4dj\tCsúcsok között
 izlp4p\tA tokmány elölnézete
 j12a6z\tFeladat
+j1llyh\tVR indítása
 j2s19u\tLöket 250 mm · nyitott magasság 640 mm
 j2tgby\tA fúvókából csak vékony sugárban jön hűtőfolyadék, a szerszám túlmelegszik.
 j2un8f\tÖsszes gép megjelenítése
+j3fu8h\tMég nem látom a padlót. Segít a több fény és a mintás felület (szőnyeg, járólap). Vagy helyezd el a gépet keresés nélkül.
 j483i2\trajzolási hívás
 j528yv\tMegmunkálás CNC program alapján: ISO / G-kód és Heidenhain párbeszédes program, CAM-programok, 3 tengelyes, 3+2 és szimultán 5 tengelyes megmunkálás TCP-vel, valós anyagleválasztás, ütközések, orsóterhelés és a munkadarab exportja STL-be.
 j8m6w5\tSötét
@@ -819,6 +849,7 @@ jeyyf7\tSzemélyes mappa
 jhi0ru\tA központi kenés nyomása és szintje
 jjcb8a\tKopásgyorsítás
 jka5fv\tJegyzőkönyv
+jmqysg\tIndítás ezen a képernyőn
 jmswe0\tnincs kapcsolat – a főkapcsoló ki van kapcsolva
 jmxs37\tA gépnevek és logók tulajdonosaik védjegyei, és csak az eredetit azonosítják. A projekt nem áll kapcsolatban a gyártókkal; a modellek oktatási rekonstrukciók, nem gyártási dokumentációk.
 jspimb\tÉltartam vc mellett
@@ -841,7 +872,9 @@ kvj454\tModell: Taylor-féle éltartam; a VB a bejáratáskor és az élettartam
 ky4lc5\tMegállítás
 l17574\tTanúsítvány
 l3n86w\tAz összes gép mentése offline használatra
+l8hqi2\tÉrtem
 l9q0to\tBeszúrás
+lag61e\tAblak megnyitása a kivetítőhöz
 lgkxtr\tcsavarvonalas
 lkm5lg\tLemez 8 mm-ig
 lll6ty\tf/perc
@@ -855,6 +888,7 @@ lwx41s\tKöralak B2
 lzx2f2\tGép vagy modell keresése…
 m0spkt\tnullahiba
 m2xhqs\tTolómérő 0,02 mm
+m8amwz\t2. A körvonal a gép helyét mutatja, a nyíl az elejét. Koppints a képernyőre az elhelyezéshez.
 m8sun\tKattintás
 mbthlc\tf (mm/ford)
 mc9qnm\tSorozat (db)
@@ -954,6 +988,7 @@ rgyvc6\tKöszörű
 rli837\tUniverzális csúcseszterga
 rmbtd2\tA gépek kihasználtsága (darabidő a szűk keresztmetszethez képest)
 rstwbk\tAcél, rozsdamentes, alumínium 12 mm-ig
+rsw1z9\tÁtlagos szobába az 1 : 2 vagy 1 : 5 méretarány alkalmasabb.
 ryjkwv\tSzemélyes mappa – metrolog
 s1iffr\tA varrat szemrevételezése
 s1mwrd\tA kontúrnak a szerszámsugárnál kisebb eleme van – válasszon kisebb marót.
@@ -963,7 +998,9 @@ sd3ra8\tSzerszámanyag
 sg3c8n\tA darab rögzítése készülékben
 si1wz8\tTisztítsa meg a gránitlapot és a vezetékeket alkohollal
 sjwivd\t0,2 bar, szint a minimum alatt
+sl5qlr\t3. A gép a helyén áll – járd körbe és nézd meg közelről. Az alsó gombokkal áthelyezheted, elforgathatod vagy kicsinyítheted.
 smfenl\tGyalulás és vésés
+sqdcss\tSüllyesztés 5 cm-rel
 srazny\tGép
 ssuoln\tteljesítményteszt
 swyh5c\tCNC mélyfúrás
@@ -1048,6 +1085,7 @@ z0pxoh\tForgácsolás, szikraforgácsolás, alakítás és mérés
 z651au\tJegy
 z67uoc\tKarbantartás elvégezve munka előtt
 z7alcq\tPrizmák leszorítókkal
+zaagxg\tÁthelyezés
 zd9x05\tKopott vagy szennyezett befogó
 zdnqjj\tÁllítsa össze a darab útvonalát a szimulátor gépein keresztül. A gépidők a forgácsolási adatokból számolódnak, ehhez jön a kezelés és a gép előkészítése (beállítása). Az eredmény megmutatja a szűk keresztmetszetet, az ütemidőt, a sorozat átfutási idejét és a darabárat.
 ze4p78\tProfilhajlító

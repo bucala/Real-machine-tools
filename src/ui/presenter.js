@@ -11,6 +11,18 @@ const txt = (sel) => {
   const e = document.querySelector(sel);
   return e ? e.textContent.trim() : '';
 };
+// údaje z panela stroja pre prezentáciu (okno aj režim v aplikácii)
+export function readPanel() {
+  const sel = document.querySelector('select[id^="task-"]');
+  return {
+    title: txt('h1.app-title') || 'Real machine tools',
+    task: sel && sel.value ? `${L('Úloha', 'Exercise')}: ${sel.options[sel.selectedIndex].text}` : '',
+    dro: Array.from(document.querySelectorAll('.dro-row'))
+      .slice(0, 6)
+      .map((r) => [r.firstChild?.textContent || '', r.lastChild?.textContent || '']),
+    msg: txt('aside .msg'),
+  };
+}
 let initFn = () => true;
 function sync() {
   if (!win || win.closed) {
@@ -32,17 +44,15 @@ function sync() {
       /* captureStream nie je k dispozícii */
     }
   }
-  d.getElementById('t').textContent = txt('h1.app-title') || 'Real machine tools';
-  const sel = document.querySelector('select[id^="task-"]');
-  d.getElementById('task').textContent =
-    sel && sel.value ? `${L('Úloha', 'Exercise')}: ${sel.options[sel.selectedIndex].text}` : '';
-  const dro = Array.from(document.querySelectorAll('.dro-row'))
-    .slice(0, 6)
-    .map((r) => `<div><span>${esc(r.firstChild?.textContent)}</span><b>${esc(r.lastChild?.textContent)}</b></div>`)
+  // bez obrazu (hlavné okno je zakryté alebo uspané) povie, čo treba urobiť
+  d.getElementById('wait').hidden = !!v && v.readyState >= 2 && v.videoWidth > 0;
+  const p = readPanel();
+  d.getElementById('t').textContent = p.title;
+  d.getElementById('task').textContent = p.task;
+  d.getElementById('dro').innerHTML = p.dro
+    .map(([k, x]) => `<div><span>${esc(k)}</span><b>${esc(x)}</b></div>`)
     .join('');
-  d.getElementById('dro').innerHTML = dro;
-  const msg = document.querySelector('aside .msg');
-  d.getElementById('msg').textContent = msg ? msg.textContent.trim() : '';
+  d.getElementById('msg').textContent = p.msg;
 }
 export function openPresenter() {
   if (win && !win.closed) {
@@ -60,11 +70,17 @@ export function openPresenter() {
     dot.dataset.ready = '1';
     d.documentElement.lang = PREFS.lang;
     d.title = `${L('Prezentácia', 'Presentation')} · Real machine tools`;
-    d.getElementById('hint').textContent = L(
-      'Klik = celá obrazovka · myš = laserové ukazovátko · stroj sa ovláda v hlavnom okne',
-      'Click = full screen · mouse = laser pointer · control the machine in the main window',
+    d.getElementById('wait').textContent = L(
+      'Čakám na obraz stroja. Hlavné okno s aplikáciou nechaj otvorené a viditeľné – neminimalizuj ho ani neprekry iným oknom.',
+      'Waiting for the machine picture. Keep the main application window open and visible – do not minimise or cover it.',
     );
-    win.addEventListener('mousemove', (e) => {
+    const hint = d.getElementById('hint');
+    hint.textContent = L(
+      'Presuň toto okno na projektor a klikni – zobrazí sa na celú obrazovku. Pohybom myši ukazuješ červeným bodom. Stroj ovládaj v hlavnom okne.',
+      'Move this window to the projector and click for full screen. Move the mouse to point with the red dot. Control the machine in the main window.',
+    );
+    win.setTimeout(() => hint.classList.add('off'), 12000);
+    win.addEventListener('pointermove', (e) => {
       dot.classList.add('on');
       dot.style.left = `${e.clientX}px`;
       dot.style.top = `${e.clientY}px`;

@@ -34,7 +34,7 @@
 | 🖥️ **Živé HMI** | Moderné stroje majú dotykové HMI na celú obrazovku, pohľad do pracovného priestoru a split-screen. |
 | 🎓 **Výučba** | Úlohy s výkresom, sprievodca krok za krokom, meranie, hodnotenie, BOZP a protokol na tlač. |
 | 🛠️ **Dielňa** | Opotrebenie nástroja, chvenie a triesky, technologický postup, upnutie a vynulovanie, meradlá, údržba, diagnostika porúch, skúška s osvedčením a odznakmi, úlohy a výsledky v súboroch, výrobná linka a jednoduchý CAM. |
-| 🌐 **Jazyky a prezentácia** | SK, CS, EN, DE, HU; prezentačné okno pre projektor, AR / VR cez WebXR. |
+| 🌐 **Jazyky a prezentácia** | SK, CS, EN, DE, HU; prezentácia s laserovým ukazovátkom (aj na telefóne), AR / VR cez WebXR s umiestnením stroja na podlahu. |
 | 📦 **Exporty** | Model stroja (OBJ / STL / STEP), obrobok (STL / STEP), snímky a protokoly. |
 | 📴 **Offline** | Inštalácia ako PWA; otvorené stroje fungujú aj bez pripojenia. |
 
@@ -114,8 +114,8 @@ neposiela na server – podrobnosti v [docs/dielna.md](docs/dielna.md).
 | Ikona nastavení | Vzhľad (základné stroje), jazyk a výrobná hala okolo stroja. |
 | Pozrieť obrobok | Vyberie obrobok zo stroja na prehliadku (otáčanie, priblíženie) a vráti ho späť. |
 | Ikony **i** | Návody, podporované kódy, technické údaje a obmedzenia sekcie. |
-| Ikona monitora | **Prezentácia** – živý obraz stroja v novom okne pre projektor; klik = celá obrazovka, myš = laserové ukazovátko. |
-| **AR / VR** | Zobrazia sa len na zariadení s WebXR; stroj v skutočnej veľkosti pred používateľom. |
+| Ikona monitora | **Prezentácia** – stroj na celú obrazovku s laserovým ukazovátkom (prst alebo myš) a veľkými údajmi; na počítači aj samostatné okno pre projektor. |
+| **AR / VR** | Zobrazia sa len na zariadení s WebXR. Namier telefón na podlahu, ťuknutím postav stroj pred seba; mierka 1 : 1 až 1 : 10, otočenie a premiestnenie. |
 
 Zvuk sa zapína ikonou reproduktora. Vzhľad (zelený, tmavý, svetlý) a jazyk (SK, CS, EN, DE, HU) sa prepínajú aj v menu. Moderné stroje majú vždy čierny vzhľad. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
 

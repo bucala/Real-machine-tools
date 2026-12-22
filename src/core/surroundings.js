@@ -180,25 +180,27 @@ function createContactShadow(renderer, rawRender, scene, reach) {
   plane.renderOrder = -19;
   plane.visible = false;
   plane.userData.stageFloor = true;
+  plane.name = 'contact-shadow';
   scene.add(plane);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1.6 * unit);
   cam.rotation.x = Math.PI / 2;
 
   // pôdorys stroja: siete, ktoré vrhajú tieň a sú nízko nad podlahou
   const bounds = new THREE.Box3();
-  const measure = () => {
-    bounds.makeEmpty();
+  // maxY = len diely, ktoré začínajú pod touto výškou (tieň); bez obmedzenia celý stroj (AR / VR)
+  const measure = (out = bounds, maxY = 1.6 * unit) => {
+    out.makeEmpty();
     const bx = new THREE.Box3(),
       lim = reach * 1.1;
     scene.traverseVisible((o) => {
       if (!o.isMesh || o.isInstancedMesh || !o.castShadow || o.userData.stageFloor || o.userData.mergedInto) return;
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       bx.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-      if (bx.isEmpty() || bx.min.y > 1.6 * unit || Math.abs(bx.min.x) > lim || Math.abs(bx.max.x) > lim) return;
+      if (bx.isEmpty() || bx.min.y > maxY || Math.abs(bx.min.x) > lim || Math.abs(bx.max.x) > lim) return;
       if (Math.abs(bx.min.z) > lim || Math.abs(bx.max.z) > lim) return;
-      bounds.union(bx);
+      out.union(bx);
     });
-    return !bounds.isEmpty();
+    return !out.isEmpty();
   };
   const bake = () => {
     if (!measure()) return false;
@@ -262,7 +264,7 @@ function createContactShadow(renderer, rawRender, scene, reach) {
     blurMat.dispose();
     quad.geometry.dispose();
   };
-  return { bake, bounds, setStrength: (k) => (uK.value = k), dispose };
+  return { bake, bounds, measure, setStrength: (k) => (uK.value = k), dispose };
 }
 
 // ---------- hala (voliteľná) ----------

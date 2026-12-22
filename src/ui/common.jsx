@@ -7,8 +7,7 @@ import { logNear } from '../core/util';
 import { MachineDownload } from './machineDownload';
 import { SectionInfo } from './sectionInfo';
 import { PerfOverlay } from './perfOverlay';
-import { openPresenter } from './presenter';
-import { xrSupport, startXR, xrActive } from '../core/xr';
+import { PresentView, SceneShare } from './sceneShare';
 
 // ---------- spoločné prvky rozhrania ----------
 // telemetria pre panel: nový stav sa nastaví len pri skutočnej zmene – stojaci stroj panel neprekresľuje
@@ -229,92 +228,6 @@ function Seg({ value, options, onChange, label }) {
         </button>
       ))}
     </div>
-  );
-}
-
-// Prezentácia na projektor (druhé okno) a AR/VR náhľad (WebXR, zobrazí sa len ak to zariadenie podporuje)
-function SceneShare() {
-  const [xr, setXr] = useState({ ar: false, vr: false });
-  const [note, setNote] = useState('');
-  useEffect(() => {
-    let alive = true;
-    xrSupport().then((s) => alive && setXr(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const go = async (mode) => {
-    if (xrActive()) return;
-    try {
-      const ok = await startXR(mode);
-      if (!ok) setNote(L('Scéna ešte nie je pripravená.', 'The scene is not ready yet.'));
-    } catch {
-      setNote(L('Relácia AR/VR sa nedala spustiť.', 'Could not start the AR/VR session.'));
-    }
-  };
-  return (
-    <>
-      <button
-        type="button"
-        className="scene-btn"
-        style={{ padding: '3px 8px', minHeight: 26 }}
-        title={L(
-          'Prezentácia – živý obraz stroja v novom okne pre projektor alebo druhý monitor',
-          'Presentation – live view of the machine in a new window for a projector or second screen',
-        )}
-        aria-label={L('Prezentácia v novom okne', 'Presentation in a new window')}
-        onClick={() => {
-          if (!openPresenter())
-            setNote(
-              L(
-                'Prehliadač zablokoval nové okno – povoľ vyskakovacie okná.',
-                'The browser blocked the new window – allow pop-ups.',
-              ),
-            );
-        }}
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          style={{ display: 'block' }}
-        >
-          <rect x="3" y="4" width="18" height="12" rx="1" />
-          <path d="M12 16v4M8 20h8" />
-        </svg>
-      </button>
-      {xr.ar && (
-        <button
-          type="button"
-          className="scene-btn"
-          onClick={() => go('ar')}
-          title={L('Stroj v rozšírenej realite (AR)', 'Machine in augmented reality (AR)')}
-        >
-          AR
-        </button>
-      )}
-      {xr.vr && (
-        <button
-          type="button"
-          className="scene-btn"
-          onClick={() => go('vr')}
-          title={L('Stroj vo virtuálnej realite (VR)', 'Machine in virtual reality (VR)')}
-        >
-          VR
-        </button>
-      )}
-      {note && (
-        <span className="chip" role="status" onClick={() => setNote('')}>
-          {note}
-        </span>
-      )}
-    </>
   );
 }
 
@@ -610,6 +523,7 @@ function SceneView({
   const wrapRef = useRef(null);
   const [narrow, setNarrow] = useState(false);
   const [more, setMore] = useState(false);
+  const [present, setPresent] = useState(false); // prezentácia cez celú obrazovku
   const [perf, setPerf] = useState(() => {
     try {
       return /[?&]perf\b/.test(window.location.search);
@@ -628,6 +542,11 @@ function SceneView({
     if (!narrow) setMore(false);
   }, [narrow]);
   const closeHelp = React.useCallback(() => setHelp(false), []);
+  const startPresent = () => {
+    if (ui.manual) set('manual', false);
+    setHelp(false);
+    setPresent(true);
+  };
   const workButton = canUnclamp && (
     <button
       type="button"
@@ -656,7 +575,10 @@ function SceneView({
     </button>
   );
   return (
-    <div ref={wrapRef} className={`scene-wrap relative flex-1 overflow-hidden ${narrow ? 'scene-narrow' : ''}`}>
+    <div
+      ref={wrapRef}
+      className={`scene-wrap relative flex-1 overflow-hidden ${narrow ? 'scene-narrow' : ''} ${present ? 'presenting' : ''}`}
+    >
       <div ref={mountRef} className="absolute inset-0" />
       <div
         ref={layerRef}
@@ -678,7 +600,8 @@ function SceneView({
       {ui.manual && <div className="manual-frame" />}
       {perf && <PerfOverlay onClose={() => setPerf(false)} />}
       <div ref={tipRef} className="ctl-tip" />
-      <div className="absolute left-3 top-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
+      {present && <PresentView onClose={() => setPresent(false)} />}
+      <div className="scene-head absolute left-3 top-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
         <div className="flex flex-col items-start gap-2" style={{ minWidth: 0 }}>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -712,7 +635,7 @@ function SceneView({
               i
             </button>
             <SoundToggle className="scene-btn" />
-            <SceneShare />
+            <SceneShare onPresent={startPresent} />
             <SettingsButton />
           </div>
           {help && (
