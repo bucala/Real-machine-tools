@@ -55,12 +55,12 @@ export const MODELS = {
 };
 export const MACH = MODELS.c32;
 const D2R = Math.PI / 180;
-export const rotX = (p, a) => {
+const rotX = (p, a) => {
   const c = Math.cos(a * D2R),
     s = Math.sin(a * D2R);
   return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
 };
-export const rotZ = (p, a) => {
+const rotZ = (p, a) => {
   const c = Math.cos(a * D2R),
     s = Math.sin(a * D2R);
   return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
@@ -100,7 +100,7 @@ export function axisToAC(v, cPrev = 0, lim = MACH.A) {
   return { a: sols[0][0], c: sols[0][1] };
 }
 // matice 3 × 3 (riadky) pre naklonenú rovinu
-export const matMul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const matMul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
 export const matVec = (M, v) => M.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
 export const matT = (M) => [0, 1, 2].map((i) => [M[0][i], M[1][i], M[2][i]]);
 const RX = (a) => {
@@ -130,10 +130,5 @@ const RZ = (a) => {
     [0, 0, 1],
   ];
 };
-export const I3 = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-];
 export const eulerZXZ = (i, j, k) => matMul(matMul(RZ(i), RX(j)), RZ(k)); // Fanuc G68.2 I J K
 export const spatialABC = (a, b, c) => matMul(matMul(RZ(c), RY(b)), RX(a)); // Heidenhain PLANE SPATIAL SPA SPB SPC

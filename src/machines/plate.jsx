@@ -40,6 +40,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // ZAKRUŽOVAČKA PLECHU TOS XZC 3000/10 – trojvalcová pyramída
@@ -917,7 +918,7 @@ function PlateRollSimulator({ onBack, params }) {
   const parts = plateParts();
   const m = apiRef.current.measure ? apiRef.current.measure() : null,
     info = m ? m.info : null;
-  const fmt = (x, d = 0) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = (x, d = 0) => dec(x, d);
   const statusMsg = tele.msg
     ? tele.msg
     : !ui.power

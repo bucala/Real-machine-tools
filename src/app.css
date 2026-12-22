@@ -2190,9 +2190,6 @@ html[data-machine='oscarmax'] .seg button.on {
 .edm-full-controls .btn {
   min-height: 48px;
 }
-.edm-start {
-  border-color: var(--run) !important;
-}
 .edm-fullscreen .hmi-live-display {
   min-height: 0;
   flex: 2;

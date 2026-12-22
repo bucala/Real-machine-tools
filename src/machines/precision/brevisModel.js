@@ -5,6 +5,7 @@
 // s oknom, stredná s podpisom FL, nižšia tmavá zadná skriňa laserového zdroja), päť červených pruhov, čierny podstavec;
 // robustný tablet AMNC 3i na konzole na čele stĺpa, závesný ovládač a nožný pedál.
 import * as THREE from 'three';
+import { makeDecal } from './precisionDetail';
 
 const FZ = 14.25; // čelo stĺpa a palety
 const SLOPE = 0.148; // sklon čela nad spodnou hranou dverí (dozadu nahor)
@@ -34,20 +35,6 @@ export const BV = {
 // súradnice programu (mm, počiatok v ľavom prednom rohu tabule) → svet
 export const sheetToWorld = (u, v) => [BV.SX - BV.HALF + u / 100, BV.SZ + BV.HALF - v / 100];
 
-const canvasTex = (w, h, draw) => {
-  if (typeof document === 'undefined') return null;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  draw(g, w, h);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-};
-
 const RED = '#D7262E';
 const YEL = '#F2B705';
 
@@ -70,23 +57,7 @@ export function buildBrevis({ kit, det, M, grp }) {
   const { rbox, cable, bolts } = det;
   const { X0, X1, W, ZM, ZB, ZR, TY } = BV;
   // polep: priehľadný obdĺžnik s textúrou otočený k +z v rodičovi (ry pre boky, rx pre šikmé čelo)
-  const decal = (p, w, h, draw, x, y, z, ry = 0, px = 512, rx = 0) => {
-    const tx = canvasTex(px, Math.max(8, Math.round((px * h) / w)), draw);
-    if (!tx) return null;
-    const m = add(
-      p,
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.5, metalness: 0.1, depthWrite: false }),
-      x,
-      y,
-      z,
-    );
-    m.rotation.set(rx, ry, 0, 'YXZ');
-    m.userData.noMerge = true;
-    m.castShadow = false;
-    m.renderOrder = 2;
-    return m;
-  };
+  const decal = makeDecal(add, { metalness: 0.1 });
   // znak AMADA: červený kruh s výrezom (stilizované „A“) a nápis
   const logo = (g, w, h, color = RED, sub = '#FFFFFF') => {
     g.clearRect(0, 0, w, h);

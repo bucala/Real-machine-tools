@@ -35,6 +35,7 @@ import {
   measurePart,
   techGap,
 } from './precision/agieProcess';
+import { downloadText } from '../core/download';
 
 // =====================================================================
 // DRÔTOVÁ ELEKTROERÓZIA Agie Charmilles CUT F 600 – rezanie strižníc mosadzným drôtom v deionizovanej vode,
@@ -253,13 +254,6 @@ const ALARMS = () => ({
   estop: L('Núdzový STOP – uvoľni ho a daj RESET.', 'Emergency STOP – release it and press RESET.'),
 });
 
-const download = (text, name) => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/html;charset=utf-8' }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
 const reportHtml = (m, wireD) => {
   const rows = m.feats
     .map(
@@ -703,7 +697,7 @@ function AgieSimulator({ onBack, params }) {
                 <button
                   type="button"
                   className="btn w-full mt-2"
-                  onClick={() => download(reportHtml(meas, tele.wireD), 'meranie-cut-f-600.html')}
+                  onClick={() => downloadText(reportHtml(meas, tele.wireD), 'meranie-cut-f-600.html', 'text/html')}
                 >
                   {L('Stiahnuť protokol (HTML)', 'Download report (HTML)')}
                 </button>

@@ -196,7 +196,7 @@ function buildDomeFlange() {
 // (rastre, tisíce blokov ako pri HSC obrábaní foriem), vyhadzovacie diery
 const W = 40,
   Hh = 30;
-export function moldSurface(x, y) {
+function moldSurface(x, y) {
   const u = Math.abs(x) / W,
     v = Math.abs(y) / Hh;
   if (u >= 1 || v >= 1) return 0;

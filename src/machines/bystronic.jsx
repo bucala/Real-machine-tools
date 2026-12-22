@@ -1,7 +1,19 @@
 import { Guide } from '../ui/guide';
 import { BRAKE_GUIDE } from './guides';
 import { WorkResume } from '../ui/workResume';
-import { PartLabelsButton } from '../ui/common';
+import {
+  HelpFooter,
+  mkParts,
+  PartLabelsButton,
+  PartsSection,
+  SceneView,
+  SegRow,
+  Slider,
+  Toggle,
+  useMachine,
+  useTele,
+  ViewSection,
+} from '../ui/common';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -14,18 +26,6 @@ import { createWorkInspect } from '../core/workInspect';
 import { createSound } from '../core/sound';
 import { exportStl } from '../core/export';
 import { exportStep } from '../core/step';
-import {
-  HelpFooter,
-  PartsSection,
-  SceneView,
-  SegRow,
-  Slider,
-  Toggle,
-  ViewSection,
-  mkParts,
-  useMachine,
-  useTele,
-} from '../ui/common';
 import { SectionInfo } from '../ui/sectionInfo';
 import { StepDownloadButton, TaskSection } from '../ui/tools';
 import { BendDrawing } from '../ui/sketch';
@@ -35,6 +35,7 @@ import { createBystronicModel } from './precision/bystronicModel';
 import { BOX_EDGE, BRAKE_PROGRAMS, brakeSetup, TURN_LABEL, XPERT320 } from './precision/pressBrakeProcess';
 import { createBrakeControl } from './precision/brakeControl';
 import '../ui/bystronic.css';
+import { downloadBlob } from '../core/download';
 
 const parts = () =>
   mkParts([
@@ -138,15 +139,6 @@ const parts = () =>
       'Continuous sheet with thickness and bend radius. Inspect and export after retracting the ram.',
     ],
   ]);
-const save = (blob, name) => {
-  if (!blob) return;
-  const u = URL.createObjectURL(blob),
-    a = document.createElement('a');
-  a.href = u;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
-};
 const getSetup = (c) => {
   try {
     return { value: brakeSetup(c), error: null };
@@ -943,14 +935,14 @@ export default function BystronicSimulator({ onBack, params }) {
             <button
               className="btn"
               disabled={tele.run}
-              onClick={() => save(apiRef.current.stl?.(), 'bystronic-bent-sheet.stl')}
+              onClick={() => downloadBlob(apiRef.current.stl?.(), 'bystronic-bent-sheet.stl')}
             >
               STL
             </button>
             <StepDownloadButton machine="bystronic-bent-sheet" apiRef={apiRef} />
             <button
               className="btn"
-              onClick={() => apiRef.current.snapshot?.((b) => save(b, 'bystronic-xpert-pro-320.png'))}
+              onClick={() => apiRef.current.snapshot?.((b) => downloadBlob(b, 'bystronic-xpert-pro-320.png'))}
             >
               PNG
             </button>

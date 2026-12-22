@@ -12,7 +12,10 @@
 // výrezom stojí na tmavom ráme s nivelačnými pätkami; vzadu vpravo hore je tenký stavový maják a vpravo
 // vpredu stojí ovládací pult s dotykovým displejom na bielom lomenom stojane vychádzajúcom od päty stroja.
 import * as THREE from 'three';
-import { pbrMats, seamRect } from './precisionDetail';
+import { makeDecal, pbrMats, seamRect } from './precisionDetail';
+import { canvasTex as sharedTex } from '../../core/canvasTex';
+
+const canvasTex = (w, h, draw) => sharedTex(w, h, draw, { anisotropy: 4 });
 
 export const AG = {
   TY: 9.4, // horná plocha upínacieho rámu (940 mm)
@@ -28,21 +31,8 @@ export const AG = {
   DOOR_DROP: 7.6, // o koľko dvere klesnú pri otvorení (vrch na úroveň stola)
 };
 // súradnice stroja (X, Y, Z v mm) → svet; Z je výška trysky nad stolom
-export const m2w = (X, Y, Z = 0) => [(X - 300) / 100, AG.TY + Z / 100, AG.ZC - (Y - 200) / 100];
+const m2w = (X, Y, Z = 0) => [(X - 300) / 100, AG.TY + Z / 100, AG.ZC - (Y - 200) / 100];
 
-const canvasTex = (w, h, draw) => {
-  if (typeof document === 'undefined') return null;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  draw(g, w, h);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-};
 export const AGIE_BLUE = '#1f5fbf';
 
 export function buildAgie({ kit, det, M, grp }) {
@@ -55,29 +45,7 @@ export function buildAgie({ kit, det, M, grp }) {
     p.add(g);
     return g;
   };
-  const decal = (p, w, h, draw, x, y, z, ry = 0, px = 512) => {
-    const tx = canvasTex(px, Math.max(8, Math.round((px * h) / w)), draw);
-    if (!tx) return null;
-    const m = add(
-      p,
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshStandardMaterial({
-        map: tx,
-        transparent: true,
-        roughness: 0.5,
-        metalness: 0.05,
-        depthWrite: false,
-      }),
-      x,
-      y,
-      z,
-    );
-    m.rotation.y = ry;
-    m.userData.noMerge = true;
-    m.castShadow = false;
-    m.renderOrder = 2;
-    return m;
-  };
+  const decal = makeDecal(add);
   const text =
     (t, color, { size = 0.62, font = 'bold', align = 'center', x = null } = {}) =>
     (g, w, h) => {

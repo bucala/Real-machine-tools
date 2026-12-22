@@ -42,7 +42,7 @@ export const recommend = (mat, t) => {
   return r ? { speed: r[0], gas: r[1], pressure: r[2], focus: r[3], nozzle: r[4], power: 100 } : null;
 };
 // čas prepalu (s) podľa hrúbky
-export const pierceTime = (t) => 0.2 + 0.12 * t * t;
+const pierceTime = (t) => 0.2 + 0.12 * t * t;
 
 // kvalita rezu: through = prerezané, edge = 'ok' | 'otrep' | 'oxid' | 'prepal' | 'nie'
 export function cutQuality(mat, t, cond) {

@@ -41,6 +41,7 @@ import {
   squareInfo,
   toolRect,
 } from './slotterMath';
+import { dec } from '../core/format';
 
 // =====================================================================
 // ZVISLÁ OBRÁŽAČKA TOS ST 350 – drážkovačka s kulisovým pohonom smykadla
@@ -1204,7 +1205,7 @@ function SlotterSimulator({ onBack, params }) {
     info = m ? m.info : null;
   const r = crankR(ui.S / 100, SL_K),
     v = cutSpeed(ui.S, ui.n, r, SL_K);
-  const fmt = (x, d = 1) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = dec;
   const busy = ui.run || tele.running;
   const setupTask = (task) => {
     if (busy) return;

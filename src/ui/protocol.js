@@ -2,6 +2,7 @@
 // nastavením stroja, nameranými hodnotami, odchýlkami, snímkou dosiahnutého tvaru a hodnotením.
 // Bez Reactu a three.js – testované v tests/protocol.test.js.
 import { L } from '../core/i18n';
+import { dec as fmtN, escHtml as esc, mmss } from '../core/format';
 
 export const grade = (pct) => (pct >= 90 ? 1 : pct >= 75 ? 2 : pct >= 50 ? 3 : pct >= 30 ? 4 : 5);
 export const score = (checks, warns) => {
@@ -49,7 +50,6 @@ export function parseAct(actual) {
   const ms = String(actual == null ? '' : actual).match(new RegExp(NUM, 'g'));
   return ms && ms.length === 1 ? { v: toN(ms[0]), d: decs(ms[0]) } : null;
 }
-const fmtN = (v, d) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
 export function deviation(label, actual) {
   const r = parseReq(label),
     a = parseAct(actual);
@@ -62,13 +62,6 @@ export function deviation(label, actual) {
   };
 }
 
-const esc = (s) =>
-  String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // d = { machine, title, sub, kicker, task, desc, svg, shot, params: [{ sec, l, v }], dro: [[l, v]], checks, warns, secs, user, url, date }
 export function buildProtocol(d) {
   const sc = score(d.checks, d.warns);

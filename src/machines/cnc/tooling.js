@@ -3,7 +3,6 @@
 // dh priemer držiaka, z počet zubov. Pick-up zásobník má 36 miest.
 import { L } from '../../core/i18n';
 
-export const MAG = 36;
 export const defaultTools = () => [
   {
     t: 1,

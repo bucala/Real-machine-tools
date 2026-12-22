@@ -4,9 +4,9 @@ import { createBystronicControls } from './bystronicControls';
 import { XPERT320, OPEN_TIP, insideRadius, profileSection, supportDepth } from './pressBrakeProcess';
 import { BOX_PART, boxPose, buildBoxPart, setBoxAngles } from './brakePart';
 
-export const BRAKE_DIE_TOP = 11;
+const BRAKE_DIE_TOP = 11;
 // sada segmentov razníka (mm) – skladá sa od najdlhšieho na dĺžku ohybu mínus vôľa
-export const PUNCH_SEGMENTS = [100, 50, 40, 20, 15, 10];
+const PUNCH_SEGMENTS = [100, 50, 40, 20, 15, 10];
 // Millimetres from the supplied 320/4300 data sheet, converted at 1 unit = 100 mm.
 // Covers, optional supports and controls are reconstructed from the photographs.
 export function createBystronicModel({ root, G, M, tex }) {

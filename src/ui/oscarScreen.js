@@ -12,8 +12,8 @@ export const OSCAR_TABS = [
   ['monitor', 'MONITOR'],
   ['help', 'HELP'],
 ];
-export const OSCAR_SPEEDS = [1, 2, 5, 10, 20, 40, 80];
-export const OSCAR_MAX_CURRENT = 60;
+const OSCAR_SPEEDS = [1, 2, 5, 10, 20, 40, 80];
+const OSCAR_MAX_CURRENT = 60;
 const TAB = (i) => ({ x: 7 + i * 172, y: 41, w: 166, h: 32 });
 const TRACK = { x0: 772, x1: 1012, y: 622 };
 const SPEED_HIT = { x: 744, y: 604, w: 296, h: 46 };
@@ -48,7 +48,6 @@ const PAGE_KEYS = {
     { id: 'reset', x: 698, y: 548, w: 332, h: 48, label: '↺  RESET' },
   ],
 };
-export const OSCAR_DRAG = new Set(['speed', 'currentBar']);
 const inside = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
 // klik na súradnice obrazovky → { id, … } alebo null; pri ťahaní (drag = id) rozhoduje len vodorovná poloha

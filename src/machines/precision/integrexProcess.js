@@ -6,6 +6,7 @@
 // Z k obrobku v hlavnom vretene (G54, nula na čele A), v druhom vretene zrkadlovo (G55, nula na čele B).
 // Obrobok: valcové pole polomerov R(θ, s) – sústruženie, frézovanie drážky a priečne diery, axiálne diery
 // ako prvky. Korekcie opotrebenia, priehyb obrobku, zaťaženie vretien a drsnosť sú orientačné.
+import { clamp } from '../../core/util';
 
 export const INTEGREX = {
   name: 'MAZAK INTEGREX e-500H-S 3000U',
@@ -61,7 +62,7 @@ export const BLANKS = {
 };
 
 // nástroje v zásobníku (T, typ, rozmery); err = skutočná odchýlka britu (neznáma obsluhe), wx/wz = korekcie opotrebenia
-export const defaultTools = () =>
+const defaultTools = () =>
   [
     {
       t: 1,
@@ -96,7 +97,7 @@ export const defaultTools = () =>
 
 // ---------- výkres hriadeľa (kontrolované znaky) ----------
 // seg: úsek s (mm), nom Ø a tolerancia (hi/lo), ra = max. drsnosť
-export const DRAWING = {
+const DRAWING = {
   hriadel: [
     { id: 'd90', sk: 'Čap A Ø90 h6', en: 'Journal A Ø90 h6', seg: [12, 100], nom: 90, hi: 0, lo: -0.022, ra: 0.8 },
     { id: 'd120', sk: 'Ø120 h7', en: 'Ø120 h7', seg: [115, 140], nom: 120, hi: 0, lo: -0.035, ra: 1.6 },
@@ -126,7 +127,7 @@ function roughPasses(out, blankD, segs, ap, allow, f) {
   }
 }
 
-export function progShaft() {
+function progShaft() {
   const L = [];
   const p = (...a) => L.push(...a);
   p(
@@ -272,7 +273,7 @@ export function progShaft() {
   return L.join('\n');
 }
 
-export function progPin() {
+function progPin() {
   const L = [
     '%',
     'O2000 (CAP D60 H7 X 150 - LEN HLAVNE VRETENO)',
@@ -369,7 +370,6 @@ export function parseProgram(text) {
 // ---------- pomocné ----------
 const TAU = Math.PI * 2;
 const rad = (d) => (d * Math.PI) / 180;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const toolDir = (b) => [-Math.cos(rad(b)), -Math.sin(rad(b))]; // (Zm, X) smer osi nástroja k špičke
 const kcOf = (f) => MATERIAL.kc * Math.pow(Math.max(0.02, f), -MATERIAL.mc);
 

@@ -12,6 +12,10 @@ import {
   drawHmiBrand,
   hmiKeyLayout,
 } from '../machines/cnc/hmiPanel';
+import { useModalFocus } from './useModalFocus';
+
+// kým je otvorené okno pracovného priestoru, klávesy patria jemu
+const workAreaOpen = () => !!document.querySelector('.work-area-dialog[open]');
 
 const position = ({ x, z }) => ({ left: `${(x / layout.width + 0.5) * 100}%`, top: `${(z / layout.depth) * 100}%` });
 function Override({ label, value, min, max, onChange }) {
@@ -155,34 +159,12 @@ export function HmiFullscreen({
     if (source && canvas) canvas.getContext('2d').drawImage(source, 0, 0);
   };
   const touch = useTouchScreen(apiRef, paint);
+  useModalFocus(rootRef, closeRef, onClose, {
+    lockScroll: true,
+    focusable: 'button,input,[tabindex="0"]',
+    skip: workAreaOpen,
+  });
   useEffect(() => {
-    const previous = document.activeElement,
-      overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus({ preventScroll: true });
-    const keydown = (e) => {
-      if (document.querySelector('.work-area-dialog[open]')) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const els = [...rootRef.current.querySelectorAll('button,input,[tabindex="0"]')].filter(
-        (el) => !el.disabled && el.getClientRects().length,
-      );
-      const first = els[0],
-        last = els[els.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
-    document.addEventListener('keydown', keydown, true);
     let raf,
       last = -1;
     const draw = (now) => {
@@ -198,12 +180,7 @@ export function HmiFullscreen({
       }
     };
     raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener('keydown', keydown, true);
-      document.body.style.overflow = overflow;
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
   const names = {
     start: L('Štart cyklu', 'Cycle start'),

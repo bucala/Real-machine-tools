@@ -29,13 +29,6 @@ export function passPyramid(sh, p, u0, u1, d, { a = PLATE_A, backing = false, m 
   }
   return n;
 }
-export function reverseSheet(sh) {
-  sh.kmax.reverse();
-  sh.kf.reverse();
-  sh.tw.reverse();
-  sh.ov.reverse();
-  return sh;
-}
 export { bendInfo };
 
 const f0 = (v) => Math.round(v).toString();

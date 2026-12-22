@@ -40,6 +40,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // ODVALOVACIA FRÉZKA NA OZUBENIE (predloha TOS Čelákovice)
@@ -981,7 +982,7 @@ function HobberSimulator({ onBack, params }) {
       if (apiRef.current.newBlank) apiRef.current.newBlank();
     }, 300);
   };
-  const f3 = (x) => L(x.toFixed(3).replace('.', ','), x.toFixed(3));
+  const f3 = (x) => dec(x, 3);
 
   return (
     <div className="machine-app w-full flex flex-col md:flex-row">

@@ -2,23 +2,9 @@
 // káble a skrutky. Všetky rozmery v jednotkách scény (1 = 100 mm). Textúry sa kreslia do plátna raz a zdieľajú sa.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { canvasTex as sharedTex } from './canvasTex';
 
-const texCache = new Map();
-const canvasTex = (key, w, h, draw) => {
-  if (texCache.has(key)) return texCache.get(key);
-  if (typeof document === 'undefined') return null;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  draw(g, w, h);
-  const tx = new THREE.CanvasTexture(cv);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  tx.anisotropy = 4;
-  texCache.set(key, tx);
-  return tx;
-};
+const canvasTex = (key, w, h, draw) => sharedTex(w, h, draw, { key, anisotropy: 4 });
 
 export function makeDetail(kit, M) {
   const { add, cylZ, rod } = kit;

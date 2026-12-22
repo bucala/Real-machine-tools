@@ -5,7 +5,7 @@
 // E1 hlavný rez, E2–E4 dokončovacie rezy, M20 navlečenie, M60 odstrihnutie drôtu, M80/M81 nádrž.
 // Úber: rezný výkon Q (mm²/min) / výška obrobku = posuv (mm/min). Hodnoty sú orientačné, nie údaje GF.
 // =====================================================================
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+import { clamp } from '../../core/util';
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
 export const CUTF = {
@@ -44,7 +44,7 @@ const RA_W = { 0.1: 0.65, 0.2: 0.9, 0.25: 1, 0.3: 1.12 };
 const STRAIGHT = [0, 0.01, 0.004, 0.002, 0.0015]; // súdkovitosť steny (mm)
 const CORNER = [0, 0.02, 0.01, 0.006, 0.004]; // chyba vnútorného rohu bez DCC (mm)
 const WIRE_SPEED = [0, 10, 6, 6, 6]; // m/min odvíjania
-export const LOT_GAP = 0.004; // nová dávka drôtu: skutočná medzera väčšia o 4 µm (opraví sa korekciou)
+const LOT_GAP = 0.004; // nová dávka drôtu: skutočná medzera väčšia o 4 µm (opraví sa korekciou)
 
 export const techGap = (e, wire) => GAP[e] * (GAP_W[wire] || 1);
 // technologický offset Ei pri sekvencii n rezov: polomer + medzera + prídavok pre nasledujúce rezy
@@ -54,7 +54,7 @@ export const techOffset = (e, n, wire) => {
   return r3(wire / 2 + techGap(e, wire) + allow);
 };
 export const cutRate = (e, wire) => (e === 1 ? Q_MAIN[wire] || 250 : Q_TRIM[e]);
-export const raOf = (e, wire) => RA[e] * (RA_W[wire] || 1);
+const raOf = (e, wire) => RA[e] * (RA_W[wire] || 1);
 
 // ---------- výkresy (rozmery otvoru strižnice) ----------
 export const DRAWING = {
@@ -84,7 +84,7 @@ const head = (o, name) => [
   'G0 Z40.1 (TRYSKA 0,1 NAD OBROBKOM)',
 ];
 const slug = () => ['M60 (ODSTRIHNUT DROT)', 'M81 (VYPUSTIT NADRZ)', 'M0 (VYBER ODPAD)', 'M80', 'M20'];
-export const progStrih = () =>
+const progStrih = () =>
   [
     ...head(6001, 'STRIZNICA 40X24 - 1 REZ'),
     'M80 (NAPUSTIT NADRZ)',
@@ -95,7 +95,7 @@ export const progStrih = () =>
     'M81',
     'M30',
   ].join('\n');
-export const progPresnost = () =>
+const progPresnost = () =>
   [
     ...head(6002, 'STRIZNICA 40X24 - 3 REZY'),
     'M80 (NAPUSTIT NADRZ)',
@@ -111,7 +111,7 @@ export const progPresnost = () =>
     'M81',
     'M30',
   ].join('\n');
-export const progKuzel = () =>
+const progKuzel = () =>
   [
     ...head(6003, 'STRIZNICA 40X24 - KUZEL 1,5 ST.'),
     'G51 A1.5 (KUZEL VLAVO - UVOLNENIE)',
@@ -178,7 +178,7 @@ const norm = (x, y) => {
   return [x / l, y / l];
 };
 const leftN = (t) => [-t[1], t[0]];
-export function polyArea(p) {
+function polyArea(p) {
   let a = 0;
   for (let i = 0; i < p.length; i++) {
     const [x1, y1] = p[i],
@@ -187,7 +187,7 @@ export function polyArea(p) {
   }
   return a / 2;
 }
-export function pointIn(p, poly) {
+function pointIn(p, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i],
@@ -224,7 +224,7 @@ function segment(kind, p0, p1, w) {
 }
 
 // program → operácie (kompenzácia sa dopočíta až pri vykonaní, aby platili aktuálne korekcie)
-export function compileProgram(blocks) {
+function compileProgram(blocks) {
   const ops = [],
     errors = [];
   let abs = true,

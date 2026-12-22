@@ -3,7 +3,15 @@ import { createStock } from '../src/machines/cnc/voxel';
 import { interpret } from '../src/machines/cnc/gcode';
 import { createExecutor } from '../src/machines/cnc/sim';
 import { defaultTools } from '../src/machines/cnc/tooling';
-import { createEdmProcess, validateEdmJob } from '../src/machines/precision/edmProcess';
+import {
+  createEdmProcess,
+  edmArea,
+  edmFeed,
+  edmGap,
+  edmRa,
+  edmVdi,
+  validateEdmJob,
+} from '../src/machines/precision/edmProcess';
 import { RXU, RXU_PROGRAM, EX500, validateRxuTool } from '../src/machines/precision/profiles';
 const stock = () => createStock({ min: [-25, -20, 0], max: [25, 20, 20], res: 0.5 });
 const config = (over = {}) => ({
@@ -128,7 +136,6 @@ describe('Sinker EDM process', () => {
   });
 });
 
-import { edmArea, edmFeed, edmGap, edmRa, edmVdi } from '../src/machines/precision/edmProcess';
 describe('elektroerózia – fyzikálny model', () => {
   it('rýchlosť hĺbenia klesá s plochou elektródy, medzera a drsnosť rastú s prúdom', () => {
     const small = { shape: 'box', w: 8, d: 6 },

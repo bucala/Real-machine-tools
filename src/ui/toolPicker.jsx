@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { L } from '../core/i18n';
 import { defaultTools } from '../machines/cnc/tooling';
 import { loadCabinet } from '../machines/cnc/toolLibrary';
 import { CncToolPreview } from './cncToolPreview';
 import './toolPicker.css';
+import { useModalFocus } from './useModalFocus';
 
 const DRAG_TYPE = 'application/x-rmt-cabinet-tool';
 function readTools() {
@@ -51,44 +52,7 @@ export function ToolPicker({
     [over, setOver] = useState(null);
   const rootRef = useRef(null),
     closeRef = useRef(null);
-  useEffect(() => {
-    const previous = document.activeElement,
-      overflow = document.body.style.overflow,
-      host = document.querySelector('.hermle-app'),
-      inert = host?.inert;
-    if (host) host.inert = true;
-    document.body.style.overflow = 'hidden';
-    closeRef.current.focus({ preventScroll: true });
-    const key = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-        return;
-      }
-      if (e.key === 'Tab') {
-        const nodes = [...rootRef.current.querySelectorAll('button,input')].filter(
-            (n) => !n.disabled && n.getClientRects().length,
-          ),
-          first = nodes[0],
-          last = nodes.at(-1);
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', key, true);
-    return () => {
-      document.removeEventListener('keydown', key, true);
-      document.body.style.overflow = overflow;
-      if (host) host.inert = inert;
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
-  }, []);
+  useModalFocus(rootRef, closeRef, onClose, { host: '.hermle-app', lockScroll: true, focusable: 'button,input' });
   const tool = cabinet.tools.find((t) => t.id === selected),
     installed = tools.find((t) => t.t === pocket);
   const visibleTools = cabinet.tools.filter((t) =>

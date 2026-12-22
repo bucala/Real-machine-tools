@@ -4,9 +4,10 @@
 // Testované v tests/workshop.test.js.
 import { L } from './i18n';
 import { parseAct, parseReq } from '../ui/protocol';
+import { dec as fmtN } from './format';
 
-export const TASK_TYPE = 'rmt-task',
-  RESULT_TYPE = 'rmt-result';
+const TASK_TYPE = 'rmt-task';
+export const RESULT_TYPE = 'rmt-result';
 
 // ---------- kódovanie do odkazu (base64url z UTF-8) ----------
 export function toB64Url(obj) {
@@ -26,7 +27,7 @@ export function fromB64Url(str) {
 }
 
 // ---------- kontrolný súčet (FNV-1a) – odhalí náhodnú úpravu súboru, nie je to digitálny podpis ----------
-export function checksum(obj) {
+function checksum(obj) {
   const s = JSON.stringify(obj);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
@@ -77,7 +78,6 @@ export function newTask(machine, base) {
     created: new Date().toISOString(),
   };
 }
-const fmtN = (v, d) => L(v.toFixed(d).replace('.', ','), v.toFixed(d));
 const decs = (v) => {
   const s = String(+(+v).toFixed(6));
   return s.includes('.') ? Math.min(3, s.split('.')[1].length) : 0;

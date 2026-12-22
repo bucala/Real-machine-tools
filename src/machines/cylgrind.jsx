@@ -28,6 +28,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // HROTOVÁ BRÚSKA NA GUĽATO (predloha TOS BUA)
@@ -1020,7 +1021,7 @@ function CylGrinderSimulator({ onBack, params }) {
   const parts = cylParts();
   const m = apiRef.current.measure ? apiRef.current.measure() : null,
     info = m ? m.info : null;
-  const f3 = (x) => L(x.toFixed(3).replace('.', ','), x.toFixed(3));
+  const f3 = (x) => dec(x, 3);
   const busy = tele.workOn || ui.trav;
   const statusMsg = tele.msg
     ? tele.msg

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // User STEP: two reference solids, not a replacement machine. Scene = 100 mm.
 // Alignment: STEP mm -> [(X-734)/100, (Y+2)/100, (Z-1256.75012207)/100].
-export const RXU_COVER = {
+const RXU_COVER = {
   left: -16.1,
   right: 11.07,
   cheek: -11.1,

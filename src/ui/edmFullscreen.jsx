@@ -5,6 +5,10 @@ import { createPortal } from 'react-dom';
 import { L } from '../core/i18n';
 import { SoundToggle } from './common';
 import { useTouchScreen } from './touchScreen';
+import { useModalFocus } from './useModalFocus';
+
+// kým je otvorené okno pracovného priestoru, klávesy patria jemu
+const workAreaOpen = () => !!document.querySelector('.work-area-dialog[open]');
 
 // HMI EX 500 cez celé okno: živý displej je dotykový (stránky menu, rýchlosť simulácie v stavovom riadku,
 // prúd generátora) a pod ním terminál s klávesmi stroja.
@@ -17,30 +21,8 @@ export function EdmFullscreen({ apiRef, ui, tele, onClose }) {
     if (source && canvas.current) canvas.current.getContext('2d').drawImage(source, 0, 0, 1040, 650);
   };
   const touch = useTouchScreen(apiRef, paint);
+  useModalFocus(root, close, onClose, { focusable: 'button,input,canvas[tabindex]', skip: workAreaOpen });
   useEffect(() => {
-    const previous = document.activeElement;
-    close.current.focus({ preventScroll: true });
-    const key = (e) => {
-      if (document.querySelector('.work-area-dialog[open]')) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-      }
-      if (e.key === 'Tab') {
-        const nodes = [...root.current.querySelectorAll('button,input,canvas[tabindex]')].filter((o) => !o.disabled),
-          first = nodes[0],
-          last = nodes.at(-1);
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', key, true);
     let raf,
       t0 = 0;
     paint();
@@ -51,11 +33,7 @@ export function EdmFullscreen({ apiRef, ui, tele, onClose }) {
       paint();
     };
     raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener('keydown', key, true);
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
   return createPortal(
     <div

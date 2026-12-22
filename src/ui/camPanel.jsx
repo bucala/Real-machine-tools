@@ -2,6 +2,7 @@
 // polomeru → ISO program, ktorý sa načíta do riadiaceho systému simulátora. Všetko beží v prehliadači.
 import { useMemo, useState } from 'react';
 import { L } from '../core/i18n';
+import { downloadText } from '../core/download';
 import { area, chain, gcode, parseDXF, parsePoints, pathLength, toolpath } from '../core/cam';
 
 const SAMPLE = `0 0
@@ -285,17 +286,7 @@ export function CamPanel({ tools = [], blank, onLoad, disabled }) {
             >
               {L('Načítať do riadiaceho systému', 'Load into the control')}
             </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([res.g.text], { type: 'text/plain' }));
-                a.download = 'O2000.nc';
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-              }}
-            >
+            <button type="button" className="btn" onClick={() => downloadText(res.g.text, 'O2000.nc', 'text/plain')}>
               {L('Uložiť .nc', 'Save .nc')}
             </button>
           </div>

@@ -1,8 +1,7 @@
 // Výkresy úloh nových klasických strojov (FGU, FNK, karusel, BN 102, bezhrotová brúska, HOV 25, buchar, píla, ohýbačka
 // rúr). Rovnaký štýl ako sketch.jsx: viewBox 300 × h, kóty DimH / DimV / DimAng.
 import { L } from '../core/i18n';
-import { Axis, DimAng, DimH, DimV, Lead, T } from './sketch';
-import { Cap, Ln, Svg, body, r2 } from './sketch';
+import { Axis, body, Cap, DimAng, DimH, DimV, Lead, Ln, r2, Svg, T } from './sketch';
 
 // frézka: hranol 180 × 100 × 60 s drážkou šírky b a hĺbky h pod uhlom a (pohľad zhora a rez)
 export function SlotDrawing({ b = 10, h = 5, a = 0, tol = '±0,15' }) {
@@ -181,40 +180,6 @@ export function CutDrawing({ l = 250, n = 3, a = 0, prof = 'Ø40' }) {
           {`${L('rez pod uhlom', 'mitre')} ${a}°`}
         </T>
       ) : null}
-    </Svg>
-  );
-}
-
-// ohýbačka rúr: oblúk rúry s polomerom R a uhlom a
-export function PipeBendDrawing({ D = 28, R = 84, a = 90 }) {
-  const cx = 70,
-    cy = 100,
-    k = 0.75,
-    r = R * k,
-    rad = (a * Math.PI) / 180;
-  const ex = cx + Math.sin(rad) * r,
-    ey = cy - Math.cos(rad) * r;
-  return (
-    <Svg h={130} label={`Ø${D} R${R} ${a}°`}>
-      <Cap x={14} y={14}>
-        {`${L('rúra', 'tube')} Ø${D} × 2`}
-      </Cap>
-      <path
-        d={`M${cx - 50} ${r2(cy - r)}H${cx}A${r2(r)} ${r2(r)} 0 0 1 ${r2(ex)} ${r2(ey)}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={r2(D * k * 0.5)}
-        strokeOpacity="0.25"
-      />
-      <path
-        d={`M${cx - 50} ${r2(cy - r)}H${cx}A${r2(r)} ${r2(r)} 0 0 1 ${r2(ex)} ${r2(ey)}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeDasharray="9 2 2 2"
-      />
-      <DimAng cx={cx} cy={cy} r={r * 0.45} a1={-90} a2={-90 + a} text={`${a}° ±1°`} tr={r * 0.45 + 12} />
-      <T x={cx + 8} y={cy - r * 0.2} s={9}>{`R${R}`}</T>
     </Svg>
   );
 }

@@ -26,7 +26,7 @@ export function surfaceZ(stock, o54, x, y) {
 }
 
 // vzdialenosť steny od bodu (x, y, z) G54 v smere (dx, dy) – hľadá prvý materiál; null, ak ho nenájde
-export function wallDistance(stock, o54, x, y, z, dx, dy, max = 80) {
+function wallDistance(stock, o54, x, y, z, dx, dy, max = 80) {
   const p = (t) => [o54[0] + x + dx * t, o54[1] + y + dy * t, o54[2] + z],
     step = stock.res / 2;
   const f = (t) => stock.sdfAt(p(t));

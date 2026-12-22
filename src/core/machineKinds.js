@@ -14,12 +14,11 @@ const KINDS = {
   laser: ['amada'],
   cmm: ['prismo'],
 };
-export const KIND_IDS = Object.keys(KINDS);
+const KIND_IDS = Object.keys(KINDS);
 export function machineKind(id) {
   for (const k of KIND_IDS) if (KINDS[k].includes(id)) return k;
   return 'mill';
 }
-export const machinesOfKind = (k) => KINDS[k] || [];
 // stroje, ktoré odoberajú triesku (majú rezné podmienky, opotrebenie nástroja a triesky)
 export const CUTTING = new Set(['turn', 'mill', 'cncmill', 'drill', 'shape', 'saw']);
 // stroje s motorom vretena (poruchy ložísk, remeňa)

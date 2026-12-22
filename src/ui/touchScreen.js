@@ -4,7 +4,7 @@
 import { useRef } from 'react';
 
 // plátno môže byť vpísané (object-fit: contain) alebo roztiahnuté (fill) – prepočet podľa skutočného zobrazenia
-export function screenPoint(canvas, e) {
+function screenPoint(canvas, e) {
   const r = canvas.getBoundingClientRect(),
     W = canvas.width,
     H = canvas.height;

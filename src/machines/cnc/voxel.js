@@ -2,7 +2,7 @@
 // Úber: f = min(f, d_nástroja) – rotačný nástroj ľubovoľne natočený (plochý, toroidný, guľový, kužeľový hrot),
 // takže funguje aj 5-osé obrábanie s podrezaniami. Povrch sa skladá metódou surface nets po blokoch 16³,
 // obnovujú sa len zmenené bloky. Bez three.js – testované v tests/cnc.test.js.
-export const CH = 16;
+const CH = 16;
 export function createStock({ min, max, res }) {
   const pad = 2,
     nx = Math.ceil((max[0] - min[0]) / res) + 2 * pad + 1,

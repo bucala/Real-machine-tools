@@ -2,10 +2,11 @@
 // Záložky so stránkami, posuvník rýchlosti simulácie a korekcie posuvu v spodnom riadku, na RMS aj softvérové
 // tlačidlá cyklu. Ten istý obraz je v scéne aj v HMI cez celé okno; klik / ťahanie preloží cncHmiHit na akciu.
 import { L } from '../../core/i18n';
+import { clamp } from '../../core/util';
+import { mmss } from '../../core/format';
 
-export const SPEEDS = [1, 2, 5, 10, 20, 40, 80];
+const SPEEDS = [1, 2, 5, 10, 20, 40, 80];
 const LN80 = Math.log(80);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const inside = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
 // rozloženie oboch displejov
@@ -57,7 +58,6 @@ function xToSpeed(S, x) {
 const feedToX = (F, v) => F.x0 + ((F.x1 - F.x0) * clamp(v, 0, 150)) / 150;
 const xToFeed = (F, x) => Math.round((clamp((x - F.x0) / (F.x1 - F.x0), 0, 1) * 150) / 5) * 5;
 
-export const CNC_DRAG = new Set(['speed', 'fo']);
 // klik na súradnice displeja → { id, … } alebo null; pri ťahaní (drag = id) rozhoduje len vodorovná poloha
 export function cncHmiHit(kind, c, x, y, drag = null) {
   const D = CNC_SCREENS[kind];
@@ -115,7 +115,6 @@ const THEMES = {
   },
 };
 const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '–');
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function cells(g, T, x, y, w, rows, step) {
   rows.forEach(([k, v], i) => {

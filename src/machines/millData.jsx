@@ -4,8 +4,7 @@ import { fanAngles } from '../core/util';
 import { indexChecks } from './millIndex';
 import { millChecks } from '../core/hfMath';
 import { mkParts } from '../ui/common';
-import { MillDrawing } from '../ui/sketch';
-import { PolyDrawing } from '../ui/sketch';
+import { MillDrawing, PolyDrawing } from '../ui/sketch';
 
 export const MILL = {
   SPX: 0,

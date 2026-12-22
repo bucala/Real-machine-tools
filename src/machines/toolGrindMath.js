@@ -38,11 +38,6 @@ export const area = (poly) => {
   }
   return Math.abs(s) / 2;
 };
-// rovina kotúča (svet x = X) pri natočení noža o φ (svet = Rz(φ)·lokál + o): u·cos φ − v·sin φ ≤ X − ox
-export const grindPlane = (phiDeg, X, ox) => {
-  const f = (phiDeg * Math.PI) / 180;
-  return [Math.cos(f), -Math.sin(f), X - ox];
-};
 // rozbor mnohouholníka: uhol chrbta (čelná plocha), uhol čela (horná plocha), zbrúsená výška čela
 export function toolAngles(poly, L = TOOL.L, H = TOOL.H) {
   let alpha = null,

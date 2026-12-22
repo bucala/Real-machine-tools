@@ -4,7 +4,7 @@
 export const HOB = { d0: 70, K: 24, ALPHA: (20 * Math.PI) / 180 }; // fréza Ø70, jednochodá; konštanta delenia K
 export const HOB_Z = [20, 24, 25, 30, 32, 36, 40];
 export const HOB_FEEDS = [0.5, 1, 2, 3]; // mm na otáčku stola
-export const inv = (a) => Math.tan(a) - a;
+const inv = (a) => Math.tan(a) - a;
 export const hobAngle = (m, d0 = HOB.d0) => (Math.asin(m / d0) * 180) / Math.PI; // stúpací uhol jednochodej frézy (°)
 // výmenné kolesá delenia: i = a/b · c/d = K / z (pri jednochodej fréze)
 export function indexGears(z, K = HOB.K) {
@@ -21,7 +21,7 @@ export const fullDepth = (m) => 2.25 * m;
 // rozmer cez k zubov pre priame čelné koleso; radiálne nedorezanie Δ zväčší Wk o 2 Δ sin α
 export const wk = (m, z, k, under = 0, a = HOB.ALPHA) =>
   m * Math.cos(a) * ((k - 0.5) * Math.PI + z * inv(a)) + 2 * under * Math.sin(a);
-export const wkTeeth = (z) => Math.max(2, Math.round(z / 9 + 0.5));
+const wkTeeth = (z) => Math.max(2, Math.round(z / 9 + 0.5));
 
 // polotovar: bunky po výške, v každej počet zubov z (podľa delenia pri reze) a hĺbka
 export function createGear(m, zT, b, NH = 20) {

@@ -5,7 +5,8 @@ import { L } from '../core/i18n';
 import { drillTime, lineSummary, millTime, sawTime, turnTime } from '../core/prodLine';
 import { machineKind } from '../core/machineKinds';
 import { PrefBar } from './common';
-import { ResultsOverview, readJsonFiles, saveFile } from './workshop';
+import { ResultsOverview, readJsonFiles } from './workshop';
+import { downloadText } from '../core/download';
 
 const LINE_TYPE = 'rmt-linka';
 const KINDS = () => ({
@@ -153,7 +154,7 @@ function LinePanel({ machines }) {
     P = PARAMS();
 
   const exportLine = () =>
-    saveFile(
+    downloadText(
       JSON.stringify({ type: LINE_TYPE, v: 1, batch: num(batch), material: num(material), ops }, null, 2),
       'linka.rmt-linka.json',
     );
@@ -201,7 +202,7 @@ function LinePanel({ machines }) {
       r.costPc.toFixed(2),
     ]);
     const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
-    saveFile(`\ufeff${[head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n')}`, 'linka.csv', 'text/csv');
+    downloadText(`\ufeff${[head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n')}`, 'linka.csv', 'text/csv');
   };
 
   return (

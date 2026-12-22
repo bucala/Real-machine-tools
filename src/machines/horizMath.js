@@ -7,7 +7,7 @@ export const HZ_SPEEDS = [20, 32, 50, 80, 125, 200, 315, 500, 800];
 export const HZ_FEEDS = [0.05, 0.1, 0.16, 0.25];
 export const BAR_R = 24; // polomer vyvrtávacej tyče
 export const WALL = 40; // hrúbka steny odliatku
-export const H7_80 = [80.0, 80.03];
+const H7_80 = [80.0, 80.03];
 
 export const faceOf = (B) => {
   const k = Math.round(B / 90);
@@ -20,7 +20,7 @@ export function createHole(face, a, y, r) {
 export const findHole = (holes, face, a, y, tol = 8) =>
   holes.find((h) => h.face === face && Math.hypot(h.ca - a, h.cy - y) < tol);
 // priehyb tyče: chyba priemeru (mm) pri radiálnom zábere ap (mm) a vyložení ext (mm od čela vretena po nôž)
-export const deflection = (ap, ext) => 0.002 * ap * (ext / 100) ** 2;
+const deflection = (ap, ext) => 0.002 * ap * (ext / 100) ** 2;
 
 // jeden krok vyvrtávania: tyč v osi (a, y), nôž na polomere rb (mm), hĺbka do steny z0 → z1 (mm).
 // Vráti { crash, ap, removed }. crash: 'solid' (bez otvoru), 'bar' (tyč sa nezmestí do otvoru), 'chatter' (záber > 8 mm).

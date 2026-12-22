@@ -1,7 +1,7 @@
 // Tvar a vzájomná poloha polotovarov pri zváraní – bez three.js, testované v tests/weldShape.test.js.
 // Zvarenec je výšková mapa v mm: x pozdĺž dielu (pri rúre po obvode), z naprieč, hodnota = výška povrchu.
 // Spoj je krivka (otvorená alebo uzavretá) so smerom; hodnotí sa pás naprieč krivkou.
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+import { clamp } from '../core/util';
 
 export const W2 = 60,
   RES = 0.5; // pol šírky dielu a krok siete (mm)
@@ -59,9 +59,9 @@ export const SHAPE_GROUPS = [
   ['round', 'Kruhové – rúry', 'Round – pipes'],
   ['shaped', 'Tvarové', 'Shaped'],
 ];
-export const PIPE_D = [48.3, 60.3, 76.1, 88.9]; // vonkajší Ø rúr (mm)
-export const BOX_A = [40, 50, 60, 80]; // strana jokla (mm)
-export const ALL_POS = ['PA', 'PB', 'PC', 'PD', 'PE', 'PF', 'PG'];
+const PIPE_D = [48.3, 60.3, 76.1, 88.9]; // vonkajší Ø rúr (mm)
+const BOX_A = [40, 50, 60, 80]; // strana jokla (mm)
+const ALL_POS = ['PA', 'PB', 'PC', 'PD', 'PE', 'PF', 'PG'];
 // polohy zvárania, ktoré sa pre daný tvar dajú nastaviť (EN ISO 6947); pôvodné druhy majú všetky polohy plechov
 const POS = {
   C: ['PA', 'PB', 'PD', 'PF', 'PG'],

@@ -1,6 +1,18 @@
 import { Guide } from '../ui/guide';
 import { EDM_GUIDE } from './guides';
-import { PartLabelsButton } from '../ui/common';
+import {
+  HelpFooter,
+  mkParts,
+  PartLabelsButton,
+  PartsSection,
+  SceneView,
+  SegRow,
+  Slider,
+  Toggle,
+  useMachine,
+  useTele,
+  ViewSection,
+} from '../ui/common';
 import { createEdmSparks } from './precision/edmSparks';
 import { drawOscarScreen, oscarHmiHit, oscarHmiKey } from '../ui/oscarScreen';
 import { stockSnapshot } from '../core/workSession';
@@ -19,18 +31,6 @@ import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
 import { exportStep } from '../core/step';
 import { createSound } from '../core/sound';
-import {
-  HelpFooter,
-  PartsSection,
-  SceneView,
-  SegRow,
-  Slider,
-  Toggle,
-  ViewSection,
-  mkParts,
-  useMachine,
-  useTele,
-} from '../ui/common';
 import { StepDownloadButton, TaskSection } from '../ui/tools';
 import { PocketDrawing } from '../ui/sketch';
 import { EDM_SAFETY, edmChecks, measureEdm } from './precision/modernTasks';
@@ -42,6 +42,7 @@ import { createStockMesh } from './cnc/stockMesh';
 import { EX500 } from './precision/profiles';
 import { createEdmProcess, edmFeed, edmGap, edmMrr, edmRa, edmVdi, edmRelWear } from './precision/edmProcess';
 import { createOscarModel } from './precision/oscarModel';
+import { downloadBlob } from '../core/download';
 const parts = () =>
   mkParts([
     [
@@ -117,15 +118,6 @@ const parts = () =>
       'Electrode shape and discharge gap determine the cavity. Export also preserves a paused cut.',
     ],
   ]);
-const save = (blob, name) => {
-  if (!blob) return;
-  const url = URL.createObjectURL(blob),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-};
 // technologické údaje generátora podľa prúdu a elektródy (výučbový model v edmProcess.js)
 const electrodeText = (e) =>
   `${e.material === 'graphite' ? L('Grafit', 'Graphite') : 'Cu'} · ${e.shape === 'round' ? `Ø${e.w}` : `${e.w} × ${e.d}`} · L${e.length} mm`;
@@ -1251,12 +1243,15 @@ export default function OscarSimulator({ onBack, params }) {
             <button
               className="btn"
               disabled={tele.run}
-              onClick={() => save(apiRef.current.stl?.(), 'oscarmax-ex500.stl')}
+              onClick={() => downloadBlob(apiRef.current.stl?.(), 'oscarmax-ex500.stl')}
             >
               STL
             </button>
             <StepDownloadButton machine="oscarmax-ex500" apiRef={apiRef} />
-            <button className="btn" onClick={() => apiRef.current.snapshot?.((b) => save(b, 'oscarmax-ex500.png'))}>
+            <button
+              className="btn"
+              onClick={() => apiRef.current.snapshot?.((b) => downloadBlob(b, 'oscarmax-ex500.png'))}
+            >
               PNG
             </button>
           </div>

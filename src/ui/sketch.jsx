@@ -7,7 +7,7 @@ import { TAU } from '../core/util';
 const FS = 9,
   CW = FS * 0.6; // veľkosť písma a šírka znaku (mono)
 const r2 = (v) => Math.round(v * 100) / 100;
-export const tw = (s) => String(s).length * CW;
+const tw = (s) => String(s).length * CW;
 const thin = { stroke: 'currentColor', strokeWidth: 0.6, fill: 'none' };
 const body = { stroke: 'currentColor', strokeWidth: 1.4, fill: 'currentColor', fillOpacity: 0.14 };
 const bodyN = { stroke: 'currentColor', strokeWidth: 1.4, fill: 'none' };
@@ -102,7 +102,7 @@ export function DimV({ y1, y2, x, f1, f2 = f1, text, side = 'r', ty }) {
   );
 }
 // šikmá kóta medzi bodmi p1, p2 odsadená o off v smere jednotkovej normály n
-export function DimA({ p1, p2, n, off, text }) {
+function DimA({ p1, p2, n, off, text }) {
   const dx = p2[0] - p1[0],
     dy = p2[1] - p1[1],
     len = Math.hypot(dx, dy),
@@ -901,4 +901,4 @@ export function PocketDrawing({ bx = 100, by = 80, bz = 40, px, py, depth, tol, 
 }
 
 // pomocné prvky pre ďalšie výkresy (sketch2.jsx)
-export { Svg, Cap, Ln, r2, body, bodyN, thin };
+export { Svg, Cap, Ln, r2, body };

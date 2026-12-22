@@ -3,7 +3,7 @@
 
 export const SHEAR = { maxT: 8, Wmax: 2000, Rm: 440 }; // BS 2000/8: plech do 8 mm (45 kp/mm²), dĺžka strihu 2 000 mm
 export const gapIdeal = (t) => 0.07 * t; // vôľa nožov ≈ 7 % hrúbky
-export const burrOf = (t, gap) => Math.abs(gap - gapIdeal(t)) > 0.035 * t;
+const burrOf = (t, gap) => Math.abs(gap - gapIdeal(t)) > 0.035 * t;
 // strih: plech hĺbky D (od obsluhy k nožu a za nôž) je zasunutý za strihovú čiaru o p, zadný doraz je v g.
 // square = plech priložený k bočnému uholníku; inak je pás klinový o skew (mm na dĺžke pásu).
 export function cutStrip(sheet, p, { t, gap, square = true, skew = 0.6 }) {

@@ -1,23 +1,23 @@
 import { Guide } from '../../ui/guide';
 import { CNC_GUIDE } from '../guides';
-import { PartLabelsButton } from '../../ui/common';
-import { SectionInfo } from '../../ui/sectionInfo';
-import { useEffect, useRef, useState } from 'react';
-import { WorkResume } from '../../ui/workResume';
-import { progMold } from './complexPrograms';
-import { L } from '../../core/i18n';
 import {
   HelpFooter,
+  mkParts,
+  PartLabelsButton,
   PartsSection,
   SceneView,
   SegRow,
   Slider,
   Toggle,
-  ViewSection,
-  mkParts,
   useMachine,
   useTele,
+  ViewSection,
 } from '../../ui/common';
+import { SectionInfo } from '../../ui/sectionInfo';
+import { useEffect, useRef, useState } from 'react';
+import { WorkResume } from '../../ui/workResume';
+import { progMold } from './complexPrograms';
+import { L } from '../../core/i18n';
 import { MODELS } from './kin';
 import { SAMPLES } from './programs';
 import { CamPanel } from '../../ui/camPanel';
@@ -32,6 +32,8 @@ import { ToolLibrary } from '../../ui/toolLibrary';
 import { ToolPicker } from '../../ui/toolPicker';
 import { installTool, MAX_FILE_BYTES } from './toolLibrary';
 import { RXU, validateRxuTool, RXU_PROGRAM } from '../precision/profiles';
+import { downloadBlob, downloadText } from '../../core/download';
+import { mmss } from '../../core/format';
 
 // =====================================================================
 // 5-OSÉ CNC JADRO (HERMLE C 32 / C 42, RÖDERS RXU) – panel: program, nástroje, polotovar, úlohy, prevádzka.
@@ -168,7 +170,6 @@ const CNC_TASKS = (samples) =>
   ].map((t) => ({ ...t, checks: (m) => cncChecks[t.id](m).map((c) => ({ ...c, label: t.labels[c.key]() })) }));
 
 const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '–');
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // Spoločné CNC jadro pre Hermle aj Röders. Geometriu stroja dodá createModel (každý stroj vo vlastnom chunku).
 function CncCore({ onBack, model, setModel, text, setText, tools, setTools, progId, setProgId, createModel, params }) {
@@ -364,16 +365,6 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
     rd.onerror = () => setProgramImportError(L('Súbor sa nepodarilo prečítať.', 'Could not read the file.'));
     rd.readAsText(fl);
     e.target.value = '';
-  };
-  const save = (blob, nameF) => {
-    const u = URL.createObjectURL(blob),
-      a = document.createElement('a');
-    a.href = u;
-    a.download = nameF;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 4000);
   };
   const canEditTools = !ctl.current.running && !tele.run && !ui.unclamped;
   const requireStopped = () => {
@@ -1079,10 +1070,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 type="button"
                 className="btn"
                 onClick={() =>
-                  save(
-                    new Blob([text], { type: 'text/plain' }),
-                    check.dialect === 'heidenhain' ? 'program.h' : 'program.nc',
-                  )
+                  downloadText(text, check.dialect === 'heidenhain' ? 'program.h' : 'program.nc', 'text/plain')
                 }
               >
                 {L('Uložiť program', 'Save program')}
@@ -1288,7 +1276,7 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
                 className="btn"
                 onClick={() => {
                   const b = apiRef.current.stl && apiRef.current.stl();
-                  if (b) save(b, `${model}-obrobok.stl`);
+                  if (b) downloadBlob(b, `${model}-obrobok.stl`);
                 }}
               >
                 {L('Stiahnuť STL obrobku', 'Download part STL')}
@@ -1297,7 +1285,9 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
               <button
                 type="button"
                 className="btn"
-                onClick={() => apiRef.current.snapshot && apiRef.current.snapshot((b) => b && save(b, `${model}.png`))}
+                onClick={() =>
+                  apiRef.current.snapshot && apiRef.current.snapshot((b) => b && downloadBlob(b, `${model}.png`))
+                }
               >
                 {L('Snímka PNG', 'PNG snapshot')}
               </button>

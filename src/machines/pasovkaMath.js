@@ -9,7 +9,7 @@ export const cutWidth = (D, y, aDeg) => chord(D, y) / Math.cos((aDeg * Math.PI) 
 // najväčší prípustný úber pre oceľ podľa rýchlosti pásu a chladenia
 export const qMax = (speedIdx, coolant) => ARG.qSteel[speedIdx] * (coolant ? 1 : 0.6);
 // kus je dobrý, ak má predpísanú dĺžku, oba konce pod predpísaným uhlom a nebol rezaný voľný ani zlým pásom
-export const pieceOk = (p, L, A, tol = 1, aTol = 0.5) =>
+const pieceOk = (p, L, A, tol = 1, aTol = 0.5) =>
   !p.rough &&
   !p.loose &&
   !p.bad &&

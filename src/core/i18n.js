@@ -93,4 +93,4 @@ const REDUCED_MOTION = (() => {
 })();
 const PrefsCtx = React.createContext({ prefs: PREFS, setPref: () => {} });
 
-export { L, LL, LANGS, LOCALE, PREFS, PrefsCtx, REDUCED_MOTION, RPM, loadLang, textKey };
+export { L, LL, LOCALE, PREFS, PrefsCtx, REDUCED_MOTION, RPM, loadLang, textKey };

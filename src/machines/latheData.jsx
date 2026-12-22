@@ -55,7 +55,7 @@ export const FEED_ANG = FEED_BASE.map((_, i) => 1.4 - (i * 2.8) / 7),
 
 // sústružnícke nože (pravé prevedenie): obrys v pôdoryse (x doprava, z k obsluhe, hrot v 0,0),
 // rozsah drieku a tvar reznej časti – prof(d) = výška ostria nad hrotom vo vzdialenosti d od hrotu v osi Z
-export const LT_R = 0.05;
+const LT_R = 0.05;
 export const LATHE_TOOLS = {
   rough: {
     sk: 'Ubierací nôž priamy',

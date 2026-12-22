@@ -36,6 +36,7 @@ import {
   useMachine,
   useTele,
 } from '../ui/common';
+import { dec } from '../core/format';
 
 // =====================================================================
 // VÝSTREDNÍKOVÝ LIS TOMA LEN 40C – C-stojan, 400 kN
@@ -1042,7 +1043,7 @@ function PressSimulator({ onBack, params }) {
 
   const parts = pressParts();
   const m = apiRef.current.measure ? apiRef.current.measure() : null;
-  const fmt = (x, d = 0) => L(x.toFixed(d).replace('.', ','), x.toFixed(d));
+  const fmt = (x, d = 0) => dec(x, d);
   const statusMsg = tele.msg
     ? tele.msg
     : !ui.power

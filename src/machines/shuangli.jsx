@@ -1,4 +1,16 @@
-import { PartLabelsButton } from '../ui/common';
+import {
+  HelpFooter,
+  mkParts,
+  PartLabelsButton,
+  PartsSection,
+  SceneView,
+  SegRow,
+  Slider,
+  Toggle,
+  useMachine,
+  useTele,
+  ViewSection,
+} from '../ui/common';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -11,18 +23,6 @@ import { createWorkInspect } from '../core/workInspect';
 import { createSound } from '../core/sound';
 import { exportStl } from '../core/export';
 import { exportStep } from '../core/step';
-import {
-  HelpFooter,
-  PartsSection,
-  SceneView,
-  SegRow,
-  Slider,
-  Toggle,
-  ViewSection,
-  mkParts,
-  useMachine,
-  useTele,
-} from '../ui/common';
 import { SectionInfo } from '../ui/sectionInfo';
 import { StepDownloadButton } from '../ui/tools';
 import { DeepDrillHmi, drawDeepHmi } from '../ui/deepDrillHmi';
@@ -31,6 +31,7 @@ import { createStock } from './cnc/voxel';
 import { createStockMesh } from './cnc/stockMesh';
 import { createDeepDrillProcess, DEEP_BLANK } from './precision/deepDrillProcess';
 import { createShuangliModel } from './precision/shuangliModel';
+import { downloadBlob } from '../core/download';
 const parts = () =>
   mkParts([
     [
@@ -97,15 +98,6 @@ const parts = () =>
       '500 × 160 × 240 mm steel blank. Holes and export preserve the current drilling depth.',
     ],
   ]);
-const save = (b, n) => {
-  if (!b) return;
-  const u = URL.createObjectURL(b),
-    a = document.createElement('a');
-  a.href = u;
-  a.download = n;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
-};
 export default function ShuangliSimulator({ onBack }) {
   const mountRef = useRef(null),
     layerRef = useRef(null),
@@ -737,12 +729,12 @@ export default function ShuangliSimulator({ onBack }) {
             <button
               className="btn"
               disabled={tele.run}
-              onClick={() => save(apiRef.current.stl?.(), 'shuangli-workpiece.stl')}
+              onClick={() => downloadBlob(apiRef.current.stl?.(), 'shuangli-workpiece.stl')}
             >
               {L('STL obrobku', 'Workpiece STL')}
             </button>
             <StepDownloadButton machine="shuangli-workpiece" apiRef={apiRef} />
-            <button className="btn" onClick={() => apiRef.current.snapshot?.((b) => save(b, 'shuangli.png'))}>
+            <button className="btn" onClick={() => apiRef.current.snapshot?.((b) => downloadBlob(b, 'shuangli.png'))}>
               PNG
             </button>
           </div>

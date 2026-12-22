@@ -34,6 +34,7 @@ import {
   toolName,
 } from './latheData';
 import { createLatheScene } from './latheScene';
+import { dec } from '../core/format';
 
 // =====================================================================
 // HROTOVÝ SÚSTRUH
@@ -475,7 +476,7 @@ function LatheCore({ onBack, params, model, onModel, fixed = false }) {
                 values={LATHE_FEEDS}
                 value={ui.feed}
                 onChange={(v) => set('feed', v)}
-                fmt={(v) => L(v.toFixed(2).replace('.', ','), v.toFixed(2))}
+                fmt={(v) => dec(v, 2)}
               />
               <SegRow
                 label={L('Zrýchlenie posuvu', 'Feed acceleration')}
