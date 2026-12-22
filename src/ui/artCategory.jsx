@@ -1,109 +1,12 @@
 // Ilustrácia kategórie moderných strojov (banner v hlavnom menu a hlavička ich menu).
-const K = '#14181c',
-  LINE = '#5f6b77';
-
-// prechody [smer, farby]; id majú predponu, aby nekolidovali s inými kresbami na stránke
-const GRADIENTS = {
-  w: ['v', '#ffffff', '#eef2f5', '#cbd3da'], // biely lak
-  side: ['h', '#c3ccd4', '#a3aeb8', '#87929d'], // bočná stena v tieni
-  g: ['v', '#d3dae0', '#aeb8c1', '#8d98a3'], // sivý plech
-  m: ['v', '#7b8691', '#e9eef2', '#6b7681'], // kov, vodorovný valec
-  mv: ['h', '#77828d', '#f1f4f6', '#6b7681'], // kov, zvislý valec
-  k: ['v', '#434c56', '#232a31', '#12161a'], // čierne diely
-  in: ['v', '#1c242b', '#3a4650', '#66727d'], // vnútro kabíny
-  glass: ['d', '#7f97a6', '#3d4f5c', '#1d272f'], // sklo
-  lcd: ['d', '#ffffff', '#dbe7ee', '#a5bccb'], // displej
-};
-const DIR = { v: { x1: 0, y1: 0, x2: 0, y2: 1 }, h: { x1: 0, y1: 0, x2: 1, y2: 0 }, d: { x1: 0, y1: 0, x2: 1, y2: 1 } };
-const paint = (id, extra) =>
-  Object.fromEntries(Object.keys({ ...GRADIENTS, ...extra }).map((k) => [k, `url(#${id}-${k})`]));
-
-function Svg({ id, extra, width = 320, children }) {
-  return (
-    <svg
-      viewBox={`0 0 ${width} 180`}
-      fill="none"
-      stroke={LINE}
-      strokeWidth="1.1"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <defs>
-        {Object.entries({ ...GRADIENTS, ...extra }).map(([k, [dir, a, b, c]]) => (
-          <linearGradient key={k} id={`${id}-${k}`} {...DIR[dir]}>
-            <stop offset="0" stopColor={a} />
-            <stop offset=".5" stopColor={b} />
-            <stop offset="1" stopColor={c} />
-          </linearGradient>
-        ))}
-      </defs>
-      {children}
-    </svg>
-  );
-}
-// okno: rám, sklo a šikmé odlesky
-const Glass = ({ p, x, y, w, h, r = 3, fill, frame = K }) => (
-  <>
-    <rect x={x} y={y} width={w} height={h} rx={r} fill={fill || p.glass} stroke={frame} strokeWidth="1.8" />
-    <path
-      d={`M${x + w * 0.2} ${y + h - 3}L${x + w * 0.62} ${y + 3}h${w * 0.16}L${x + w * 0.36} ${y + h - 3}z`}
-      fill="#fff"
-      fillOpacity=".2"
-      stroke="none"
-    />
-  </>
-);
-// displej s hlavičkou, riadkami programu a náhľadom
-const Screen = ({ p, x, y, w, h, bar = '#2a5ea8' }) => (
-  <g stroke="none">
-    <rect x={x} y={y} width={w} height={h} rx="1.5" fill={K} />
-    <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} fill={p.lcd} />
-    <rect x={x + 2} y={y + 2} width={w - 4} height={h * 0.16} fill={bar} />
-    <path
-      d={`M${x + 5} ${y + h * 0.42}h${w * 0.32}M${x + 5} ${y + h * 0.58}h${w * 0.24}M${x + 5} ${y + h * 0.74}h${w * 0.3}`}
-      stroke="#7a8b99"
-      strokeWidth="1.2"
-    />
-    <rect x={x + w * 0.55} y={y + h * 0.36} width={w * 0.32} height={h * 0.42} rx="1" fill={bar} fillOpacity=".35" />
-  </g>
-);
-const Keys = ({ x, y, w, n = 2, c = '#c5ced6' }) => (
-  <path
-    d={Array.from({ length: n }, (_, i) => `M${x} ${y + i * 4}h${w}`).join('')}
-    stroke={c}
-    strokeWidth="2"
-    strokeDasharray="2.4 2"
-    strokeLinecap="butt"
-  />
-);
-const Beacon = ({ x, y }) => (
-  <g stroke="none">
-    <rect x={x - 1} y={y + 13} width="2" height="8" fill="#98a3ad" />
-    <rect x={x - 2.5} y={y} width="5" height="4.5" rx="1" fill="#e2303a" />
-    <rect x={x - 2.5} y={y + 4.5} width="5" height="4.5" fill="#f0ab24" />
-    <rect x={x - 2.5} y={y + 9} width="5" height="4.5" fill="#35b45c" />
-  </g>
-);
-const Vents = ({ x, y, w = 16, n = 4, c = '#77828d' }) => (
-  <path d={Array.from({ length: n }, (_, i) => `M${x} ${y + i * 3.6}h${w}`).join('')} stroke={c} strokeWidth="1.4" />
-);
-// vreteno: teleso, nos, upínač a nástroj; y je spodok telesa
-const Spindle = ({ p, x, y, s = 1, tool = '#f2d489' }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <path d="M-9 0H9l-2 6H-7z" fill={p.mv} />
-    <path d="M-5 6H5l-1.5 7h-7z" fill={p.k} />
-    <path d="M-1.5 13h3v8L0 23l-1.5-2z" fill={tool} stroke="none" />
-  </g>
-);
+import { INTEGREX_COLORS, IntegrexMachine } from './artModern';
+import { K, paint, Svg, Glass, Screen, Keys, Vents, Spindle } from './artParts';
 
 // Spoločná ilustrácia kategórie: sústruženie s frézovaním, vysokorýchlostné frézovanie a hĺbiaca elektroerózia.
 // Všeobecné stroje bez značiek, farby ladia s kartami: oranžová, karmínová, žlto-modrá s medenou elektródou.
 export function PrecisionArt() {
-  const or = '#f0601f';
   const extra = {
-    door: ['v', '#ff8d42', '#d9430f', '#17191c'],
-    fold: ['v', '#dce2e7', '#b3bdc6', '#8f9aa5'],
+    ...INTEGREX_COLORS,
     wine: ['v', '#d8325a', '#a80f35', '#6d0820'],
     wineh: ['h', '#c41c46', '#a80f35', '#7a0a26'],
     oil: ['v', '#7fc4ea', '#3f8dc0', '#1f5880'],
@@ -117,72 +20,7 @@ export function PrecisionArt() {
       <path d="M6 167h550" stroke="#6f7b88" />
       {/* sústružnícko-frézovacie centrum */}
       <g transform="translate(-8 33.4) scale(.8)">
-        <Beacon x={34} y={5} />
-        <path d="M120 22h26v14h-26z" fill={p.w} />
-        <path d="M146 26q14 0 14 10" stroke={K} strokeWidth="3" />
-        <path d="M20 40q0-10 10-10h30v110H20z" fill={p.w} />
-        <path d="M26 31.5q10-2 32-1.5" stroke={or} strokeWidth="2" />
-        <path d="M26 62h22" stroke={or} strokeWidth="3" />
-        <path d="M26 68h12" stroke="#97a2ad" strokeWidth="1.5" />
-        <Vents x={27} y={114} w={10} n={5} c={K} />
-        <path d="M80 34h126v106H80z" fill={p.in} />
-        <path d="M80 34h126v12H80z" fill={p.k} />
-        <path d="M84 48h118v4H84z" fill={p.w} />
-        <path d="M84 52h118v58H84z" fill={p.fold} />
-        <path
-          d={`M${Array.from({ length: 11 }, (_, i) => `${94 + i * 10} 52v58`).join('M')}`}
-          stroke="#7d8893"
-          strokeOpacity=".7"
-        />
-        <path d="M80 122l8-12h112l6 12v18H80z" fill={p.g} />
-        <path d="M84 124h118" stroke="#59646f" strokeWidth="3" strokeDasharray="2 1.5" strokeLinecap="butt" />
-        <path d="M80 72h22l6 8v30H80z" fill={p.w} />
-        <path d="M126 34h20v36h-20z" fill={p.w} />
-        <path d="M146 46h6v58h-6z" fill={p.k} />
-        <circle cx="136" cy="72" r="11" fill={p.w} />
-        <circle cx="136" cy="72" r="5.5" fill={p.k} />
-        <path d="M131 82h10v5h-10z" fill={p.mv} />
-        <path d="M134.5 87h3v6h-3z" fill="#f2d489" stroke="none" />
-        <path d="m128 85-5 7M144 85l3 7" stroke="#4aa3ff" strokeWidth="1.6" />
-        <path d="M100 86h9v24h-9z" fill={p.m} />
-        <path d="M109 88h5v6h-5zM109 102h5v6h-5z" fill={p.k} />
-        <path d="M109 94h50v8h-50z" fill={p.m} />
-        <path d="M122 94v8M140 94v8" stroke="#8a95a0" />
-        <path d="M178 80h22v30h-22z" fill={p.w} />
-        <path d="M170 86h8v24h-8z" fill={p.m} />
-        <path d="M54 40q0-12 12-12h18v112H54zM200 28h30v112h-30z" fill={p.door} stroke="#3a1c0f" />
-        <path d="M58 40q0-8 9-8h14" stroke="#ffc79a" strokeOpacity=".8" />
-        <Glass p={p} x={62} y={74} w={13} h={42} r={1.5} frame="#e9edf0" />
-        <Glass p={p} x={209} y={74} w={13} h={42} r={1.5} frame="#e9edf0" />
-        <path d="M81 78v26M203.5 78v26" stroke="#e9edf0" strokeWidth="1.8" />
-        <path d="M230 28h60q6 0 6 6v106h-66z" fill={p.w} />
-        <path d="M230 28h60q5 0 6 5h-66z" fill="#fff" />
-        <path d="M238 50h42v48h-42z" fill={K} />
-        <path d="M241 53h36v42h-36z" fill={p.glass} stroke="none" />
-        <circle cx="259" cy="74" r="14" stroke="#dfe5ea" strokeWidth="5" strokeDasharray="4 1.9" strokeLinecap="butt" />
-        <circle cx="259" cy="74" r="8" fill={p.k} />
-        <circle cx="259" cy="74" r="3" fill={p.mv} />
-        <path d="M250 43h18" stroke="#97a2ad" strokeWidth="1.6" />
-        <Vents x={238} y={120} w={12} n={5} c={K} />
-        <path d="M278 104h11v14h-11z" fill={p.k} />
-        <path d="M281 108h.01M286 108h.01M281 113h.01M286 113h.01" stroke="#35b45c" strokeWidth="2.2" />
-        <path d="M296 88h10v5h-10z" fill={p.w} />
-        <path d="M20 138h276v27H20z" fill={p.k} />
-        <path d="M62 148h120" stroke="#59646f" strokeWidth="2" />
-        <path d="M230 138v27" stroke="#e9edf0" />
-        <path d="M187 148h4v16h-4zM181 163h16v4h-16z" fill={p.k} />
-        <rect x="174" y="78" width="30" height="72" rx="2" fill={p.k} stroke="#87929d" />
-        <path d="M177 82h24v13h-24z" fill="#16324a" stroke="none" />
-        <circle cx="182" cy="88" r="3" stroke="#35d07a" strokeWidth="1.6" />
-        <path d="M188 92v-3m3 3v-6m3 6v-4m3 4v-7" stroke="#6fc1ff" strokeWidth="1.8" strokeLinecap="butt" />
-        <path d="M177 96.5h24" stroke={or} strokeWidth="2" />
-        <path d="M177 99h24v21h-24z" fill={p.lcd} stroke="none" />
-        <path d="M181 104h9M181 108h13M181 112h7" stroke="#7a8b99" />
-        <path d="M190 111h8v6h-8z" fill={or} fillOpacity=".8" stroke="none" />
-        <Keys x={178} y={126} w={14} n={3} />
-        <circle cx="198" cy="127" r="3" fill="#e2303a" stroke="none" />
-        <path d="M180 143h.01M186 143h.01M192 143h.01" stroke="#35b45c" strokeWidth="3.5" />
-        <circle cx="198.5" cy="142.5" r="3" stroke={or} fill={K} />
+        <IntegrexMachine p={p} />
       </g>
       <g transform="translate(78)">
         {/* vysokorýchlostná fréza */}

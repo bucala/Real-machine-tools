@@ -234,7 +234,7 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 <details>
 <summary><b>Obrázky strojov</b></summary>
 
-Kresby v kartách menu sú schémy v SVG: základné stroje v odtieňoch zelenej ([`artClassic.jsx`](src/ui/artClassic.jsx)), moderné vo farbách skutočného stroja ([`artModern.jsx`](src/ui/artModern.jsx)). Spoločná ilustrácia moderných strojov je v [`artCategory.jsx`](src/ui/artCategory.jsx).
+Kresby v kartách menu sú schémy v SVG: základné stroje v odtieňoch zelenej ([`artClassic.jsx`](src/ui/artClassic.jsx)), moderné podrobné a vo farbách skutočného stroja ([`artModern.jsx`](src/ui/artModern.jsx), spoločné diely v [`artParts.jsx`](src/ui/artParts.jsx)). Spoločná ilustrácia moderných strojov je v [`artCategory.jsx`](src/ui/artCategory.jsx).
 
 Snímky v dokumentácii (`docs/img/machines`) sa vytvárajú zo živých 3D modelov nad zostaveným `public/`; záber sa prispôsobí veľkosti stroja. Po zmene modelu, menu alebo vzhľadu scény:
 
