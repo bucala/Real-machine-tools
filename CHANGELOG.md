@@ -8,6 +8,10 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+**Oprava dverí MAS MCV 1000** podľa fotografií: ľavé krídlo s madlom sa odsunie za biely panel, pravé pole s oknom ostáva na
+mieste. Pravý roh a škára nad dverami sú uzavreté, takže popri dverách už nevidno do stroja.
+Obe polia sú rovnako vysoké, biely ľavý panel je vyšší a úzka biela lišta už neprečnieva pred dvere.
+
 Nový moderný stroj – **5-osé centrum MAS MCV 1000 SPRINT 5AX** (`#mcv`):
 
 - **Model podľa dodaného katalógu:** liatinová C-konštrukcia, krížový stôl s kolískou TTC (Ø520 mm), vreteník HSK-A63,

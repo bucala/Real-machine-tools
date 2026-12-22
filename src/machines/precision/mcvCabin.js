@@ -111,9 +111,21 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
   // plechy okolo zásobníka sú v samostatnej skupine: pohľad na zásobník ich skryje
   const enclosure = group('magazine-enclosure', cab);
   // biely ľavý panel: čelo, bok s oknom dvierok a tmavá zadná časť
-  box(enclosure, (L.left + L.panelRight) / 2, mid, F + 0.92, L.panelRight - L.left, hh, 0.12, M.cab);
-  box(enclosure, L.panelRight - 0.05, mid, F + 0.45, 0.1, hh, 0.9, M.cab2);
-  box(enclosure, L.left + 0.05, mid, 1.95, 0.1, hh, 16.7, M.cab);
+  const pw = L.panelRight - L.left,
+    ph = L.panelTop - H,
+    py = (L.panelTop + H) / 2;
+  box(enclosure, (L.left + L.panelRight) / 2, py, F + 0.92, pw, ph, 0.12, M.cab).name = 'white-front-panel';
+  box(enclosure, L.left + 0.05, py, 1.68, 0.1, ph, 16.36, M.cab);
+  box(
+    enclosure,
+    (L.left + L.panelRight) / 2,
+    (L.panelTop + top) / 2,
+    1.73,
+    pw - 0.04,
+    L.panelTop - top - 0.02,
+    16.36,
+    M.cab,
+  );
   box(enclosure, L.left + 0.1, mid, -11, 0.2, hh, 9, M.anth);
   const sideDoor = group('magazine-service-door', enclosure);
   for (const [y, z, h, d] of [
@@ -143,7 +155,8 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
     box(s < 0 ? enclosure : cab, (s * (cw + L.right)) / 2, top, -0.4, L.right - cw, 0.12, 18.2, M.cab);
   box(cab, 0, top, 5.9, cw * 2 + 0.1, 0.12, 5.8, M.cab);
   for (const s of [-1, 1]) box(cab, (s * (cw + L.right)) / 2, mid, -7.5, L.right - cw, hh - 0.02, 0.1, M.cab);
-  box(cab, 0, top + 0.12, F + 0.1, W, 0.24, 1.75, M.cab2);
+  // úzka biela lišta za hornou hranou dverí: začína pri bielom paneli a pred pravým rohom končí
+  box(cab, (L.panelRight + 11.3) / 2, top + 0.1, 8.62, 11.3 - L.panelRight, 0.2, 0.6, M.cab).name = 'top-rail';
   // bočné steny výklenku vreteníka; kryt osi Z medzi nimi sa skladá podľa polohy vreteníka
   for (const s of [-1, 1]) box(cab, s * cw, 15.2, -6.8, 0.08, 15.2, 1.5, M.cab);
   const foldZ = Array.from({ length: 4 }, (_, i) => {
@@ -186,25 +199,35 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
   word('1000', 4.3, 1.15, '#d8281e', -6.0, 17.6).name = '1000-lettering';
 
   // ---------------- dvojdielne dvere ----------------
+  // vodiaca lišta nad dverami uzatvára škáru pod strechou, červený lem uzatvára pravý roh kabíny
+  const dw = L.right - L.panelRight + 0.4;
+  box(cab, L.right - dw / 2, top - 0.42, 8.78, dw, 0.94, 0.38, M.cab).name = 'door-header';
+  box(cab, L.right - dw / 2, top - 1.0, 8.78, dw, 0.22, 0.34, M.steel);
+  box(cab, L.right - dw / 2, L.leaf.bottom + 0.1, 8.78, dw, 0.3, 0.36, M.steelD);
+  box(cab, L.right - 0.05, (L.leaf.top + L.leaf.bottom) / 2, 8.94, 0.14, L.leaf.top - L.leaf.bottom, 0.72, M.red).name =
+    'red-corner';
   const doors = L.doors.map((d, i) => {
     const g = group(i ? 'door-right-leaf' : 'door-left-leaf', cab);
     g.position.set(d.x, L.leaf.bottom, d.z);
     g.userData = { s: -1, home: d.x, travel: d.travel };
+    if (d.travel) g.userData.noMerge = true;
     const w = L.leaf.width,
-      h = L.leaf.top - L.leaf.bottom - (i ? 0.45 : 0),
-      edge = i ? w - 0.02 : w + 0.4; // ľavé krídlo siaha pod pravé, medzi nimi nie je škára
+      h = L.leaf.top - L.leaf.bottom, // obe polia sú rovnako vysoké
+      // ľavé krídlo presahuje za biely panel aj pred pravé pole, takže nikde nie je škára
+      e0 = i ? 0.02 : -L.leaf.overlap,
+      edge = i ? w - 0.02 : w + L.leaf.overlap;
     // čierny rám okna je spoločný pre obe krídla: zaoblené rohy sú len na vonkajších stranách
     const y0 = 1.35,
       y1 = 9.7,
       f0 = i ? 0 : 1.9,
-      f1 = i ? 7.7 : w,
+      f1 = i ? 7.7 : edge,
       g0 = i ? 1.35 : f0 + 0.45,
-      g1 = i ? f1 - 0.45 : w - 1.0;
+      g1 = i ? f1 - 0.45 : w - 0.9;
     const leaf = new THREE.Shape([
-      new THREE.Vector2(0.02, 0),
+      new THREE.Vector2(e0, 0),
       new THREE.Vector2(edge, 0),
       new THREE.Vector2(edge, h),
-      new THREE.Vector2(0.02, h),
+      new THREE.Vector2(e0, h),
     ]);
     leaf.holes.push(roundRect(g0, y0 + 0.75, g1, y1 - 0.5, 0.12, THREE.Path));
     flat(g, 'red-leaf', leaf, 0.22, M.red);
@@ -234,9 +257,6 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
     glass.position.set((g0 + g1) / 2, (y0 + y1 + 0.25) / 2, 0.12);
     g.add(glass);
     if (i) {
-      // zvislé chrómované madlo na čiernom strede
-      rod(g, [0.75, 3.0, 0.55], [0.75, 8.3, 0.55], 0.12, M.steel).name = 'door-handle';
-      for (const y of [3.3, 8.0]) rod(g, [0.75, y, 0.25], [0.75, y, 0.55], 0.09, M.black);
       decal(g, 2.6, 0.24, 512, (q, a, b) => {
         q.fillStyle = '#e9ecee';
         q.font = `italic bold ${b * 0.8}px Arial, sans-serif`;
@@ -245,6 +265,10 @@ export function createMcvCabin({ cab, bed, M, tex, kit, extrude, seatY }) {
         q.fillText('5-AXIS · TTC 520', a - 6, b / 2);
       }).position.set(5.9, 1.3, 0.34);
     } else {
+      // zvislé madlo pri pravom okraji; po otvorení ostane vedľa bieleho panela
+      const hx = edge - 0.35;
+      rod(g, [hx, 3.0, 0.75], [hx, 8.3, 0.75], 0.12, M.steel).name = 'door-handle';
+      for (const y of [3.3, 8.0]) rod(g, [hx, y, 0.28], [hx, y, 0.75], 0.08, M.steelD);
       decal(g, 3.4, 0.3, 512, (q, a, b) => {
         q.fillStyle = '#e9ecee';
         q.font = `italic bold ${b * 0.82}px Arial, sans-serif`;

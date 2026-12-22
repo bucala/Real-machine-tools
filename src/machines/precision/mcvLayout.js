@@ -7,15 +7,16 @@ export const MCV_LAYOUT = {
   rear: -15.5,
   trayBottom: 2.6,
   baseTop: 9.6,
-  roof: 22.9,
+  roof: 22.72,
+  panelTop: 23.2, // biely ľavý panel je vyšší než dvere a strecha za nimi
   coverTop: 33,
-  // biely ľavý panel zakrýva obe krídla dverí po otvorení
   panelRight: -4.5,
+  // ľavé krídlo sa odsunie za biely panel, vidno z neho len pás s madlom; pravé pole ostáva na mieste (podľa fotografií)
   doors: [
-    { x: -4.5, z: 8.75, travel: 9 },
-    { x: 4.5, z: 9.12, travel: 18 },
+    { x: -4.5, z: 9.42, travel: 7.7 },
+    { x: 4.5, z: 9.02, travel: 0 },
   ],
-  leaf: { width: 9, bottom: 9.65, top: 22.6 },
+  leaf: { width: 9, bottom: 9.65, top: 22.68, overlap: 0.4 },
   drum: { x: -10, y: 24, r: 4.5 },
   arm: { x: -3.6, r: 3.6 },
   stand: { x: 19.4, z: 7.4 },
