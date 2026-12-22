@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **37 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **39 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **37 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic), [Navarovačka TIG](#navarovacka)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [5-osé zvislé centrum s kolískou](#mcv), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic), [Navarovačka TIG](#navarovacka), [Robotické trecie zváranie](#kuka)
 
 <a id="sustruzenie"></a>
 
@@ -999,7 +999,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj, CNC ohraňovací lis a navarovačka s živým HMI._
+_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj, CNC ohraňovací lis, navarovačka a robotické trecie zváranie s živým HMI._
 
 <table>
 <tr>
@@ -1016,6 +1016,10 @@ _5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stro
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
 <td align="center" width="33%"><a href="#agie"><img src="../img/machines/agie.jpg" alt="Drôtová elektroerózia" width="260"><br><sub><b>Drôtová elektroerózia</b><br></sub></a></td>
 <td align="center" width="33%"><a href="#navarovacka"><img src="../img/machines/navarovacka.jpg" alt="Navarovačka TIG" width="260"><br><sub><b>Navarovačka TIG</b><br></sub></a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="#kuka"><img src="../img/machines/kuka.jpg" alt="Robotické trecie zváranie" width="260"><br><sub><b>Robotické trecie zváranie</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#mcv"><img src="../img/machines/mcv.jpg" alt="5-osé zvislé centrum s kolískou" width="260"><br><sub><b>5-osé zvislé centrum s kolískou</b><br></sub></a></td>
 </tr>
 </table>
 
@@ -1076,6 +1080,37 @@ Presné vysokorýchlostné frézovanie s priamymi pohonmi, obojstranne uložený
 - **24 miest / pockets** – Štandardný rotačný zásobník. Čas výmeny v simulácii je odhad.
 - **Röders RMS6** – Výukové ISO rozhranie; nejde o emuláciu proprietárneho RMS6.
 - **Polotovar na upínači** – Polotovar na nulovom upínacom systéme. Nulový bod G54 je v strede hornej plochy.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="mcv"></a>
+
+### 5-osé zvislé centrum s kolískou – MAS MCV 1000 SPRINT 5AX
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#mcv"><img src="../img/machines/mcv.jpg" alt="MAS MCV 1000 SPRINT 5AX" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | KOVOSVIT MAS MCV 1000 SPRINT 5AX |
+| **Parametre** | 880 / 590 / 520 mm · stôl Ø520 mm · A ±110° · C 360° · 18 000 ot/min · HSK-A63 · 30 miest |
+| **Simulátor** | [▶ Otvoriť `#mcv`](https://real-machine-tools.marcel-bucala.workers.dev/#mcv) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Zvislé centrum C-konštrukcie: v osiach X a Y ide krížový stôl s kolískou, v osi Z vreteník. Obežné koleso súvisle v piatich osiach (M128) v jazyku Klartext, výmena nástroja dvojitým ramenom a kolízie s domčekmi kolísky.
+
+<details>
+<summary><b>Časti stroja (8)</b> – opis každej časti</summary>
+
+- **Kabína s dvojdielnymi dverami** – Obe červené krídla sa odsunú doľava za biely panel, takže stôl je prístupný spredu aj žeriavom. Vpravo je dopravník triesok s nádobou a rozvádzač, hore kryt stĺpa a zásobníka.
+- **Liatinové lôžko a stĺp (C-konštrukcia)** – Lôžko, sane, stôl aj stĺp sú odliatky z liatiny, ktorá tlmí chvenie. Stroj váži 13 000 kg.
+- **Krížový stôl X / Y a vreteník Z** – Na rozdiel od portálových strojov sa v osiach X (880 mm) a Y (590 mm) pohybuje stôl s obrobkom, vreteno ide len v osi Z (520 mm). Valčekové vedenia, priame odmeriavanie, rýchloposuv 40 m/min.
+- **HSK-A63 · 18 000 ot/min** – Vstavaný motor Siemens 25 / 35 kW, 86 / 120 Nm (S1 / S6-40 %). Vreteno sa chladí obehom kvapaliny.
+- **Kolíska TTC s otočným stolom Ø520 mm** – Os A sklápa stôl ±110°, os C ho otáča o 360°. Päť T-drážok 14 mm, nosnosť 400 kg. Domčeky kolísky po stranách sa nesklápajú – vreteno do nich nesmie naraziť.
+- **Zásobník 30 miest s ramenom** – Miesto v kotúči sa sklopí, dvojité rameno chytí naraz starý aj nový nástroj, vytiahne ich, otočí sa o 180° a zasunie. Výmena trvá 4 s.
+- **HEIDENHAIN iTNC 530** – Pult na vlastnom stojane sa natáča na stĺpiku. Obsah obrazovky prepínajú softvérové klávesy pod ňou, funkcie stroja klávesy vpravo. Na boku visí ručné koliesko.
+- **Polotovar na upínači** – Polotovar na nulovom upínacom systéme. Nulový bod je v strede hornej plochy.
 
 </details>
 
@@ -1299,6 +1334,41 @@ Naváranie niklovej zliatiny 625 na oceľové diely: otočný stôl, metrový ho
 - **Ručný ovládač na stojane pri diele** – Nastavuje sa ním horák priamo pri diele. Displej ukazuje polohu X, Z a uhol stola C.
 - **Závesy proti žiareniu so strážením brány** – Červené pásy pohlcujú ultrafialové žiarenie oblúka. Predná brána na kolieskach je strážená spínačom: kým je otvorená, oblúk sa nezapáli, a jej otvorenie počas navárania oblúk zhasne.
 - **Diel z nízkolegovanej ocele s návarom zo zliatiny 625** – Lacný oceľový diel dostane len na namáhaných plochách vrstvu niklovej zliatiny odolnej proti korózii. Na výber je teleso ventilu s otvorom Ø150, blok s otvorom Ø200 a čelo príruby Ø140 – Ø340 mm.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="kuka"></a>
+
+### Robotické trecie zváranie – KUKA cell4_FSW
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#kuka"><img src="../img/machines/kuka.jpg" alt="KUKA cell4_FSW" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | KUKA cell4_FSW midsize single (robot KR 300 R2800-2 MT, riadenie KR C5 triplecab) |
+| **Parametre** | Dva stoly 1 250 × 880 mm · Prítlačná sila do 10 kN · Hliník do 8 mm |
+| **Simulátor** | [▶ Otvoriť `#kuka`](https://real-machine-tools.marcel-bucala.workers.dev/#kuka) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Zváranie hliníka bez tavenia: šesťosový robot premieša spoj rotujúcim hrotom, kým sa na druhom stole vymieňa diel. Laser nájde polohu spoja, monitorovanie PCD stráži silu, otáčky a teplotu, kontrola odhalí tunel, výronky aj neprevarený koreň.
+
+<details>
+<summary><b>Časti stroja (12)</b> – opis každej časti</summary>
+
+- **Šesťosový robot KR 300 R2800-2 MT** – Robot radu KR FORTEC ultra s nosnosťou 300 kg a dosahom 2 800 mm. Vyhotovenie MT je tuhšie, lebo nástroj musí pri trecom zváraní tlačiť na diel silou až 10 kN. V smere Z riadi robot silu, v smeroch X a Y polohu.
+- **Vreteno s nástrojom: rameno a hrot** – Vreteno otáča nástrojom z nástrojovej ocele. Hrot sa vnorí do spoja a premieša obe strany, rameno trením ohrieva povrch a drží materiál dole. Materiál sa neroztaví: zmäkne pri 80 – 90 % teploty tavenia. Netreba plyn ani prídavný drôt a nevzniká dym ani oslnenie.
+- **Dva stoly, zváracia plocha 1 250 × 880 mm** – Každý stôl má vlastné dvere. Kým robot zvára na jednom, na druhom sa vymieňa diel, preto robot takmer nestojí. Prípravok musí diel držať pevne: sila nástroja by plechy inak roztlačila od seba.
+- **Hliníkový diel zo zliatiny EN AW-6082** – Na výber je chladič s vekom, dno batériovej vane zo štyroch profilov a dva plechy 5 mm. Zvar spoznáš podľa oblúkových stôp ramena. Na konci zostane diera po hrote, preto sa zvar končí mimo namáhaného miesta.
+- **Rolovacie dvere so svetelnou závorou** – Dvere stola, na ktorom robot pracuje, sú zamknuté. Druhé sa dajú otvoriť, lebo bezpečné riadenie KUKA.SafeOperation nepustí robota k otvorenému stolu.
+- **Polykarbonátové oplotenie so servisnou bránou** – Priehľadné výplne oddeľujú obsluhu od robota. Servisná brána má zámok (žltý) a otvorí sa až po zastavení robota. Bunka zaberá 5 600 × 4 600 mm.
+- **Skriňa KR C5 triplecab so softvérom KSS 8.7** – Riadi pohony šiestich osí a vreteno. Na dverách je hlavný vypínač.
+- **Rozvádzač bunky s PLC a prívod médií** – Programovateľný automat Siemens série 1500 spája robota, dvere, upínanie a bezpečnosť. Vedľa je jednotka stlačeného vzduchu pre upínky a chladenie vretena.
+- **HMI Advanced 23,4" pri dverách** – Obsluha tu vyberá diely, zatvára dvere a spúšťa zváranie. Monitorovanie PCD kreslí otáčky, posuv, silu a teplotu a porovnáva ich s hranicami.
+- **Priemyselný počítač s monitorom a smartPADom** – Počítač ukladá údaje o každom zvare. Na boku visí smartPAD, ktorým sa robot programuje a ručne posúva.
+- **Čistenie, meranie a zásobník nástrojov** – Na stacionárne rameno sa lepí hliník, preto ho kefa v bielej stanici čistí. Snímač na stĺpiku kontroluje dĺžku hrotu a odhalí zlomený hrot, v stojane sú náhradné nástroje.
+- **Ručný manipulátor na vkladanie dielov** – Kĺbové rameno nadľahčí ťažký diel a obsluha ho uloží do prípravku. Dosiahne na oba stoly.
 
 </details>
 

@@ -197,6 +197,16 @@
   height: 73.3051%;
   object-fit: fill;
 }
+/* iTNC 530 (MAS MCV): pomery podľa cnc/itncLayout.js */
+.hmi-fullscreen > .hmi-live-display > .itnc-bezel {
+  --monitor-ratio: calc(4 / 3.35);
+}
+.hmi-fullscreen > .hmi-live-display > .itnc-bezel > canvas {
+  left: 8.5%;
+  top: 8.6567%;
+  width: 80%;
+  height: 71.6418%;
+}
 .hmi-fullscreen > .hmi-live-display > .rms-reference-bezel {
   --monitor-ratio: calc(4 / 3);
   width: min(calc(100cqw - 100px), calc((100cqh - 24px) * var(--monitor-ratio)));
@@ -548,4 +558,8 @@
   width: min(1120px, calc(100cqw - 8px), calc((100cqh - 26px) * 6.04 / 4.7));
   margin: 0 auto;
   align-self: start;
+}
+.hmi-fullscreen > .hmi-full-controls > .itnc-deck {
+  aspect-ratio: 4 / 3.7;
+  width: min(900px, calc(100cqw - 8px), calc((100cqh - 26px) * 4 / 3.7));
 }

@@ -41,6 +41,8 @@ import {
   BystronicArt,
   CladdingArt,
   CmmArt,
+  FswArt,
+  McvArt,
   HermleArt,
   IntegrexArt,
   LaserArt,
@@ -81,6 +83,8 @@ const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
 const NavarovackaSimulator = lazy(() => import('./machines/navarovacka'));
+const McvSimulator = lazy(() => import('./machines/mcv'));
+const KukaSimulator = lazy(() => import('./machines/kuka'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const IntegrexSimulator = lazy(() => import('./machines/integrex'));
 const AgieSimulator = lazy(() => import('./machines/agie'));
@@ -683,6 +687,25 @@ const MODERN = [
       ],
     }),
   },
+  {
+    id: 'mcv',
+    Art: McvArt,
+    Comp: McvSimulator,
+    t: () => ({
+      meta: L('5-osé zvislé centrum s kolískou', '5-axis vertical centre with trunnion'),
+      name: 'MAS MCV 1000 SPRINT 5AX',
+      model: 'KOVOSVIT MAS MCV 1000 SPRINT 5AX',
+      desc: L(
+        'Zvislé centrum C-konštrukcie: v osiach X a Y ide krížový stôl s kolískou, v osi Z vreteník. Obežné koleso súvisle v piatich osiach (M128) v jazyku Klartext, výmena nástroja dvojitým ramenom a kolízie s domčekmi kolísky.',
+        'C-frame vertical centre: the cross table with the trunnion moves in X and Y, the headstock in Z. An impeller in simultaneous five axes (M128) in conversational language, double-arm tool change and collisions with the trunnion housings.',
+      ),
+      specs: [
+        L('880 / 590 / 520 mm · stôl Ø520 mm', '880 / 590 / 520 mm · table Ø520 mm'),
+        L('A ±110°, C 360° · iTNC 530', 'A ±110°, C 360° · iTNC 530'),
+        L('18 000 ot/min · HSK-A63 · 30 miest', '18,000 rpm · HSK-A63 · 30 pockets'),
+      ],
+    }),
+  },
   // Retained, including its simulator and saved data; unavailable in the public UI.
   {
     id: 'shuangli',
@@ -830,6 +853,25 @@ const MODERN = [
         L('Diel do Ø1 000 mm · 2 500 kg', 'Part up to Ø1,000 mm · 2,500 kg'),
         L('Otvor od Ø25 mm · hĺbka 1 m', 'Bore from Ø25 mm · 1 m deep'),
         L('Horúci drôt ERNiCrMo-3 Ø1,2 mm', 'Hot wire ERNiCrMo-3 Ø1.2 mm'),
+      ],
+    }),
+  },
+  {
+    id: 'kuka',
+    Art: FswArt,
+    Comp: KukaSimulator,
+    t: () => ({
+      meta: L('Robotické trecie zváranie', 'Robotic friction stir welding'),
+      name: 'KUKA cell4_FSW',
+      model: 'KR 300 R2800-2 MT · KR C5',
+      desc: L(
+        'Zváranie hliníka bez tavenia: šesťosový robot premieša spoj rotujúcim hrotom, kým sa na druhom stole vymieňa diel. Laser nájde polohu spoja, monitorovanie PCD stráži silu, otáčky a teplotu, kontrola odhalí tunel, výronky aj neprevarený koreň.',
+        'Welding aluminium without melting: a six-axis robot stirs the joint with a rotating pin while the part on the other table is changed. A laser finds the joint, PCD monitoring watches force, speed and temperature, and the inspection reveals tunnels, flash and lack of penetration.',
+      ),
+      specs: [
+        L('Dva stoly 1 250 × 880 mm', 'Two tables 1,250 × 880 mm'),
+        L('Prítlačná sila do 10 kN', 'Axial force up to 10 kN'),
+        L('Hliník do 8 mm', 'Aluminium up to 8 mm'),
       ],
     }),
   },
@@ -1194,6 +1236,7 @@ function ModernMenu({ onOpen, onBack }) {
             <span>06 · CMM</span>
             <span>07 · {L('SÚSTRUŽENIE-FRÉZOVANIE', 'TURN-MILL')}</span>
             <span>08 · {L('NAVÁRANIE', 'CLADDING')}</span>
+            <span>09 · {L('TRECIE ZVÁRANIE', 'FRICTION STIR WELDING')}</span>
           </div>
         </div>
         <MachineGrid

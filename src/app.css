@@ -2872,6 +2872,20 @@ html[data-machine='oscarmax'] .seg button.on {
   box-shadow: 0 1px #42494d;
 }
 
+/* iTNC 530 (MAS MCV): sivý plech v tmavej skrinke; pomery strán sú v ui/workAreaWindow.css */
+.hmi-console-deck.itnc-deck {
+  border-inline: 6px solid #2b3136;
+}
+.itnc-deck .hmi-key-orange {
+  background: #e2622c;
+  color: #fff;
+}
+.hermle-screen-bezel.itnc-bezel {
+  box-shadow:
+    -5px 0 #2b3136,
+    5px 0 #2b3136;
+}
+
 html[data-mode='modern'][data-machine='shuangli'] {
   --accent: #008e96;
   --accent-soft: #123b40;
@@ -4019,4 +4033,20 @@ html[data-mode='modern'][data-machine='shuangli'] {
 }
 .clad-hmi .itx-lcd {
   color: #86f5b4;
+}
+/* KUKA HMI Advanced: 23,4" obrazovka v antracitovom ráme. */
+.fsw-hmi .itx-bezel {
+  width: min(100cqw - 40px, calc((100cqh - 60px) * 16 / 9));
+  height: auto;
+  aspect-ratio: auto;
+  padding: 12px 12px 26px;
+  background: #3c4750;
+  border: 0;
+}
+.fsw-hmi .itx-bezel b {
+  bottom: 5px;
+  color: #ff6a13;
+}
+.fsw-hmi .itx-key.on {
+  outline-color: #ff6a13;
 }

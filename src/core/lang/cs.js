@@ -47,6 +47,7 @@ export default `
 12zz3x5\tZavřít informace
 1307sk0\tZabere
 132leld\tVrtání vřetena Ø41, 6 kW
+1330ycx\tSvařování hliníku bez tavení: šestiosý robot promíchá spoj rotujícím hrotem, zatímco se na druhém stole mění díl. Laser najde polohu spoje, monitorování PCD hlídá sílu, otáčky a teplotu, kontrola odhalí tunel, výronky i neprovařený kořen.
 133mngd\tVypnout počítač
 1347f4i\tSimulátor se nepodařilo spustit
 135fpb9\totáčení pohledu
@@ -60,6 +61,7 @@ export default `
 13omnal\t14 – 160 dvojzdvihů/min (8 stupňů)
 13p2mxi\tUložený obrobek se nepodařilo načíst.
 13rkbwl\tVýkon
+13u6qz5\tTŘECÍ SVAŘOVÁNÍ
 13vyjsr\tVýsledky uživatelů ze souborů
 13x4llo\tpřepne na ruční ovládání prvků stroje
 1409hpa\tJističe a pojistky v rozvaděči
@@ -102,6 +104,7 @@ export default `
 16qx5qw\tŘezání dřeva, hliníku a oceli pásem: napnutí pásu, nastavení horního vedení, rychlost pásu podle materiálu.
 16swvbi\tTrojúhelníková síť celého stroje v jednom souboru.
 16t0irr\tZačít znovu
+16tuv81\tVertikální centrum C-konstrukce: v osách X a Y jede křížový stůl s kolébkou, v ose Z vřeteník. Oběžné kolo souvisle v pěti osách (M128) v jazyku Klartext, výměna nástroje dvojitým ramenem a kolize s domečky kolébky.
 16u5yhz\tZavřít měření výkonu
 16us7mj\tJazyk
 16y197i\tObrážení drážek pro pero a tvarových otvorů v nábojích: svislé smykadlo s kulisovým pohonem, křížový stůl s rohatkovým posuvem a dělicí otočný stůl.
@@ -181,6 +184,7 @@ export default `
 1b2y8tv\tpostup, upnutí, měřidla, údržba, poruchy
 1b4t25e\tKořenová housenka
 1b9acux\tRychloposuv 40 m/min · AMNC 3i
+1bgrmit\tRobotické třecí svařování
 1bheuhe\tpřídavek (mm)
 1bhmbp3\tMosazný drát řeže kalenou ocel v deionizované vodě: napuštění nádrže, navlečení drátu do startovacího otvoru, ISO program s korekcí drátu, hlavní a dokončovací řezy, kužel U/V, přetržení drátu, odstranění výpadku, korekce ofsetu, měření otvoru a protokol.
 1bicsne\tvypnuto
@@ -198,6 +202,7 @@ export default `
 1chsgsh\tOtáčky lze měnit jen při zastaveném vřetenu.
 1cigwbd\tObrábění
 1cilujf\tslinutý karbid
+1ck1v4n\tDva stoly 1 250 × 880 mm
 1cpm6u5\tElektroeroze a laser
 1cpy58s\tSlouží k vysvětlování stroje ostatním: na obrazovce zůstane jen stroj, velké údaje o poloze os a červený bod, kterým ukazuješ jako laserovým ukazovátkem.
 1ctarg9\tpříprava (min)
@@ -226,6 +231,7 @@ export default `
 1dyphws\tNajít hranu nebo střed dotykem
 1e0u96n\tDělicí hlava
 1e939oa\tdolní
+1ec3efx\tPřítlačná síla do 10 kN
 1egqrjj\tDoplnit olej na vedení, vyčistit filtr, odvzdušnit
 1ehk8qu\tPříprava elektrody / navlečení drátu
 1ei7jtg\tKrycí housenka
@@ -437,6 +443,7 @@ export default `
 1qj1lhr\tpískání při rozběhu
 1qod458\třádků
 1qoyw1b\tModel je připraven ke stažení.
+1qp27re\tHliník do 8 mm
 1qr5r8s\tDílna
 1quewx6\tPoloha
 1qweba5\tNastavit doraz podle výkresu a zajistit
@@ -460,6 +467,7 @@ export default `
 1rru8fv\tPopisky dílů stroje
 1rtu6p9\tNačíst DXF / body…
 1rvkqip\tPosunout výš
+1rvz8sa\t880 / 590 / 520 mm · stůl Ø520 mm
 1rxmin6\tSoustružení tyčí různých velikostí a tvarů: čtyřpolohová nožová hlava s 8 druhy nožů, jemný posuv horních saní, aretovatelný koník.
 1s2n0nt\tfz (mm/zub)
 1s3xh7g\tPrůvodce krok za krokem
@@ -607,6 +615,7 @@ export default `
 3nb2my\tUpnout materiál nakrátko do svěráku
 3qzdj6\tPoklepat
 3x4205\tZadní doraz do 1 050 mm
+3xbn6q\t18 000 ot/min · HSK-A63 · 30 míst
 3ybk3f\tSlinutý karbid
 448v09\tStřílet
 48it14\tDotyk
@@ -969,6 +978,7 @@ p1uezr\tSériová výroba
 p22umv\tstart / stop – tlačítko hlavního chodu
 p6aww3\tzadaný čas
 p8sqx8\tPopisky dílů
+pa6do2\t5osé vertikální centrum s kolébkou
 pbd3w7\tŘez do 150 mm
 pbp0d8\tMotor bručí, nerozběhne se a po chvíli vypadne jistič.
 pc0e9t\tPás 3 / 10 / 25 m/s

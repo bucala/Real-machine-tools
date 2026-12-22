@@ -102,6 +102,81 @@ export function RoedersArt() {
   );
 }
 
+// tmavý spodok, biely panel s nápisom MCV 1000, dvojdielne červené dvere s čiernym oknom, kryt zásobníka s oblúkom,
+// kryt stĺpa, dopravník triesok a pult iTNC 530 na stojane
+export function McvArt() {
+  const extra = {
+    red: ['v', '#ff4a3e', '#dd2219', '#a11610'],
+    dk: ['v', '#4b545c', '#2f363c', '#1b2024'],
+  };
+  const p = paint('mcv', extra);
+  return (
+    <Svg id="mcv" extra={extra}>
+      <Floor x={34} w={246} />
+      <path d="M118 58V12q0-3 3-3h36q3 0 3 3v46z" fill={p.w} />
+      <path d="M160 58V12l12 6v40z" fill={p.side} />
+      <path d="M123 14h.01M155 14h.01M123 48h.01M155 48h.01" stroke={K} strokeWidth="1.8" />
+      <path d="M46 58V42q0-20 26-20t26 20v16z" fill={p.w} />
+      <path d="M94 58V38q-1-11-9-14 21 0 21 20v14z" fill={p.dk} />
+      <path d="M106 34h14v24h-14z" fill={p.dk} />
+      <path d="M208 62h24v90h-24z" fill={p.dk} />
+      <path d="M212 70h15v14h-15zM212 90h15v56h-15z" stroke="#6d7882" />
+      <path d="M40 58h170v84H40z" fill={p.w} />
+      <path d="M210 58l14 7v77h-14z" fill={p.side} />
+      <path d="M44 150h178v12H44z" fill={p.k} />
+      <path d="M38 134h174v18l-6 6H44l-6-6z" fill={p.dk} />
+      <path d="M126 136v20" stroke="#6d7882" />
+      <path d="M50 158v8M202 158v8" stroke="#98a3ad" strokeWidth="3" />
+      <path d="M94 62h62v72H94z" fill={p.in} />
+      <path d="M94 62h62l-9 8h-44zM94 134l9-7h44l9 7z" fill="#dfe6eb" fillOpacity=".4" stroke="none" />
+      <path d="M112 62h28v20h-28z" fill={p.w} />
+      <Spindle p={p} x={126} y={82} s={0.85} />
+      <Trunnion p={p} x={126} y={114} s={0.8} />
+      <path d="M156 60h54v74h-54z" fill={p.red} stroke="#7a0f0a" />
+      <path d="M156 70h38q5 0 5 5v44q0 5-5 5h-26l-5-4h-7z" fill={K} />
+      <Glass p={p} x={166} y={75} w={28} h={43} r={1.5} />
+      <path d="M161 80v34" stroke={p.mv} strokeWidth="2.6" />
+      <path d="M36 58h58v76H36z" fill={p.w} />
+      <path d="M41 63h30v10H41z" fill={p.m} />
+      <path d="M46 68h20" stroke="#dd2219" strokeWidth="2.6" />
+      <g stroke="none" fontFamily="Arial, sans-serif" fontWeight="900" fontStyle="italic">
+        <text transform="translate(66 131) rotate(-90)" fontSize="22" fill="#434b52" textLength="50">
+          MCV
+        </text>
+        <text transform="translate(84 116) rotate(-90)" fontSize="13" fill="#dd2219" textLength="34">
+          1000
+        </text>
+      </g>
+      <path d="M36 58h174" stroke={K} strokeWidth="2" />
+      <Beacon x={184} y={37} />
+      <path d="m222 146 26-44h14v10l-24 42z" fill={p.dk} />
+      <path d="M250 116h20v36h-20z" fill={p.g} />
+      <path d="M254 156h.01M266 156h.01" stroke={K} strokeWidth="5" />
+      <path d="M226 158h50v7h-50z" fill={p.k} />
+      <path d="M262 126h9v34h-9z" fill={p.dk} />
+      <path d="M280 118q12 10 4 28-3 10-10 14" stroke={K} strokeWidth="4" />
+      <path d="m240 60 44-4 5 36-46 5z" fill={p.dk} />
+      <path d="m244 64 36-3.4 3.4 26-36 4z" fill={p.g} />
+      <path d="m247 67 28-2.6 2.6 19-28 3z" fill={p.lcd} stroke="none" />
+      <path d="m249 71 11-1 1.6 13-11 1.2z" fill="#10151b" stroke="none" />
+      <path d="m265 72 9-1M265.5 76l9-1M266 80l9-1" stroke="#1c3f9e" strokeWidth="1.4" />
+      <path d="m243 97 46-5 7 24-50 7z" fill={p.dk} />
+      <path d="m247 99 40-4.4 5 18-42 6z" fill={p.g} />
+      <path
+        d="m250 102 22-2.6M251 106l22-3M252 110l22-3M253 114l22-3"
+        stroke="#f4f6f7"
+        strokeWidth="2"
+        strokeDasharray="2.2 1.6"
+        strokeLinecap="butt"
+      />
+      <path d="m277 99 2.4 9" stroke="#e2622c" strokeWidth="2.6" strokeLinecap="butt" />
+      <circle cx="284" cy="109" r="2.4" fill={K} stroke="none" />
+      <circle cx="256" cy="116.5" r="2" fill="#e2303a" stroke="none" />
+      <path d="m244 126 54-7.5" stroke="#cfd7de" strokeWidth="2.6" />
+    </Svg>
+  );
+}
+
 // svetlosivé telo s nádržou, biely stĺp so žlto-modrým štítkom, medená elektróda v dielektriku, počítačový pult
 export function OscarArt() {
   const extra = {
@@ -572,6 +647,66 @@ export function CladdingArt() {
       <path d="M30 115h.01M35 115h.01M40 115h.01" stroke="#2f6fc0" strokeWidth="3" />
       <path d="M56 115h.01" stroke="#e0281e" strokeWidth="4.5" />
       <path d="M19 82v40M67 82v40" stroke="#c9d0d6" strokeWidth="2.6" />
+    </Svg>
+  );
+}
+
+// oranžový robot s hlavou FSW nad stolom, polykarbonátové oplotenie, rolovacie dvere, skriňa KR C5 a panel HMI
+export function FswArt() {
+  const extra = {
+    or: ['v', '#ff8a3c', '#f26a14', '#b04506'],
+    orh: ['h', '#ff9448', '#ee6410', '#a94105'],
+    anth: ['v', '#56616b', '#323b43', '#1a1f24'],
+    pane: ['v', '#dcecf5', '#a9c4d2', '#7f9dad'],
+  };
+  const p = paint('fsw', extra);
+  return (
+    <Svg id="fsw" extra={extra}>
+      <Floor x={14} w={294} />
+      <path d="M22 30h196v128H22z" fill={p.pane} fillOpacity=".34" stroke="none" />
+      <path d="M22 24h196v8H22z" fill={p.anth} />
+      <path d="M20 24h6v138h-6zM84 32h4v126h-4zM150 32h4v126h-4zM214 24h6v138h-6z" fill={p.anth} />
+      <path d="M22 122h196v3H22zM22 156h196v5H22z" fill={p.anth} />
+      <path d="M32 38l28 78M44 38l28 78M164 38l28 78M176 38l28 78" stroke="#fff" strokeOpacity=".35" strokeWidth="3" />
+      <path d="M96 146h42l5 14H91z" fill={p.k} />
+      <path d="M100 128h34l4 18H96z" fill={p.or} />
+      <path d="M103 112h30v17h-30z" fill={p.orh} />
+      <path d="m106 114 12-56 18 4-8 54z" fill={p.orh} />
+      <circle cx="118" cy="113" r="13" fill={p.or} />
+      <circle cx="118" cy="113" r="6.5" fill={p.k} />
+      <path d="m110 52 12-13 62 8 3 15-60 7-14-3z" fill={p.or} />
+      <path d="M104 44h16v20h-16z" fill={p.k} />
+      <circle cx="126" cy="57" r="11" fill={p.or} />
+      <circle cx="126" cy="57" r="5" fill={p.k} />
+      <path d="M118 40c18-13 46-12 62 4" stroke="#0d0f11" strokeWidth="4" />
+      <path d="M181 47h15l5 6v9l-5 6h-15z" fill={p.orh} />
+      <path d="M182 68h18v7h-18z" fill={p.k} />
+      <path d="M179 75h24v22h-24z" fill={p.m} />
+      <path d="M179 82h24M179 90h24" stroke="#3c4348" strokeWidth="1.2" />
+      <path d="M184 97h14l-2 7h-10z" fill={p.k} />
+      <path d="M187 104h8v7h-8zM189 111h4v4h-4z" fill={p.mv} />
+      <path d="M203 78h7v13h-7z" fill={p.g} />
+      <path d="m206 92 -10 23" stroke="#ff2a2a" strokeWidth="1.1" />
+      <path d="M156 116h58v5h-58z" fill={p.m} />
+      <path d="M164 113h40v4h-40z" fill={p.mv} />
+      <path d="M159 109h7v8h-7zM207 109h7v8h-7z" fill={p.anth} />
+      <path d="M152 121h66v7h-66z" fill={p.k} />
+      <path d="M160 128h50v30h-50z" fill={p.anth} />
+      <path d="M190.5 113h13" stroke="#ff9a3a" strokeWidth="2.4" />
+      <path d="M226 62h54v98h-54z" fill={p.anth} />
+      <path d="M253 64v94" stroke="#11151a" strokeWidth="1.4" />
+      <path d="M226 62h54v7h-54z" fill={p.or} />
+      <Vents x={231} y={136} w={16} n={4} />
+      <Vents x={259} y={136} w={16} n={4} />
+      <circle cx="243" cy="92" r="6" fill="#f2c200" />
+      <path d="M243 88v8" stroke="#c4161c" strokeWidth="3" />
+      <Beacon x={206} y={6} />
+      <path d="M288 104h5v58h-5z" fill={p.k} />
+      <path d="M280 160h22v4h-22z" fill={p.anth} />
+      <path d="M268 78h42v32h-42z" fill={p.k} />
+      <Screen p={p} x={271} y={81} w={36} h={22} bar="#596066" />
+      <path d="M274 106.500h.01M280 106.500h.01M286 106.500h.01" stroke="#7fb6ff" strokeWidth="3" />
+      <path d="M302 106.500h.01" stroke="#e0281e" strokeWidth="4.500" />
     </Svg>
   );
 }

@@ -8,6 +8,28 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Nový moderný stroj – **5-osé centrum MAS MCV 1000 SPRINT 5AX** (`#mcv`):
+
+- **Model podľa dodaného katalógu:** liatinová C-konštrukcia, krížový stôl s kolískou TTC (Ø520 mm), vreteník HSK-A63,
+  dvojdielne červené dvere, zásobník 30 miest s dvojitým ramenom, dopravník triesok a pult na stojane.
+- **Skutočná kinematika:** v osiach X a Y ide stôl, vreteno len v osi Z. Pri výmene sa miesto zásobníka sklopí, rameno chytí oba
+  nástroje, vytiahne ich a otočí o 180°; pohľad na zásobník kryty skryje.
+- **Obežné koleso súvisle v piatich osiach** (M128) v jazyku Klartext je predvolený program; ostatné ukážky, editor, CAM,
+  meranie a export fungujú ako na Hermle.
+- **Kolízie s domčekmi kolísky** vrátane ukážky, v ktorej chýba zdvih vretena pred presunom stola.
+- HMI iTNC 530: displej so softvérovými klávesmi a pult s klávesnicou podľa stroja aj cez celé okno. Test `mcv`.
+
+Nový moderný stroj – **robotická bunka KUKA cell4_FSW** (`#kuka`) na trecie zváranie s premiešaním:
+
+- **Model podľa dodaných obrázkov:** šesťosový robot KR 300 R2800-2 MT s hlavou FSW, dva stoly s prípravkami, rolovacie
+  dvere, polykarbonátové oplotenie, KR C5 triplecab, konzola s IPC a smartPADom, čistiaca stanica a manipulátor.
+- **Skutočný postup:** laser nájde spoj, hrot sa vnorí, chvíľu stojí, zvára a vytiahne sa. Na druhom stole sa zatiaľ dá
+  vymeniť diel; dvere stola, na ktorom sa zvára, sú zamknuté.
+- **Parametre menia výsledok:** otáčky, rýchlosť, sila, náklon, výdrž, dĺžka hrotu a druh ramena určia teplotu, pevnosť,
+  tesnosť a chyby. Hrot sa dá aj zlomiť. Teplotná mapa, mapa chýb a protokol na stiahnutie.
+- HMI Advanced s obrazovkami PCD (skutočné hodnoty, osciloskop, hranice, diely, hlásenia, nastavenia), tri úlohy, ukážka
+  kolízie, ručný posuv robota. Testy `fsw`, `fswModel`.
+
 Nový moderný stroj – **navarovačka Fronius Compact Cladding Cell** (`#navarovacka`):
 
 - **Model podľa dodaných fotografií:** plošina, otočný stôl, stĺp s mechmi, výložník, horák s metrovou trubkou, odsávacie

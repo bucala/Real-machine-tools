@@ -115,6 +115,7 @@ for (const route of MACHINES.filter(
     ![
       'hermle',
       'roeders',
+      'mcv',
       'shuangli',
       'oscarmax',
       'bystronic',
@@ -123,6 +124,7 @@ for (const route of MACHINES.filter(
       'integrex',
       'agie',
       'navarovacka',
+      'kuka',
     ].includes(m),
 )) {
   const { page, ctx, problems } = await open(route, { debug: true });

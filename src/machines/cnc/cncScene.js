@@ -1,6 +1,6 @@
 import { dressMachine } from '../precision/cladding';
 import { frameStep } from '../../core/util';
-import { cncHmiHit, cncHmiKey, drawCncScreen } from './cncScreen';
+import { CNC_SCREENS, cncHmiHit, cncHmiKey, drawCncScreen } from './cncScreen';
 import { workAreaFeed } from '../../core/workAreaFeed';
 import * as THREE from 'three';
 import { L } from '../../core/i18n';
@@ -25,7 +25,7 @@ import { createStock } from './voxel';
 import { createStockMesh } from './stockMesh';
 import { createCabinLighting } from './cabinLighting';
 import { optimizeMachine } from '../../core/sceneOptimize';
-import { validateRxuTool } from '../precision/profiles';
+import { validateTool } from '../precision/profiles';
 
 // mierka scény 1 = 100 mm. Scéna: x = X stroja, y hore, z = −Y stroja (k obsluhe). Otočný bod (os A ∩ os C) je
 // v (0, PY, 0); plocha stola pri A = 0 je 100 mm pod ním (výška nakladania 950 mm).
@@ -33,7 +33,7 @@ const U = 0.01;
 const FIX = { r: 35, h: 50 }; // nulový upínací systém pod polotovarom
 const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 
-// Stavba a beh 3D scény CNC centra (Hermle, Röders): model stroja, polotovar, vykonávanie programu, ovládače,
+// Stavba a beh 3D scény CNC centra (Hermle, Röders, MAS): model stroja, polotovar, vykonávanie programu, ovládače,
 // pohľady a hlavná slučka. Volá ju CncCore v useEffect; vracia funkciu na uvoľnenie scény.
 export function createCncScene({
   mount,
@@ -117,8 +117,8 @@ export function createCncScene({
 
   // Scene dimensions follow each catalogue; the CNC pose remains in real millimetres.
   const K = MC.K,
-    PY = rxu ? 14 : 9.5 + MC.hA * U,
-    bodyHalf = rxu ? 12 : cabinHalfWidth(MC);
+    PY = MC.pivotY ?? (rxu ? 14 : 9.5 + MC.hA * U),
+    bodyHalf = rxu || MC.pivotY ? 12 : cabinHalfWidth(MC);
   let scr = null;
   const geometry = createModel({ root, G, M, tex, MC, PY });
   dressMachine(rxu ? 'roeders' : MC.id, root, G);
@@ -161,7 +161,7 @@ export function createCncScene({
     maxA = 0,
     msg = null;
   // živý dotykový displej (cnc/cncScreen.js): záložky, rýchlosť simulácie a korekcia posuvu na displeji
-  const scrKind = rxu ? 'rms' : 'tnc';
+  const scrKind = MC.screen ?? (rxu ? 'rms' : 'tnc');
   let live = {},
     hist = [],
     histT = -Infinity,
@@ -185,6 +185,7 @@ export function createCncScene({
     load: live.load ?? 0,
     t: live.t ?? 0,
     removed: live.removed ?? 0,
+    cool: !!live.cool,
     maxLoad,
     line: live.line ?? 0,
     running: !!c.running,
@@ -201,7 +202,9 @@ export function createCncScene({
     ro: c.ro,
     single: c.single,
   });
-  const screen = tex(rxu ? 1024 : 640, rxu ? 768 : 460, (g, w, h) => drawCncScreen(g, w, h, scrKind, scrState(), c));
+  const screen = tex(CNC_SCREENS[scrKind].w, CNC_SCREENS[scrKind].h, (g, w, h) =>
+    drawCncScreen(g, w, h, scrKind, scrState(), c),
+  );
   sm.material.map = screen.tx;
   sm.material.needsUpdate = true;
   apiRef.current.getHmiCanvas = () => screen.tx.image;
@@ -210,7 +213,7 @@ export function createCncScene({
     scale: K,
     halfWidth: bodyHalf,
     emitter: M.lamp,
-    workHeight: rxu ? 13.4 : 9.5 * K,
+    workHeight: rxu || MC.pivotY ? 13.4 : 9.5 * K,
     ...geometry.lighting,
   });
   Object.values(M).forEach(lighting.registerMaterial);
@@ -272,7 +275,7 @@ export function createCncScene({
     applyChunks(stock.takeDirty());
   };
   const load = (txt, tls) => {
-    if (rxu) tls.forEach(validateRxuTool);
+    tls.forEach((t) => validateTool(MC.id, t));
     loadedText = txt;
     loadedTools = tls;
     toolsNow = tls;
@@ -827,6 +830,7 @@ export function createCncScene({
     if (!wi.toggle()) msg = L('Počkaj na dokončenie pohybu obrobku.', 'Wait until the workpiece movement finishes.');
   };
   apiRef.current.view = (n) => {
+    geometry.onView?.(n);
     if (!c.unclamped) insp.goView(n, false);
   };
   insp.goView('celok', true);
@@ -1054,8 +1058,8 @@ export function createCncScene({
           0.7,
           8,
         );
-    chips.update(dt, () => 7.25);
-    drops.update(dt, () => 7.25);
+    chips.update(dt, () => geometry.chipFloor ?? 7.25);
+    drops.update(dt, () => geometry.chipFloor ?? 7.25);
     snd.update({
       motor: spinOn ? Math.min(1, S.spin / MC.smax) : 0,
       cut: S && S.cutting && c.running ? Math.min(1, 0.3 + (S.load || 0)) : 0,

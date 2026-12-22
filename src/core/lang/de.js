@@ -47,6 +47,7 @@ export default `
 12zz3x5\tInformation schließen
 1307sk0\tSie braucht
 132leld\tSpindelbohrung Ø41, 6 kW
+1330ycx\tAluminium schweißen, ohne es zu schmelzen: Ein Sechsachsroboter verrührt die Fuge mit einem rotierenden Stift, während auf dem anderen Tisch das Teil gewechselt wird. Ein Laser findet die Fuge, die PCD-Überwachung prüft Kraft, Drehzahl und Temperatur, die Kontrolle zeigt Tunnel, Grat und ungenügende Durchschweißung.
 133mngd\tHerunterfahren
 1347f4i\tDer Simulator konnte nicht gestartet werden
 135fpb9\tAnsicht drehen
@@ -60,6 +61,7 @@ export default `
 13omnal\t14 – 160 Doppelhübe/min (8 Stufen)
 13p2mxi\tDas gespeicherte Werkstück konnte nicht geladen werden.
 13rkbwl\tLeistung
+13u6qz5\tRÜHRREIBSCHWEISSEN
 13vyjsr\tErgebnisse der Benutzer aus Dateien
 13x4llo\tschaltet auf Handbedienung der Maschinenelemente
 1409hpa\tLeitungsschutzschalter und Sicherungen im Schaltschrank
@@ -102,6 +104,7 @@ export default `
 16qx5qw\tSägen von Holz, Aluminium und Stahl mit dem Band: Bandspannung, Einstellung der oberen Führung, Bandgeschwindigkeit nach Werkstoff.
 16swvbi\tEin Dreiecksnetz der gesamten Maschine in einer Datei.
 16t0irr\tNeu beginnen
+16tuv81\tVertikalzentrum in C-Bauweise: In X und Y fährt der Kreuztisch mit der Schwenkbrücke, in Z der Spindelkopf. Laufrad in fünf Achsen simultan (M128) im Klartext, Werkzeugwechsel mit Doppelarm und Kollisionen mit den Gehäusen der Schwenkbrücke.
 16u5yhz\tLeistungsmessung schließen
 16us7mj\tSprache
 16y197i\tStoßen von Passfedernuten und Formbohrungen in Naben: senkrechter Stößel mit Kurbelschwinge, Kreuztisch mit Klinkenvorschub und Teil-Rundtisch.
@@ -181,6 +184,7 @@ export default `
 1b2y8tv\tArbeitsplan, Spannen, Messmittel, Wartung, Störungen
 1b4t25e\tWurzellage
 1b9acux\tEilgang 40 m/min · AMNC 3i
+1bgrmit\tRoboter-Rührreibschweißen
 1bheuhe\tAufmaß (mm)
 1bhmbp3\tMessingdraht schneidet gehärteten Stahl in deionisiertem Wasser: Befüllen der Wanne, Einfädeln in die Startbohrung, ISO-Programm mit Drahtkorrektur, Haupt- und Nachschnitte, Konus U/V, Drahtriss, Entfernen des Butzens, Offsetkorrektur, Messung der Öffnung und Protokoll.
 1bicsne\taus
@@ -198,6 +202,7 @@ export default `
 1chsgsh\tDrehzahlen lassen sich nur bei stehender Spindel ändern.
 1cigwbd\tBearbeitung
 1cilujf\tHartmetall
+1ck1v4n\tZwei Tische 1.250 × 880 mm
 1cpm6u5\tErodieren und Laser
 1cpy58s\tZum Erklären der Maschine: Auf dem Bildschirm bleiben nur die Maschine, große Achsanzeigen und ein roter Punkt, mit dem du wie mit einem Laserpointer zeigst.
 1ctarg9\tRüsten (min)
@@ -226,6 +231,7 @@ export default `
 1dyphws\tKante oder Mitte durch Antasten finden
 1e0u96n\tTeilkopf
 1e939oa\tunteres
+1ec3efx\tAxialkraft bis 10 kN
 1egqrjj\tGleitbahnöl auffüllen, Filter reinigen, entlüften
 1ehk8qu\tElektrode vorbereiten / Draht einfädeln
 1ei7jtg\tDecklage
@@ -437,6 +443,7 @@ export default `
 1qj1lhr\tQuietschen beim Anlauf
 1qod458\tZeilen
 1qoyw1b\tDas Modell ist zum Herunterladen bereit.
+1qp27re\tAluminium bis 8 mm
 1qr5r8s\tWerkstatt
 1quewx6\tPosition
 1qweba5\tAnschlag nach Zeichnung einstellen und klemmen
@@ -460,6 +467,7 @@ export default `
 1rru8fv\tBeschriftung der Maschinenteile
 1rtu6p9\tDXF / Punkte laden…
 1rvkqip\tNach oben
+1rvz8sa\t880 / 590 / 520 mm · Tisch Ø520 mm
 1rxmin6\tDrehen von Stangen verschiedener Größen und Formen: Vierfach-Stahlhalter mit 8 Werkzeugarten, Feinvorschub des Oberschlittens, klemmbarer Reitstock.
 1s2n0nt\tfz (mm/Zahn)
 1s3xh7g\tSchritt-für-Schritt-Anleitung
@@ -607,6 +615,7 @@ export default `
 3nb2my\tMaterial kurz im Schraubstock spannen
 3qzdj6\tKlopfen
 3x4205\tHinteranschlag bis 1.050 mm
+3xbn6q\t18 000 U/min · HSK-A63 · 30 Plätze
 3ybk3f\tHartmetall
 448v09\tFeuern
 48it14\tTouch
@@ -969,6 +978,7 @@ p1uezr\tSerienfertigung
 p22umv\tStart / Stopp – Taste Hauptantrieb
 p6aww3\tvorgegebene Zeit
 p8sqx8\tTeilebeschriftung
+pa6do2\t5-Achs-Vertikalzentrum mit Schwenkbrücke
 pbd3w7\tSchnitt bis 150 mm
 pbp0d8\tDer Motor brummt, läuft nicht an und nach einer Weile löst der Schutzschalter aus.
 pc0e9t\tBand 3 / 10 / 25 m/s

@@ -14,7 +14,7 @@
 ![PWA offline](https://img.shields.io/badge/PWA-offline-5a0fc8?logo=pwa&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**SK / CS / EN / DE / HU** · počítač aj dotykové zariadenia · 37 strojov v 7 kategóriách
+**SK / CS / EN / DE / HU** · počítač aj dotykové zariadenia · 39 strojov v 7 kategóriách
 
 <img src="docs/img/machines/menu.jpg" alt="Výber strojov v aplikácii" width="860">
 
@@ -80,8 +80,8 @@ Kliknutím na kategóriu otvoríš [dokumentáciu strojov](docs/machines/README.
 <tr>
 <td colspan="3" valign="top">
 <a href="docs/machines/README.md#moderne"><img src="docs/img/machines/menu-moderne.jpg" alt="Moderné CNC stroje" width="100%"></a>
-<b><a href="docs/machines/README.md#moderne">🚀 Moderné CNC stroje</a></b> · 9 strojov<br>
-<sub>Hermle C 32 U / C 42 U a Röders RXU 1001 (5-osé CNC, ISO a Heidenhain), MAZAK INTEGREX e-500H-S (sústružnícko-frézovací stroj s dvoma vretenami), OSCARMAX EX 500 (hĺbiaca elektroerózia), Agie Charmilles CUT F 600 (drôtová elektroerózia), Amada BREVIS 1212 AJ (vláknový laser), ZEISS PRISMO 7/9/5 (súradnicový merací stroj), Bystronic Xpert Pro 320 (CNC ohraňovací lis) a Fronius Compact Cladding Cell (navarovačka TIG) – živé HMI, pracovný priestor a split-screen.</sub>
+<b><a href="docs/machines/README.md#moderne">🚀 Moderné CNC stroje</a></b> · 11 strojov<br>
+<sub>Hermle C 32 U / C 42 U, Röders RXU 1001 a MAS MCV 1000 SPRINT 5AX (5-osé CNC, ISO a Heidenhain), MAZAK INTEGREX e-500H-S (sústružnícko-frézovací stroj s dvoma vretenami), OSCARMAX EX 500 (hĺbiaca elektroerózia), Agie Charmilles CUT F 600 (drôtová elektroerózia), Amada BREVIS 1212 AJ (vláknový laser), ZEISS PRISMO 7/9/5 (súradnicový merací stroj), Bystronic Xpert Pro 320 (CNC ohraňovací lis), Fronius Compact Cladding Cell (navarovačka TIG) a KUKA cell4_FSW (robotické trecie zváranie) – živé HMI, pracovný priestor a split-screen.</sub>
 </td>
 </tr>
 </table>
@@ -133,7 +133,7 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 
 | Stroj | HMI a proces |
 | --- | --- |
-| Hermle, Röders | NC editor (ISO/Fanuc, Heidenhain Klartext), 3+2 a 5-osé pohyby, voxelový úber, nástroje, kolízie. Jednoduchý CAM priamo v paneli (DXF alebo body → ISO program); výmena dát s CAM: [PowerMill](docs/cam/powermill-exchange.md). |
+| Hermle, Röders, MAS MCV | NC editor (ISO/Fanuc, Heidenhain Klartext), 3+2 a 5-osé pohyby, voxelový úber, nástroje, kolízie. Jednoduchý CAM priamo v paneli (DXF alebo body → ISO program); výmena dát s CAM: [PowerMill](docs/cam/powermill-exchange.md). |
 | OSCARMAX EX 500 | Hĺbenie Cu a grafitovými elektródami, operácie alebo G-kód, výplach, iskrenie, hrubovanie E1 a dokončenie E2. |
 | Agie Charmilles CUT F 600 | AC CUT HMI na výšku: ISO program s kompenzáciou drôtu, rezy E1 – E4, kužeľ U/V, nádrž, navliekanie iWire, dráha drôtu s reznou škárou, korekcia offsetu; replika tlačidiel. |
 | Amada BREVIS 1212 AJ | Dotykové AMNC 3i (PROGRAM, CONDITION, MANUAL, SETUP, MAINT), rezné podmienky, rezacia paleta, kaskádové dvere a pedál. |
@@ -141,6 +141,8 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 | ZEISS PRISMO 7/9/5 | CALYPSO: referencovanie, kalibrácia piatich snímačov na guli (priame Ø1,5 / Ø3 / Ø8, zalomený 90°, hviezdica) s výmenou v zásobníku, vyrovnanie, CNC merací plán vzorovej ložiskovej skrine, znaky s tolerančnými pásmi a protokol; meracie pracovisko s počítačom a replika panelu s joystickmi. |
 | Bystronic Xpert Pro | Záložky Diel, Nástroje, Ohýbanie, Stroj, Diagnostika; sila, odpruženie, program krabičky s otáčaním plechu. |
 | Fronius Compact Cladding Cell | HMI-T21: rez dielom X-Ray View, skutočné hodnoty, parametre návaru a záznam; naváranie zliatiny 625 horúcim drôtom v otvore alebo na čele, predohrev a medzivrstvová teplota, hrúbka, zriedenie, obsah Fe a chyby návaru, protokol; ovládač HMI-RC. |
+| MAS MCV 1000 SPRINT 5AX | iTNC 530 s klávesnicou podľa stroja a softvérovými klávesmi; obežné koleso súvisle v piatich osiach (M128, Klartext), pohyb stola v X/Y a vreteníka v Z, výmena nástroja dvojitým ramenom, kolízie s domčekmi kolísky. |
+| KUKA cell4_FSW | HMI Advanced s monitorovaním PCD: skutočné hodnoty, osciloskop, strážené hranice, diely na dvoch stoloch, hlásenia; trecie zváranie hliníka robotom KR 300 R2800-2 MT, laserové hľadanie spoja, pevnosť, tesnosť a chyby zvaru, protokol. |
 
 </details>
 
@@ -167,7 +169,7 @@ CAD rozmery sú v milimetroch; STEP je plošková geometria bez parametrickej hi
 | 📘 [**Dokumentácia strojov**](docs/machines/README.md) | Všetky stroje s obrázkami, parametrami, opisom a zoznamom častí. |
 | 📐 [Podklady presných modelov](docs/precision-machines.md) | Rozmery, fotografie, rekonštrukcie a obmedzenia moderných strojov. |
 | 🛠️ [Dielňa](docs/dielna.md) | Úlohy, skúška, meranie, diagnostika, CAM, výrobná linka, súbory úloh a výsledkov, jazyky. |
-| 🔁 [Výmena dát s PowerMill](docs/cam/powermill-exchange.md) | Postup CAM → NC program pre Hermle a Röders. |
+| 🔁 [Výmena dát s PowerMill](docs/cam/powermill-exchange.md) | Postup CAM → NC program pre Hermle, Röders a MAS MCV. |
 | 📝 [História zmien](CHANGELOG.md) | Zmeny po dňoch. |
 | 🔍 Audity | [Aplikácia](docs/AUDIT.md) · [Moderné stroje (11/2026)](docs/AUDIT-2026-11.md) · [Klasické stroje (11/2026)](docs/AUDIT-2026-11-klasicke-stroje.md) · [Upratanie kódu (12/2026)](docs/AUDIT-2026-12-upratanie.md) |
 
@@ -257,7 +259,7 @@ Len vybrané stroje: `npm run docs:images -- sustruh hermle`. Potrebný je nain�
 | [`src/core/`](src/core) | Scéna, kamera, fyzické ovládanie, prehliadka obrobku, zvuk, exporty, živý pracovný pohľad. Vzhľad scény: okolie a podlaha (`surroundings.js`), štruktúra povrchov (`surface.js`), zrazené hrany (`bevel.js`), iskry a dym (`particles.js`). |
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
-| [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic, navarovačka Fronius a ich procesy; detailné PBR modely PRISMO, INTEGREX, Agie a navarovačky (`prismoModel.js`, `integrexModel.js`, `agieModel.js`, `cladModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
+| [`src/machines/precision/`](src/machines/precision) | Röders, MAS MCV, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic, navarovačka Fronius, bunka KUKA a ich procesy; detailné PBR modely PRISMO, INTEGREX, Agie, navarovačky a bunky KUKA (`prismoModel.js`, `integrexModel.js`, `agieModel.js`, `cladModel.js`, `fswModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
 | [`scripts/docs-images.mjs`](scripts/docs-images.mjs) | Snímky strojov a menu do dokumentácie (`npm run docs:images`). |
 | [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
@@ -285,4 +287,4 @@ npm run deploy
 
 ## ™️ Ochranné známky
 
-Názvy, logá a označenia strojov (Hermle, Röders, OSCARMAX, Agie Charmilles, Amada, Mazak, MAZATROL, INTEGREX, ZEISS, CALYPSO, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.
+Názvy, logá a označenia strojov (Hermle, Röders, KOVOSVIT MAS, OSCARMAX, Agie Charmilles, Amada, Mazak, MAZATROL, INTEGREX, ZEISS, CALYPSO, Bystronic, ShuangliCNC, Heidenhain, Siemens, Fronius, TOS, Šmeral, Pilous a ďalšie) sú ochranné známky ich vlastníkov a slúžia len na identifikáciu predlohy. Projekt nie je spojený s výrobcami ani nimi podporovaný. 3D modely sú výučbové rekonštrukcie podľa verejných katalógov a fotografií. Licencia [MIT](LICENSE) sa vzťahuje len na zdrojový kód projektu.
