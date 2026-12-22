@@ -25,7 +25,7 @@ import { createControls } from '../core/controls';
 import { createWorkInspect } from '../core/workInspect';
 import { createSound } from '../core/sound';
 import { exportStl } from '../core/export';
-import { exportStep } from '../core/step';
+import { exportStep, exportStockStep } from '../core/step';
 import { SectionInfo } from '../ui/sectionInfo';
 import { StepDownloadButton } from '../ui/tools';
 import { DeepDrillHmi, drawDeepHmi } from '../ui/deepDrillHmi';
@@ -269,7 +269,7 @@ export default function ShuangliSimulator({ onBack }) {
     apiRef.current.exportStep = async () => {
       if (process.S.run) throw new Error(L('Najprv zastav cyklus.', 'Stop the cycle first.'));
       flush();
-      return exportStep(stockG);
+      return exportStockStep(stock) || exportStep(stockG);
     };
     const v = (x, y, z) => new THREE.Vector3(x, y, z);
     const views = {

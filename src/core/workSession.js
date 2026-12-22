@@ -1,5 +1,5 @@
 // Rozpracovaná práca na moderných strojoch (program, nastavenie, obrábaný obrobok) v IndexedDB tohto prehliadača.
-// IndexedDB a nie localStorage: voxelový obrobok má stovky kB až jednotky MB (Int8Array sa uloží priamo).
+// IndexedDB a nie localStorage: voxelový obrobok má stovky kB až jednotky MB (typované polia sa uložia priamo).
 // Bez IndexedDB (súkromné okno, zakázané úložisko) sa nič neuloží a aplikácia funguje ďalej.
 const DB = 'rmt-work',
   STORE = 'sessions',
@@ -45,5 +45,17 @@ export const loadWork = async (machine) => {
 };
 export const clearWork = (machine) => run('readwrite', (s) => s.delete(machine));
 
-// súhrn obrobku do uloženia: vzdialenostné pole, odobraný objem a podpis rozmerov
-export const stockSnapshot = (stock, sig) => stock && { sig, field: stock.field.slice(), removed: stock.removed() };
+// súhrn obrobku do uloženia: vzdialenostné pole, presné priesečníky povrchu, odobraný objem a podpis rozmerov
+const bareSnapshot = (stock) => {
+  const b = stock.bare();
+  return b && { ...b, edges: [...b.edges].map(([id, arr]) => [id, arr.slice()]) };
+};
+export const stockSnapshot = (stock, sig) =>
+  stock && {
+    sig,
+    field: stock.field.slice(),
+    edges: [...stock.edges].map(([id, arr]) => [id, arr.slice()]),
+    bare: bareSnapshot(stock),
+    threads: stock.threads.map((t) => ({ ...t })),
+    removed: stock.removed(),
+  };

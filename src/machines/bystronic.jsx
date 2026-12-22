@@ -19,6 +19,7 @@ import {
 } from '../ui/common';
 import { workAreaFeed } from '../core/workAreaFeed';
 import { useEffect, useRef, useState } from 'react';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
 import { L } from '../core/i18n';
 import { createStage } from '../core/stage';
@@ -339,6 +340,7 @@ export default function BystronicSimulator({ onBack, params }) {
       return { tx, redraw };
     };
     const model = createBystronicModel({ root, G, M, tex });
+    dressMachine('bystronic', root, G);
     let t = 0,
       last = performance.now(),
       lastTele = 0,

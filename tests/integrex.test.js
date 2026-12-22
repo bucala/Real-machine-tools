@@ -126,6 +126,42 @@ describe('INTEGREX – alarmy kolízií a technológie', () => {
   });
 });
 
+describe('INTEGREX – hlava a držiak proti obrobku', () => {
+  it('vzorový hriadeľ sa odvŕta s predĺženým držiakom bez kolízie, s krátkym by hlava narazila', () => {
+    const p = prog('hriadel'),
+      text = p.text().replace('T07 M6', 'T08 M6'),
+      m = createIntegrex();
+    m.S.power = true;
+    m.newPart(p.blank);
+    m.load({ id: 'x', text });
+    runToEnd(m);
+    expect(m.S.alarm).toBe('headpart');
+    expect(m.S.crash.at).toHaveLength(3);
+  });
+  it('ukážka O3000 skončí nárazom držiaka; po oprave na T07 vyvŕta 8 dier', () => {
+    const m = machine('kolizia');
+    runToEnd(m);
+    expect(m.S.alarm).toBe('headpart');
+    expect(m.S.crash.code).toBe('headpart');
+    const p = prog('kolizia');
+    m.reset();
+    expect(m.S.crash).toBe(null);
+    m.newPart(p.blank);
+    m.load({ id: p.id, text: p.text().replace('T08 M6', 'T07 M6') });
+    expect(runToEnd(m)).toBe('done');
+    expect(measurePart(m.S).axial).toBe(8);
+  });
+  it('hlava priveľmi blízko skľučovadla', () => {
+    const m = createIntegrex();
+    m.S.power = true;
+    m.newPart('cap');
+    m.load({ id: 'x', text: 'M901\nG54\nT01 M6\nG0 B0.\nG0 B180.\nG0 X600. Z300.\nG0 X200.\nG0 Z100.\nM30\n' });
+    m.run();
+    for (let i = 0; i < 4000 && m.S.phase === 'run'; i++) m.advance(0.1);
+    expect(['headchuck', 'headpart']).toContain(m.S.alarm);
+  });
+});
+
 describe('INTEGREX – čap', () => {
   it('program O2000 zarovná čelo a obrobí Ø60', () => {
     const m = machine('cap');

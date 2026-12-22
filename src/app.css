@@ -198,7 +198,8 @@ body {
 .btn:hover {
   border-color: var(--accent);
 }
-.btn.active {
+.btn.active,
+.btn.on {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
@@ -1651,7 +1652,7 @@ html[data-mode='modern-menu'] {
   border-radius: 3px;
   outline: none;
 }
-.prismo-bezel b {
+.prismo-bezel > b {
   position: absolute;
   left: 50%;
   bottom: 3px;
@@ -1765,7 +1766,7 @@ html[data-mode='modern-menu'] {
     grid-row: 1;
   }
 }
-/* MAZAK INTEGREX: displej SmoothAi na výšku a ovládacie tlačidlá vpravo; pri split-screen pod sebou. */
+/* Agie: displej na výšku a ovládacie tlačidlá vpravo; pri split-screen pod sebou. */
 .hmi-fullscreen.itx-hmi:not(.work-split) {
   grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
   grid-template-rows: 48px minmax(0, 1fr);
@@ -1881,6 +1882,30 @@ html[data-mode='modern-menu'] {
   font: 13px monospace;
   color: #d5dade;
 }
+.cmm-styli {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cmm-styli .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.cmm-styli svg {
+  flex: none;
+}
+.cmm-styli small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
+}
 .prismo-estop.itx-estop {
   position: static;
   align-self: center;
@@ -1901,6 +1926,216 @@ html[data-mode='modern-menu'] {
   .itx-console {
     border-left: 0;
     max-height: 42dvh;
+  }
+}
+/* MAZATROL SmoothAi (INTEGREX): monitor, dotyková obrazovka a klávesnica ako na skutočnom paneli. */
+.hmi-fullscreen.sai-hmi:not(.work-split) {
+  --side: min(43vw, calc((100dvh - 48px - 34px) / 1.43));
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template-rows: 48px minmax(0, 62fr) minmax(0, 78fr);
+  background: radial-gradient(circle at 40% 45%, #4a4750, #15151a 75%);
+}
+.hmi-fullscreen.sai-hmi:not(.work-split) > .hmi-full-toolbar {
+  grid-column: 1 / -1;
+}
+.sai-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 12px;
+  container-type: size;
+}
+.sai-hmi:not(.work-split) > .main {
+  grid-area: 2 / 1 / 4 / 2;
+}
+.sai-hmi:not(.work-split) > .mon {
+  grid-area: 2 / 2;
+  align-items: flex-end;
+}
+.sai-hmi:not(.work-split) > .keys {
+  grid-area: 3 / 2;
+  align-items: flex-start;
+}
+.sai-unit {
+  position: relative;
+  box-sizing: content-box;
+  flex: none;
+  width: min(100cqw - 24px, 100cqh * 100 / var(--h));
+  aspect-ratio: 100 / var(--h);
+  background: #0c0b0c;
+  box-shadow: 0 12px 34px #000a;
+}
+/* ryhované hliníkové bočnice */
+.sai-unit::before,
+.sai-unit::after {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 12px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #7f868c, #f1f3f4 22%, #a4abb1 40%, #dfe3e6 48%, #8d949a 62%, #cfd4d8 74%, #6b7278);
+}
+.sai-unit::after {
+  inset: 0 auto 0 100%;
+  border-radius: 0 6px 6px 0;
+}
+.sai-unit canvas.sai-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sai-unit > * {
+  position: absolute;
+  padding: 0;
+  border: 0;
+}
+.sai-unit canvas.hmi-touch-screen {
+  outline: none;
+  box-shadow: 0 0 0 2px #000;
+}
+.sai-unit canvas.hmi-touch-screen:focus-visible,
+.sai-unit button:focus-visible,
+.sai-unit [role='slider']:focus-visible {
+  outline: 2px solid #ffb703;
+  outline-offset: 2px;
+}
+.sai-lamp {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff, var(--lamp, #b9c0c6) 58%, #6b7278 74%, #1b1d20 76%);
+}
+button.sai-lamp,
+.sai-touch,
+.sai-estop,
+.sai-dial.feed {
+  cursor: pointer;
+}
+.sai-lamp.white {
+  --lamp: #e4e9ee;
+}
+.sai-lamp.white.on {
+  --lamp: #35d45f;
+  box-shadow: 0 0 14px #35d45f;
+}
+.sai-lamp.blue {
+  --lamp: #8fa5ff;
+}
+.sai-lamp.blue.on {
+  --lamp: #4f78ff;
+  box-shadow: 0 0 14px #6d8cff;
+}
+.sai-lamp.yellow {
+  --lamp: #7a5f10;
+}
+.sai-lamp.yellow.on {
+  --lamp: #ffd21c;
+  box-shadow: 0 0 12px #ffd21c99;
+}
+.sai-lamp.dark {
+  background: radial-gradient(circle at 38% 32%, #6d747b, #25282c 58%, #8f979e 70%, #1b1d20 76%);
+}
+.sai-lamp.dark.on {
+  box-shadow: 0 0 0 2px #e8501b;
+}
+button.sai-lamp:active,
+.sai-touch:active {
+  transform: scale(0.93);
+}
+.sai-touch {
+  border-radius: 18%;
+  background: none;
+}
+.sai-touch:hover {
+  background: #ffffff33;
+}
+.sai-estop {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 38%, #ffb3a8, transparent 26%),
+    radial-gradient(circle, #e0231c 40%, #9d0f0c 55%, #5d4600 57%, transparent 60%),
+    radial-gradient(circle, #ffd21c 66%, #a88400 71%);
+  box-shadow: 0 4px 8px #000a;
+}
+.sai-estop.on {
+  background:
+    radial-gradient(circle, #b81a14 36%, #7d0b08 50%, #5d4600 52%, transparent 55%),
+    radial-gradient(circle, #ffd21c 66%, #a88400 71%);
+}
+.sai-dial {
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 34%, #4d5258, #17191b 62%, #33373b 70%, #0c0d0e);
+  box-shadow: 0 3px 7px #000b;
+  transform: rotate(var(--a));
+}
+.sai-dial::before {
+  content: '';
+  position: absolute;
+  inset: 6% 40%;
+  border-radius: 30% 30% 20% 20%;
+  background: linear-gradient(90deg, #0d0e0f, #3c4145 45%, #0d0e0f);
+}
+.sai-dial::after {
+  content: '';
+  position: absolute;
+  inset: 7% 46.5% 60%;
+  background: #f2f4f6;
+}
+.sai-dial.feed::after {
+  background: #ff5a1f;
+}
+.sai-ovr {
+  transform: translate(-50%, -50%);
+  color: #ffd2b8;
+  font: 700 clamp(9px, 1.3cqw, 13px) monospace;
+}
+.sai-wheel {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 38%, #0c0d0e 7%, transparent 8%),
+    radial-gradient(circle at 40% 34%, #595f65, #1b1d20 58%, transparent 60%),
+    repeating-conic-gradient(#3e4348 0 4deg, #1a1c1e 4deg 8deg);
+  box-shadow: 0 4px 10px #000c;
+}
+.sai-key {
+  border-radius: 50%;
+  background:
+    linear-gradient(#e9edf0, #7e868d) center / 14% 62% no-repeat,
+    radial-gradient(circle, #aab1b7 46%, #24272a 50%);
+}
+.sai-strip {
+  background: repeating-linear-gradient(90deg, #6e747a 0 calc(100% / 9 - 2px), #0b0b0c 0 calc(100% / 9));
+}
+.work-split > .sai-pane.main {
+  grid-area: display;
+}
+.work-split > .sai-pane.keys {
+  grid-area: controls;
+}
+.work-split > .sai-pane.mon {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hmi-fullscreen.sai-hmi:not(.work-split) {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sai-hmi:not(.work-split) > .hmi-full-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    flex: none;
+    min-height: 46px;
+  }
+  .sai-hmi:not(.work-split) > .sai-pane {
+    container-type: inline-size;
+    flex: none;
+    padding: 4px 14px;
+  }
+  .sai-hmi:not(.work-split) .sai-unit {
+    width: min(100%, 640px);
   }
 }
 /* Agie Charmilles AC CUT HMI: rovnaké rozloženie ako SmoothAi, modrý a žltý akcent. */

@@ -2,6 +2,8 @@
 // Generuje a dopĺňa scripts/i18n.mjs (todo / merge / prune) – ručne upravuj len preklady.
 export default `
 1013g4q\tScheibe Ø300 × 40 mm
+101wysp\tTeil nicht in Ordnung
+103lnms\tNach rechts drehen
 104crne\t45 µS/cm, Filter verstopft
 1082wp7\tSägen
 10ciq4n\tBrummen und periodisches Schaben aus dem Spindelkasten
@@ -23,6 +25,7 @@ export default `
 11d273a\tAlle Maschinen funktionieren jetzt offline.
 11esbzz\tWeg (mm)
 11f9him\tSchlichten
+11ij4hy\tMONSTER
 11k9y6o\tMessmittel
 11kgn8b\tBeschriftungen der Maschinenteile
 11mcsoo\tDas Protokoll wird heruntergeladen – im Browser öffnen und drucken oder als PDF speichern.
@@ -37,9 +40,11 @@ export default `
 12o5owi\tPflichtteile
 12omfp1\tBandspannung und Zahnrichtung prüfen
 12u6hu3\tFertigungslinie: Zeiten, Engpass, Stückkosten
+12vj743\tMessung
 12ymx7s\tWälzfräsmaschine
 12zz3x5\tInformation schließen
 132leld\tSpindelbohrung Ø41, 6 kW
+133mngd\tHerunterfahren
 1347f4i\tDer Simulator konnte nicht gestartet werden
 135fpb9\tAnsicht drehen
 139ci89\tFacettierte CAD-Geometrie aus dem Simulator, ohne parametrische Historie. Eine detaillierte Maschine kann eine große Datei ergeben.
@@ -74,7 +79,9 @@ export default `
 15esfwz\tWerkstückwerkstoff
 15fov2q\tKeine Kontur gefunden.
 15freqt\tHandbedienung / Kamera (Esc zurück zur Kamera)
+15j8zo9\tProtokoll erstellen
 15jva86\tSimulatoren für Werkzeug- und Umformmaschinen
+15l6kkx\tPrüfkörper 200 × 140 × 60
 15owbnc\tSeiten auf Maß fräsen
 15p97zy\tin Ordnung
 15pjcf1\tExport fehlgeschlagen. Versuchen Sie es erneut oder wählen Sie ein anderes Format.
@@ -95,6 +102,7 @@ export default `
 16us7mj\tSprache
 16y197i\tStoßen von Passfedernuten und Formbohrungen in Naben: senkrechter Stößel mit Kurbelschwinge, Kreuztisch mit Klinkenvorschub und Teil-Rundtisch.
 16yl3qe\tQualität
+172ajty\tIm Ernst?!
 174s588\tim Leerlauf passend, unter Last −18 %
 175dzaw\tSpindelmutter und Keilleiste nachstellen
 175i40k\tMagnetspannplatte und Teil reinigen
@@ -102,6 +110,7 @@ export default `
 17bfqdo\tDrehzahl außerhalb des Bereichs
 17dh07v\tSchmieden 1.200 – 850 °C
 17ewv00\tGeöffnete Maschinen werden automatisch gespeichert.
+17ezgqd\tEntsperren
 17fdh4f\tWerkzeugverschleiß (Messer, Stempel, Matrizen)
 17hsaow\tEdelstahl
 17jw1pv\tPrüfung
@@ -113,9 +122,11 @@ export default `
 17s3pxu\tUrsache…
 17v7xt6\tMessing
 17vmof5\tDie verbreitetste Schuldrehmaschine: kleiner und leichter als die SN – 380 mm Umlaufdurchmesser über dem Bett, 190 mm Spitzenhöhe. Gleiche Bedienung, Werkzeuge, Gewinde und Aufgaben wie die SN, zum Größenvergleich.
+17yho0e\tGemessen von
 180gawo\tArbeitslage H und V
 1829hjl\tMaschine suchen
 182b5tl\tPräsentation
+185hvf4\tStirnrad m 2,5, z 24
 186wx64\tErfassen
 1879u74\tMaßprüfung
 18b0lu5\tAbhilfe
@@ -130,7 +141,9 @@ export default `
 1926n4d\tFehlerfrei (100 %, ohne Warnungen)
 1935hyy\tDie Maße hängen von der Anfahrrichtung ab.
 1967ib0\tExzenterpresse
+196vftv\tNennmaß
 19bqv56\tAuswerten
+19duxw4\tnicht kalibriert
 19greyv\tVertikal-Bandsäge
 19hxh1b\tAusfunken
 19jfn4u\tLaufende Arbeit
@@ -160,6 +173,7 @@ export default `
 1b9acux\tEilgang 40 m/min · AMNC 3i
 1bheuhe\tAufmaß (mm)
 1bhmbp3\tMessingdraht schneidet gehärteten Stahl in deionisiertem Wasser: Befüllen der Wanne, Einfädeln in die Startbohrung, ISO-Programm mit Drahtkorrektur, Haupt- und Nachschnitte, Konus U/V, Drahtriss, Entfernen des Butzens, Offsetkorrektur, Messung der Öffnung und Protokoll.
+1bicsne\taus
 1bipuuc\tFortsetzen
 1bjhqwd\tAuch ein Update des Grafiktreibers kann helfen.
 1bknijl\tC 32: 650 / 650 / 500 mm, Tisch Ø650
@@ -167,6 +181,8 @@ export default `
 1boiev\tPrüfungsmodus (ohne Hinweise, Bewertung bei Abgabe)
 1c6lasb\tkeiner
 1c7r8bb\tAusprobieren
+1c7vrcq\tReferenzieren
+1c9az5\tTemperaturkompensation
 1c9niwm\tSpannzange
 1caf6hf\tScheibe Ø400 × 40 mm
 1chsgsh\tDrehzahlen lassen sich nur bei stehender Spindel ändern.
@@ -180,6 +196,7 @@ export default `
 1d9zm67\tGefundene Maschinen
 1dcs2dd\tWälzfräsen von Stirnrädern: Teilwechselräder i = 24 / z, Fräserschwenkung um den Steigungswinkel, radiale Zustellung auf 2,25 · m, Vertikalvorschub und Prüfung des Zahnweitenmaßes Wk.
 1ddl861\tRüsten (min)
+1dduj66\tUrsache:
 1dhfs0h\tZeichenfläche
 1dhhw5e\tSkala der Messschraube
 1dijwz1\tlange schlanke Stange (L/D > 4)
@@ -204,6 +221,7 @@ export default `
 1eiazk1\tKarusselldrehmaschine
 1eicl3a\tBogenständer mit vorne liegendem Stößel, Kreuz- und Rundtisch Ø500: mehrere Passfedernuten in einer Nabe mit dem Rundtisch geteilt, Außenbogen mit Rundvorschub, Hublänge und -lage, Vorschubanschläge, Kollisionen mit Tisch und Spannpratzen.
 1ejdh12\tTisch 920 × 140 mm
+1eklc4n\tSchulungssimulation – kein echtes Protokoll.
 1ely9v7\tPrüfungsmodus: ohne Leitfaden und Empfehlungen, die Anforderungen werden erst bei der Abgabe bewertet.
 1enqaqj\tDiagnostiker – Fehler gefunden
 1eogkt2\tEinfluss auf das Maß
@@ -221,14 +239,18 @@ export default `
 1fhj2ag\tDrahtseele tauschen, Rollenandruck einstellen
 1fk6ipm\tDurchlaufzeit – One-Piece-Flow
 1frhcd2\tGeschwindigkeit 3 / 5 / 8 m/min
+1fu6kfm\tLagergehäuse messen
+1fufhe\tTasterkalibrierung
 1fw518i\tSchruppen
 1fwwcmj\tUmlaufdurchmesser bis Ø1.300 mm
+1fz1erf\tKugelmaß MdK
 1fz1ngc\tZustellung ap (mm)
 1g5wsa6\tDie Schmierleuchte blinkt und die Führungen wirken trocken.
 1g66b8t\tVerdeckter Fehler
 1g84hqe\tDrehen
 1g8mlh0\tNote
 1gc6ny4\tDruckluftdruck und Entwässerung
+1gcp3m7\tverbunden, Achsen nicht referenziert
 1gdwfbq\tEngpass
 1gjftn0\tZeit (s)
 1gk8wxb\tTeile entnehmen
@@ -244,22 +266,28 @@ export default `
 1h9ujpy\tABKANTEN
 1hadt6n\tDas Werkstück lässt sich im Browser speichern und später wieder spannen oder als STL herunterladen.
 1hb2j54\thinein- und herauszoomen
+1hb94c2\tLuftlager
 1hez39c\tLeitfaden schließen
 1hha5wj\tVerfahrwege 560 × 450 mm
 1hj9moq\tGewindebohren
 1hpqu3m\tÜberspringen
 1hrh82t\tLeertaste
 1htntib\tBei den konventionellen Maschinen
+1hu8goq\tGespeichert:
+1hv7j9l\tkalibriert
 1hvtddh\tDie Simulatordatei konnte nicht geladen werden – prüfen Sie die Internetverbindung und laden Sie die Seite neu.
 1hzmxtu\tZurück
 1i0tqa1\tZeichnen Sie das Teil im CAD und speichern Sie es als DXF (Linien, Bögen, Kreise, Polylinien), oder geben Sie die Konturpunkte zeilenweise als „x y“ ein. Das Programm wird mit Radiuskorrektur (Werkzeugmittelpunktsbahn) berechnet und in die Steuerung geladen.
 1i2zwnu\tWerkstück
 1i5k2m8\tUrsache richtig.
+1i5qeyt\tIn Toleranz
 1i6fvlt\tBedienmodus
+1i8i8xo\tGerade Ø1,5, Länge 100
 1ibfble\tBohren
 1ichb36\tSicherheitsprüfung vor dem Start
 1ij94q8\tKeilriemen spannen oder tauschen
 1immnrw\tDas STL-Modell des Werkstücks (mm) wird heruntergeladen.
+1ip1hlj\tMessprotokoll
 1ipmi47\tNull = Position − r
 1isscap\trichtige Ablesung
 1iw7fph\tKraft 400 kN
@@ -272,12 +300,17 @@ export default `
 1j8l2eh\tKopf ±45°
 1j8s2pg\tWarnungen
 1janckz\tMaterial (€/Stk.)
+1jdzb6i\t296 GB frei von 476 GB
+1jersk6\tBeenden
+1jjtgjt\tGerade Ø3, Länge 50
 1jown48\tToleranz h5 / h6
+1jp9kcu\tDieser PC
 1jpnwyd\tFertig – erfassen
 1js3da1\tDie Naht ist porös / der Schnitt hat Bart.
 1jt6r0x\tFülllage
 1juc0nf\tEinstellungen → Allgemein → Leistung → „Empfohlene Leistungseinstellungen verwenden“ abwählen und „Hardwarebeschleunigung verwenden, wenn verfügbar“ aktivieren.
 1juf6sh\tZähne
+1jvph5l\tFEHLER_ARBEITSZEIT
 1jwx5l1\t12 Drehzahlen 31,5 – 1.400
 1jyr6iy\tLinie geladen.
 1k1hguf\tHeften und Rechtwinkligkeit prüfen
@@ -288,14 +321,21 @@ export default `
 1kgmicc\tUnterschrift des Benutzers
 1kkqnql\tMaschine in Virtual Reality (VR)
 1kr4amm\tRundschleifmaschine
+1kvnxx2\tPrüfplan
 1l0aqsn\tNutfräsen
 1l0xxoj\tSchließen
+1l2r8p9\tSo lässt es sich vermeiden:
 1l49ooy\tEinstellungen → System → „Grafikbeschleunigung verwenden, wenn verfügbar“ einschalten und den Browser neu starten.
+1l5pob3\tGESUNDHEIT
 1l5ygy4\t3 angetriebene Rollen in Pyramidenanordnung
 1l7mzcf\tFreies Biegen im V-Gesenk: synchronisierter Oberbalken, Hinteranschläge X/R/Z, Frontstützen und mobiles Touch-HMI. Einrichten von Werkstoff, Werkzeugen und Winkel mit Prüfung der Biegekraft.
+1lakgpy\tDu sollst arbeiten und nicht spielen! Also wirklich – zurück an die Arbeit und hör auf zu faulenzen!
 1lbtu9w\tDas Maschinenmodell wird noch geladen.
+1lcd5di\tLagergehäuse 180 × 130 × 90
+1ld60ld\t▶ Messen
 1lee0uf\tSchleifen von Wellen zwischen Spitzen auf Mikrometer: hydraulischer Tisch mit Anschlägen, Scheibenzustellung 0,005 mm, automatische Zustellung bei der Umkehr, Ausfunken, Schleifbrand bei zu großer Zustellung und Messung mit der Bügelmessschraube.
 1ljqvgc\tFüllstand in Ordnung, Durchfluss 6 l/min
+1llx3uw\tToleranz
 1locqai\tRundlauf von Futter / Spindel mit Messuhr
 1lrauw5\t.nc speichern
 1lsm3al\tAblesung richtig
@@ -307,6 +347,7 @@ export default `
 1m5xsdj\tWerkzeug
 1m88um8\tVerschmutztes Dielektrikum
 1m8u6g9\tKlick = Vollbild · Maus = Laserpointer · die Maschine wird im Hauptfenster bedient
+1m95i90\tStirnrad
 1m9dff8\tAbschalten, Sicherung von einer Elektrofachkraft tauschen und Ursache finden lassen
 1mft17c\tSTL herunterladen
 1mi0zt0\tSie haben alle Schritte abgeschlossen. Versuchen Sie jetzt eine Zeichnungsaufgabe im Abschnitt Aufgabe.
@@ -319,6 +360,7 @@ export default `
 1my7fcn\tSpannen ohne Verformung, alle Merkmale zugänglich
 1myktgc\tGusseisen
 1mylmd7\tTiefe (mm)
+1n2rlvs\tohne Kompensation
 1n2xdwk\tAusbohren von Bohrungen in Kastengussteilen: Spindelkasten am Ständer, ausfahrbare W-Spindel, Kreuztisch und alle 90° rastender Rundtisch, Mikrometer-Ausdrehkopf und Stangendurchbiegung je nach Auskragung.
 1n6bim7\tHinweis ausblenden
 1n8fx4d\tWeitere Szenentasten
@@ -329,6 +371,7 @@ export default `
 1nl31bt\tTeil spannen und nullen
 1nl8jix\tMultitasking-Dreh-Fräszentrum
 1nm3lpr\tBestätigen Sie jeden Punkt – erst dann startet die Maschine.
+1npbstm\tKoaxialität C – B
 1nrhc20\tWerkzeugfräsmaschine mit Schwenkkopf
 1nzeuif\tDie Datei ist keine Fertigungslinie (.rmt-linka.json).
 1nzmcv3\tSägeschraubstock
@@ -342,6 +385,7 @@ export default `
 1oaqow8\tAnbohren
 1oe4fw0\tFaserlaser
 1ogs4xg\tSchlichtstoßen
+1ohm4fn\tLuft schließen
 1oiqaey\tNut fräsen
 1onbicr\tParameter des Lehrmodells in den Infos
 1outzns\tSimulator wird geladen…
@@ -350,6 +394,7 @@ export default `
 1p4nmco\tSchruppschleifen
 1p7jeg7\tGasdruck, Schlauchleckagen und Zustand von Brenner / Düse
 1p98uvc\tAnsicht verschieben
+1p9yid\tTaster aus dem Magazin
 1pa6za\tHub 20 – 350 mm
 1padbm0\tWeiter
 1paupuz\tMesse… (12 s, Kamera kreist)
@@ -360,6 +405,7 @@ export default `
 1pro9j0\tSTP herunterladen
 1ptuyze\tfalsche Reihenfolge
 1puz9gx\tFreiformschmieden einer Stange: Erwärmen im Gasofen, Tragen mit der Zange, Schlagenergie per Wahlschalter und Pedal, Drehen um 90°, Schmiedetemperatur 1.200 – 850 °C, Kaltrisse und verbrannter Stahl.
+1pv2ert\tMessungen (D:)
 1pw3df3\tLochen und Ausschneiden aus Streifen: Schneidkraft nach Durchmesser und Dicke, Stößelverstellung und Stempeleintauchtiefe, Einzelhub per Pedal, Schutzhaube, Überlast und gebrochener Stempel.
 1q0oot\tSchwenkbiegemaschine
 1q24n8o\tSTP wird vorbereitet…
@@ -376,9 +422,11 @@ export default `
 1qod458\tZeilen
 1qoyw1b\tDas Modell ist zum Herunterladen bereit.
 1qr5r8s\tWerkstatt
+1quewx6\tPosition
 1qweba5\tAnschlag nach Zeichnung einstellen und klemmen
 1qyapyd\tArbeitsplan verlangen
 1r169vb\tLädt ein Protokoll herunter: Auftrag, Zeichnung, Maschineneinstellungen, Messwerte und Abweichungen, Momentaufnahme und Bewertung
+1r2xdf8\tTeil
 1r51iq8\tBei den modernen Maschinen
 1r93lgn\tNeue Kategorie
 1rbqmum\tMasseklemme nahe der Naht anschließen
@@ -388,6 +436,7 @@ export default `
 1rjqz7e\tVorwärts
 1rlkk9e\tExport fehlgeschlagen.
 1rmgbnm\tWerkstück bis 4 t
+1rmzhpu\tRundheit B
 1ropiwm\tBacke nachziehen
 1rp66vl\tModellmaßstab 1 : 100 mm · Bedienung mit Maus oder Touch · die Taste M schaltet auf Handbedienung der Maschinenelemente · ein einmal geöffneter Simulator funktioniert auch offline; die App lässt sich installieren.
 1rru8fv\tBeschriftung der Maschinenteile
@@ -398,19 +447,23 @@ export default `
 1s3xh7g\tSchritt-für-Schritt-Anleitung
 1s4htl9\tZu geringer Gasdurchfluss
 1s6dmy6\tKamera
+1sb8ldy\tEbenheit A
 1se5vrk\tTatsächliche Ursache
 1seloag\tTasten, Schalter und Pedale
 1sfaqet\tfällig
 1sg6vuj\t12 – 71 Hübe/min
 1sge780\tProfil- und Rohrbiegemaschine
 1sl3e8o\tUniversalfräsmaschine
+1sm56is\tLeerer Kopf
 1snv0ah\tSicherung F3 durchgebrannt
 1sra4vf\t3 l/min, Flasche fast leer
 1stmx1w\tSchraubstock
 1styelg\tHorizontal-Bohr- und Fräswerk
+1swenzf\tComputername
 1syze5n\tDurchmesser bis 63 mm
 1szs466\ttäglich
 1t3ul74\tVerbraucht
+1t4qcxx\tLuft öffnen
 1t4vexm\tTeil drehen
 1t7uh5u\tQuader
 1tbdjkb\t – zu langsam
@@ -432,18 +485,25 @@ export default `
 1u6y852\ttiefes Brummen, kein Anlauf
 1u8v5b0\tModell wird vorbereitet…
 1uehf8b\tMesstechnik
+1ujnkyd\tTemperatur
 1uk3xs5\tStange ablängen
 1uky7o6\tPortal-Koordinatenmessgerät mit Scanning-Kopf VAST XT gold: Referenzieren von Luft und Achsen, Tasterqualifizierung an der Referenzkugel, Ausrichten des Teils, CNC-Prüfplan, Auswertung von Maß und Form (Ø, Rundheit, Ebenheit, Abstand, Rundlauf der Verzahnung), Temperatur und CALYPSO-Protokoll.
 1uqim5o\tDer Leitfaden ist abgeschlossen.
 1uqs58c\talle eingeschaltet, Sicherungen intakt
 1uuhjgf\tist
+1uvx3gc\tMerkmal
+1v23pg7\tIstmaß
 1v89rmh\tÖl auffüllen, Filter tauschen, Pumpe prüfen
+1v9i13r\tTastkopf VAST XT gold
 1vi5ui5\tØ820 × 3.048 mm · Y-Achse 500 mm
 1vks92p\tFehler
 1vlk8s6\tSägen
+1vunv2r\tRundlauf der Verzahnung Fr
 1vuuehh\tHier lädt der Auftraggeber die Ergebnisdateien (.rmt-vysledok.json), die Benutzer nach der Bewertung einer Aufgabe gespeichert haben. Eine Prüfsumme deckt manuell bearbeitete Dateien auf. Die Übersicht lässt sich als CSV speichern.
+1vvpubt\tFenster schließen
 1vwfxbk\tModerne Maschinen: Zerspanung, Erodieren, Umformen und Messtechnik
 1vyn60i\tstabiler Schnitt
+1w3mbju\tprotokoll_final_final_2.pdf
 1w5lx38\tFertigungslinie
 1w64agf\tKühlschmierstoff auffüllen und Pumpensieb reinigen
 1wa5l6r\tSpindel ≈ 1.560 U/min
@@ -451,13 +511,18 @@ export default `
 1wflban\tzeigt Namen und eingestellten Wert
 1wgbut5\tBiegewinkel bis 130°
 1whzn58\tKreis geschlossen, Schalter funktionieren
+1wio94n\tSteuerung
+1wjnnbf\tForm der Referenzkugel
 1wkk9ex\tRund bis Ø200 mm
 1wpw4ba\tEchtzeit
 1wru5i4\tHobelmaschine
 1wu7r43\tManuell
 1x1asmm\tLichtbogenhandschweißgerät
+1x1jrqk\tRundlauf der Verzahnung außerhalb der Toleranz – Spanndorn der Wälzfräsmaschine prüfen, Teil als fehlerhaft aussortieren.
 1x2dauh\tniedriger als der Last entsprechend
+1x2dzfb\tSteuerung aus
 1x2k52c\tErgebnisse aus Dateien
+1x3px6l\tnicht referenziert
 1x4jxm7\tPlandrehen
 1x5es1h\t3 Achsen · horizontale Spindel
 1x7pufp\tSimulationsgeschwindigkeit
@@ -469,33 +534,45 @@ export default `
 1xihufw\tMaterial im Schraubstock spannen
 1xilair\tHilfe: Bedienung und Tipps
 1xip1ox\tLeitfaden läuft – Schritt
+1xjhodk\tPrüfkörper messen
 1xmi4y7\tKonventionelle Maschinen
 1xr9zfy\twöchentlich
+1xveiyd\tPapierkorb leeren
 1y397gj\tSchlichtdrehen
 1y7cj8o\tBohren von Ø3 – Ø16 mm Löchern in eine Stahlplatte auf Parallelunterlagen: Pinolenvorschub mit Drehkreuz, höhenverstellbarer Tisch, Sack- und Durchgangslöcher.
+1yckuxq\tZeichnungsnummer
 1ye3sd1\tInformation
 1yf8wbf\tDie Maschine erreicht die eingestellte Kraft nicht, die Bewegung ist langsam.
 1ygpuyg\tSpannen und Ausrichten
 1yiwyks\tBlech prüfen und einlegen
 1yjy43t\tGewindedrehen
+1ypel7f\tMit fünf Tastern gemessen: gerade Ø1,5, Ø3 und Ø8, 90° abgewinkelt und Stern. Keine Beanstandung.
+1ypsxd1\tDer Papierkorb ist leer.
 1ys2z7b\tAbhilfe richtig.
+1ysxtcz\tKeine Beanstandungen.
 1ytrkn4\tFlachschleifen auf der Magnetspannplatte: hydraulische Tischbewegung, Quervorschub am Hubende, Zustellung in Hundertstel mm, Emulsionskühlung.
 1yyamn0\tHorizontales Bohren mit langem Einlippenbohrer, Führungslünetten und Druckkühlung. Verglaste Schiebetüren, offene Mechanik, Live-HMI sowie Export von Maschine und Werkstück. Visuelle Rekonstruktion der Baureihe ZJA13.
 1z0wtc0\tFüllstand und Konzentration des Kühlschmierstoffs (Refraktometer 5 – 8 %)
 203gu9\tMaschinengeräusch
 26ct92\tja – Schnitttiefe verringern, Teil abstützen, Drehzahl ändern
 27sl5\tKlick auf ein Teil
+2b6onk\tTouchscreen der Messung
 2cwtzd\tUnterschrift des Auftraggebers
 2ec28h\tAbstechen
 2jzazg\tAusfall der Zentralschmierung
 2kt6c\tDraht / Elektrode senkrecht ausrichten
+2lgv4d\tMessmaschine
 2qnnr1\tVorbild
 2shlto\tFür Auftraggeber: Ergebnisübersicht
+2siqkb\tØ Dorn A
 2tp4jq\tTestergebnis
 2xd6br\toberes
+30xvgf\tStart
 31g7qp\tAbhilfe…
 31o9ul\tDie 3D-Simulatoren benötigen es. Öffnen Sie trotzdem eine Maschine – startet sie nicht, schalten Sie die Hardwarebeschleunigung ein oder nutzen Sie einen anderen Browser.
+32mr26\tEinschalten
 33ccfz\tMerkmale messen
+39rjx0\tBereit
 3aqdvv\tDigitalanzeige am Schwenkarm
 3h9dai\tWebGL ist im aktuellen macOS / iOS aktiv – aktualisieren Sie das System.
 3lx150\tStahl
@@ -503,6 +580,7 @@ export default `
 3qzdj6\tKlopfen
 3x4205\tHinteranschlag bis 1.050 mm
 3ybk3f\tHartmetall
+448v09\tFeuern
 48it14\tTouch
 4a198b\tÖffnen →
 4anx3\tPrüfsumme des Ergebnisses
@@ -518,9 +596,12 @@ export default `
 4odla5\tPinolenhub 100 mm
 4s9y4g\tPNG-Momentaufnahme
 4sialo\tSpitzenweite 750 – 1.250 mm
+4uarze\tkompensiert
 4ujzfc\tModell herunterladen
+4vjzcg\tTastkugel-Ø (effektiv)
 4xaov9\tKreis am Schutztürschalter S2 offen
 4yta0v\tDurchfluss von Schutz- / Schneidgas
+4zdee4\tZurück an die Arbeit
 502k39\tDie Ansichten im Panel (Gesamt, Detail …) setzen die Kamera auf eine voreingestellte Position zurück.
 52pxm8\tverbleibend
 54zo5u\tRauheit Ra
@@ -529,22 +610,26 @@ export default `
 59ah02\tBohren
 5jw4jq\tTeil auf dem Rahmen spannen, mit der Messuhr ausrichten
 5k2h1a\tEingängiger Wälzfräser Ø70
+5mau71\tBemerkung
 5rbzgh\tFür Auftraggeber: Aufgabeneditor
 5xicfq\t8 Drehzahlen 125 – 1400 U/min
 604k00\tVerschleißmarkenbreite VB
 61bgdj\tMagnet einschalten und versuchen, das Teil von Hand zu bewegen
 62cura\tDrahtvorschub (Rollen, Seele, Spannung)
+62xlr8\tRaumtemperatur
 65qmqm\tRundtisch B
 67qomn\tSpan
 67ygdu\truckelig – andere Tabs und Programme schließen, Browserfenster verkleinern oder Hardwarebeschleunigung einschalten
 6hjm6h\tErgebnisdatei für den Auftraggeber (mit Prüfsumme)
 6hy5by\tSicherheitsprüfung vor dem Start
+6j70y6\tStern 4 × Ø2, Arme 25
 6jfau\tFertigteil in einer Aufspannung: Drehen in der Hauptspindel, Passfedernut fräsen mit der C-Achse, Quer- und Stirnbohren mit der B-Achse, Übergabe an die Gegenspindel und Bearbeitung der anderen Seite. EIA/ISO-Programm, Verschleißkorrekturen, Kollisionsalarme, Messung und Protokoll.
 6knvep\tKonturpunkte (x y pro Zeile)
 6oiaiz\tØ schleifen
 6qjlx7\tUniversal-Konsolfräsmaschine
 6r2m73\tWerkzeugmaschinen-Simulatoren
 6u3kbl\tSchutzglas und Düse des Schneidkopfs
+6wrg3b\tAuftrag
 6xw79p\tZeiger über Element
 70xdr9\tSenkerodieren
 71fdi0\tVorschub 0,05 – 1 mm/U
@@ -555,6 +640,7 @@ export default `
 7acg4s\tNeu laden
 7apn17\tSpeichern fehlgeschlagen – der Browser hat keinen Platz oder blockiert den Speicher.
 7ceppn\tLeistungsmessung
+7cr30x\tNeues Spiel
 7dxbuy\tFüllstand und Durchfluss des Kühlschmierstoffs, Pumpensieb
 7g2u52\tDateiformat
 7hc6o2\tLinie speichern
@@ -569,6 +655,7 @@ export default `
 8cs3oe\tRattern
 8icj76\tPlan
 8j0go5\tPrisma
+8kw5d8\t← Zurück zum Ordner
 8ms2kr\tHub 30 – 420 mm
 8pwtpf\tZiehen
 8t0po4\tNull = Position + r
@@ -577,8 +664,10 @@ export default `
 8xpchw\tHobelspäne
 8yp210\tVorgegebenes Rohteil und Werkzeug vorbereiten
 95ryn3\tentspricht der Einstellung (−2 % unter Last)
+978l5f\tZugriff verweigert. Lass die privaten Sachen anderer Leute in Ruhe.
 99m2ok\tWerkzeugschleifmaschine zum Schärfen von Drehmeißeln
 9b62sm\tArbeitsgang
+9bc3l0\tverbunden, Achsen referenziert
 9bucsa\tWerkzeugfräsmaschine
 9c35st\tEntfernen
 9cjkmd\tWeitere Tasten
@@ -591,7 +680,9 @@ export default `
 9zccf0\tLink kopieren
 a17t5z\tNeu beginnen
 a7vsmh\tTitel
+aeusjp\t726 GB frei von 1,8 TB
 afppaz\tKein Werkstück zum Exportieren vorhanden.
+aftfdy\tTeil in Ordnung
 ahpog7\tÜbung: zufälliger verdeckter Fehler
 arefr5\tSchnittdaten
 aw5ccx\tMessuhrposition entlang der Backe
@@ -614,10 +705,14 @@ c2tjmw\tNach unten
 c5dlaw\tAufgabe aus Datei laden
 c6bmsy\tPrüfung
 c7yvpo\tBügelmessschraube 0,01 mm
+c9mmbb\tIm Ordner Protokolle speichern
+cb650n\tEingesetzten Taster einmessen
 cdeol8\tLeck suchen und Kompressorregler einstellen
 ce72nm\tRollen Ø720 mm
+cf437c\tPasswort
 cfnmh\tSpeichern und Export
 clxwlq\tGrenzlehre GUT / AUSSCHUSS
+cr1fzz\tAUSSER
 ctkwqa\tHydraulikölstand und Schlauchleckagen
 ctma3a\tL1 und L2 hoch, L3 null
 ctww6z\tAblesung
@@ -628,7 +723,11 @@ d55ve3\tMaschinenzeit
 d5ks0g\tAblängen von Stangen: Schraubstock, Längenanschlag mit Skala, schwenkbarer Bügel für Gehrungsschnitte, hydraulischer Bügelvorschub, Bandgeschwindigkeit nach Werkstoff, Kühlung und Bandüberlast.
 d7vs2x\tBolzen Ø20 ±0,01
 d8h7wr\tSpannpratzen und Unterlagen
+dau9s3\tKollisionsbeispiel starten
+deg4jj\tDas System wird gestartet…
+diq7xr\tHerunterladen (HTML)
 dizjs0\tAusrichten des Schraubstocks mit der Messuhr
+dk0pn7\tFalsches Passwort.
 dktzsj\tStahlmaßstab 0,5 mm
 dqkqyz\tFlasche, Druckminderer und Schlauch prüfen
 dum0fr\tTastenkürzel
@@ -643,9 +742,12 @@ esj03a\tHiermit wird bestätigt, dass
 esy6a1\t5-Achs-HSC · QUADROGUIDE
 esz06a\tLichtbogen / Funke ist instabil und der Draht läuft ruckartig.
 etbycb\tAuftraggeber
+ety8xo\tSystem (C:)
 evwb4y\tIn die Zwischenablage kopiert.
 ew9em3\tAbbrechen
+exv709\tKollisionsbeispiel
 f10nwb\tSchutzhauben, Not-Halt und Sicherheitsschalter
+f2tqeh\tSteuerung C99m
 f73w87\tIn die Steuerung laden
 f7aa5i\tGespeichertes laden
 f8nf1p\tKabel, Elektrodenhalter und Masseklemme unbeschädigt
@@ -658,19 +760,26 @@ fqbvm1\tErfüllt
 fqffk\tScheiben Ø500 / Ø250
 fssbpe\tVierbackenfutter
 ft80rq\tSpannen und Nullen verlangen
+fx01ra\tplan_ohne_sicherheitshoehe.prg
 fxl7ez\tSkala des Messschiebers
+fzoah4\tAchse E zu Ebene A
 fzvocq\tSäge
+g517kl\tDer persönliche Ordner des Kontos metrolog ist verschlüsselt. Passwort eingeben:
 g6zcb3\tTischschwenkung ±45°
+g7t8a\tDOOM.exe konnte nicht gestartet werden. Die Anwendung funktioniert nicht mehr und wurde vom Systemadministrator auf diesem Computer gesperrt.
 ggjuyh\tDatum
 gnhgfw\tEigenfarbe des Werkstoffs
 gpbi63\tZu niedriger Hydraulikdruck
 gpf9t5\tDefekter Schutztür-Sicherheitsschalter
+grfj1\tBasisausrichtung
 h2drut\tHandschwenkbiegemaschine
 h2gmid\tArbeitslänge 3.000 mm
+h40za3\tNach links drehen
 h6j5z2\tBeim Aufbau der 3D-Szene ist ein Fehler aufgetreten. Laden Sie die Seite neu; tritt er erneut auf, versuchen Sie einen anderen Browser.
 h6kg0\tSchlagenergie 20 kJ
 h72r2s\tHeften
 h7cngx\tDas Werkstück ist in diesem Browser gespeichert.
+h8p26y\tAbgewinkelt 90° Ø3, Arm 40
 ha86op\t8 µS/cm, Filter sauber
 hfqzhz\tFührungen schmieren / Zentralschmierung prüfen
 hgv0nb\tArbeitsplaner – Plan zu 100 %
@@ -688,10 +797,12 @@ i7s0bi\tSpitzenlose Rundschleifmaschine
 i9lq1l\tVierbackenfutter: Teil drehen, Messuhr beobachten und gegenüberliegende Backen nachziehen, bis der Rundlauffehler unter 0,02 mm liegt.
 ia7rvb\tRundtisch Ø500
 iapf1k\tHydraulischer Schmiedehammer mit Ofen
+ibod2w\tSpielansicht
 ikr0w0\tNach oben
 ikrkrr\tDrehzahl per Stroboskop im Leerlauf und unter Last
 ip0ddf\tBis 300 mm²/min · Ra 0,14 µm · 4.240 kg
 irc7x8\tModerne Maschinen
+iuc11z\tPapierkorb
 ivhvuw\tNullpunkt und Spülhöhe einstellen
 iwh3fz\tTemperatur der Spindellager nach 10 min
 iwv4dj\tZwischen Spitzen
@@ -704,9 +815,11 @@ j483i2\tDraw-Calls
 j528yv\tBearbeitung nach CNC-Programm: ISO / G-Code und Heidenhain-Klartext, Programme aus dem CAM, 3-Achs-, 3+2- und simultane 5-Achs-Bearbeitung mit TCP, realer Materialabtrag, Kollisionen, Spindellast und Werkstückexport als STL.
 j8m6w5\tDunkel
 jdg4zz\tZeitlimit
+jeyyf7\tPersönlicher Ordner
 jhi0ru\tDruck und Füllstand der Zentralschmierung
 jjcb8a\tVerschleißbeschleunigung
 jka5fv\tProtokoll
+jmswe0\tgetrennt – der Hauptschalter ist aus
 jmxs37\tMaschinennamen und Logos sind Marken ihrer Inhaber und kennzeichnen nur das Vorbild. Das Projekt ist mit den Herstellern nicht verbunden; die Modelle sind Lehr-Rekonstruktionen, keine Fertigungsunterlagen.
 jspimb\tStandzeit bei vc
 jtn9kf\tSchritt
@@ -717,6 +830,7 @@ k4kyrr\tBiegen von Flachstahl, Rohren, Vierkantrohren und Winkeln mit drei anget
 k9t8cy\tDie Zustelltiefe übersteigt den Fräserdurchmesser.
 k9tmkr\tSchleifen
 ke1d2\tVerschleiß ×10
+khg7md\tTasterwechsel
 kj6vaz\t80 Hübe/min
 kn4i25\tFilter und Harz tauschen
 knp572\tDie Maschine startet nicht – sie meldet eine offene Schutztür, obwohl sie geschlossen ist.
@@ -724,6 +838,7 @@ ko2aqf\tMaschine in Augmented Reality (AR)
 ktdb8o\tEinstellungen
 kunohi\tZurück zum Menü
 kvj454\tModell: Taylor-Standzeit; VB wächst beim Einlaufen und am Standzeitende; ein stumpfes Werkzeug vergrößert das Maß, verschlechtert die Rauheit und belastet die Spindel. Die Werte sind Richtwerte.
+ky4lc5\tAnhalten
 l17574\tZertifikat
 l3n86w\tAlle Maschinen für die Offline-Nutzung speichern
 l9q0to\tEinstechen
@@ -736,6 +851,7 @@ lsw27n\tTaster an der Referenzkugel kalibrieren
 ltbyq8\tja
 luny91\tbraun (240 – 290 °C)
 luqzit\tArbeitsplan
+lwx41s\tRundheit B2
 lzx2f2\tMaschine oder Modell suchen…
 m0spkt\tNullpunktfehler
 m2xhqs\tMessschieber 0,02 mm
@@ -751,6 +867,7 @@ mmvd9d\tDie Spindel brummt bei höheren Drehzahlen und die Oberfläche zeigt fei
 mnlzn6\tInnenkontur (Taschenwand)
 mpzgpi\tWerkhalle um die Maschine
 mqvh5x\tRücklauf
+mqvx4p\tRundheit B1
 mv2hts\tUrteil richtig
 n127z7\tHinteranschlag / Anschlag einstellen
 n44ilu\tModus
@@ -761,8 +878,10 @@ ncrz2x\tKarusselldrehmaschine
 nd6isv\tVerfahrweg X 800 · Y 300 · Z 420 mm
 neayov\tPhasenausfall (durchgebrannte Sicherung)
 neefhm\tBlech bis 2 mm
+nej7fv\tPfeiltasten oder W A S D – bewegen, Leertaste – feuern
 nfmtmc\tLoskosten
 nftgr8\t3D-Modell der Maschine
+niblo4\tZur Messung
 niqeod\tMaschinenwartung
 nkt08j\tDruckluftdruck
 nnqvpi\tStückzeit (min)
@@ -776,6 +895,9 @@ ntiqml\tBand 20 × 0,9 mm, 40 / 80 m/min
 nxds6u\tKonturen
 o7r4mg\tWählen Sie ein zur Toleranz passendes Messmittel, setzen Sie es am fertigen Teil an, lesen Sie die Skala ab und entscheiden Sie, ob das Maß in Ordnung ist.
 o81uml\tPrüfung Wk ±0,05
+o90ezm\tausreden_warum_ich_zu_spaet_kam.docx
+o9908w\tAusschalten
+oay2cq\tLöschen
 odcvb2\tDie Tiefe übersteigt die Rohteilhöhe.
 ods2kz\tFreies Arbeiten, ohne Aufgabe
 oel25w\tWälzfräsmaschine für Verzahnungen
@@ -798,9 +920,12 @@ pbd3w7\tSchnitt bis 150 mm
 pbp0d8\tDer Motor brummt, läuft nicht an und nach einer Weile löst der Schutzschalter aus.
 pc0e9t\tBand 3 / 10 / 25 m/s
 pfcdp4\tMaschine im Leerlauf abhören
+pfft2a\tØ D (Mittel aus 4)
 pj5cos\tFräsmaschine
+pm78be\tAbstand B1 – B2
 pnkzvu\tAusschussseite
 ppnj2r\tWählen Sie ein Teil aus der Liste oder klicken Sie es im Modell an – es wird hervorgehoben und seine Beschreibung erscheint.
+pqwm7y\tAlle Taster einmessen
 ptz4mr\tUmformen und Scheren
 pztig6\tBlechrundbiegemaschine
 q1pvri\tEinstellungen: Design, Sprache, Umgebung
@@ -812,8 +937,10 @@ qf8mgo\tAufgaben
 qojp70\tRadialbohrmaschine
 qoqxng\tSpeichern fehlgeschlagen – prüfen Sie die Verbindung.
 qr6ew2\tBär 920 kg, Hub 400 mm
+qrseen\tMUNITION
 qtro6j\tMagnetspannplatte
 qu1gw6\tAluminium
+qyxx3k\tein
 r5wqai\tNein
 r6yuac\tNote
 r85tq9\tAbrichten der Scheibe
@@ -827,6 +954,7 @@ rgyvc6\tSchleifmaschine
 rli837\tUniversal-Drehmaschine
 rmbtd2\tMaschinenauslastung (Stückzeit im Verhältnis zum Engpass)
 rstwbk\tStahl, Edelstahl, Aluminium bis 12 mm
+ryjkwv\tPersönlicher Ordner – metrolog
 s1iffr\tSichtprüfung der Naht
 s1mwrd\tDie Kontur hat ein Element kleiner als der Werkzeugradius – wählen Sie einen kleineren Fräser.
 s3robe\tDurchmesser
@@ -839,6 +967,7 @@ smfenl\tStoßen
 srazny\tMaschine
 ssuoln\tLeistungstest
 swyh5c\tCNC-Tiefbohren
+szqqpv\tNoch gibt es nichts zu protokollieren. Spanne ein Werkstück, miss es und komm dann hierher zurück.
 t14t65\tDas Programm O2000 ist in der Steuerung.
 t430rz\tSchärfen von Drehmeißeln an der Scheibenstirn: Grob- und Feinscheibe, der Schwenktisch mit Skala stellt den Freiwinkel ein, Tischspalt bis 3 mm, Nassschleifen und Schleifbrand bei Trockenschliff.
 t77jek\tDreibackenfutter
@@ -851,6 +980,7 @@ tbwks1\tHalbautomatisches Drahtschweißen unter Schutzgas: Synergieprogramm nach
 tdi93j\tBohren bis Ø16 mm
 thposl\tFlachschleifmaschine
 ton0at\tVorschau von Kontur und Werkzeugweg
+tp36p6\tKoaxialität F – G
 tt665x\tNeuer Fehler
 tw52ka\tWaagerechtstoßmaschine für Werkstatt und Instandhaltung: Die Kurbelschwinge treibt den Rohrstößel mit Eilrücklauf an, der Meißel in der Klappe schneidet nur beim Arbeitshub. Der Kastentisch wird motorisch per Kreuzschalter bewegt – quer sowie auf und ab, im Vorschub oder Eilgang.
 tx45w9\tBlech / Platte
@@ -871,7 +1001,10 @@ v2tygp\tSimulator öffnen →
 v7ap8e\tDraht Ø0,8 – 1,2 mm
 v8e9j7\tZustand und Spannung des Sägebands
 vbnqgw\tUrsache
+vf0ban\tOrdner öffnen
 vi64w9\tErgebnisdateien laden
+vivi3n\tAchsen X, Y, Z
+vj50qc\tAbweichung
 vjfexb\tKamerasteuerung
 vnwrcz\tLeistung (cm²/min)
 vt9b6e\tReiben
@@ -882,6 +1015,7 @@ wgocph\tErste bewertete Aufgabe
 wklvna\tIhre Arbeit ist wiederhergestellt. Das Programm beginnt von vorn, das Werkstück ist wie gespeichert.
 wnjk2s\tAlle
 won2yd\tTaschenfräsen
+wwt148\tProtokolle
 x0051o\tAufgabe
 x042qq\tKlapplager
 x43a37\tBandsäge
@@ -892,6 +1026,7 @@ xa6hsc\tSenken
 xahsgh\tTisch 1.250 × 290 mm
 xe2vn7\tVerstopftes Sieb / zu wenig Kühlschmierstoff
 xey2eo\tniedriger Stand, 0,5 l/min, Sieb voller Späne
+xgdwbe\treferenziert
 xisq7r\tRichtige Abhilfe
 xkjd92\tRiemenspannung und -zustand
 xn6edg\tDie Simulation dient der Ausbildung – Maße und Dynamik der Maschinen folgen Katalogdaten, die Steuerung ist vereinfacht.
@@ -902,8 +1037,10 @@ y68a32\tDie Drehzahl fällt im Schnitt ab und beim Anlauf ist ein Quietschen zu 
 y6b15c\tungeeignete Spannung
 y6xrj8\tDie Maschine erhält einen verdeckten Fehler. Finden Sie anhand von Symptomen und Messungen Ursache und Abhilfe – jede Prüfung kostet Zeit. Der Auftraggeber kann den Fehler in einer Aufgabe vorgeben.
 yj1wj3\tTemperieren
+ykp2vm\tComputer einschalten
 ylzam9\tErgebnis speichern
 yqnmtw\tAchsumkehrspiel mit Messuhr
+yqvrra\tGerade Ø8, Länge 100
 ys0nza\tDrehen
 yur5a9\tDer Simulator ersetzt keine praktische Ausbildung.
 yweah\tDie Vorlagenaufgabe fehlt.

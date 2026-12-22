@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { createControls } from '../core/controls';
 import { L, LL, RPM } from '../core/i18n';
+import { createDrilledPlate, POINT } from '../core/drilledPlate';
 import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { makeDetail } from '../core/detail';
@@ -219,6 +220,7 @@ function DrillSimulator({ onBack, params }) {
       motor: std(0x7d8389, 0.5, 0.55),
       plate: std(0x737980, 0.42, 0.62),
       hole: std(0x0b0c0d, 0.9, 0.1),
+      bore: std(0xb9c0c6, 0.3, 0.8, { side: THREE.DoubleSide }),
       bit: std(0x2f3236, 0.32, 0.8),
       chip: std(0xa6adb4, 0.3, 0.85),
     };
@@ -380,18 +382,21 @@ function DrillSimulator({ onBack, params }) {
     plateG.add(plateW);
     const parG = new THREE.Group();
     plateG.add(parG);
-    const holeGeo = new THREE.CylinderGeometry(1, 1, 1, 24);
-    holeGeo.translate(0, -0.5, 0);
     let holes = [];
-    const showHole = (h) => {
-      h.m.scale.set(h.r, Math.min(h.depth, wk.PT) + 0.004, h.r);
-    };
+    const drilled = createDrilledPlate(plateW, { material: M.plate, bore: M.bore, dark: M.hole });
+    const plateBox = () => ({
+      x0: -wk.PW / 2,
+      x1: wk.PW / 2,
+      z0: -wk.PD / 2,
+      z1: wk.PD / 2,
+      top: PAR + wk.PT,
+      t: wk.PT,
+    });
+    // vrták je naskrz, až keď celý kužeľ hrotu vyjde spodkom dosky (nie však do stola)
+    const exitOf = (r) => wk.PT + Math.min(r * POINT, PAR * 0.9);
+    const showHole = () => drilled.update(holes);
     const addHole = (x, z, r) => {
-      const m = new THREE.Mesh(holeGeo, M.hole);
-      m.userData.stepSubtract = true;
-      m.position.set(x, PAR + wk.PT + 0.002, z);
-      plateW.add(m);
-      const h = { x, z, r, depth: 0, m, through: false };
+      const h = { x, z, r, depth: 0, through: false };
       holes.push(h);
       return h;
     };
@@ -399,14 +404,15 @@ function DrillSimulator({ onBack, params }) {
       [plateW, parG].forEach((g) => {
         for (let i = g.children.length - 1; i >= 0; i--) {
           const o = g.children[i];
-          if (o.geometry !== holeGeo) o.geometry.dispose();
+          if (o === drilled.mesh) continue;
+          o.geometry.dispose();
           g.remove(o);
         }
       });
       holes = [];
       box(parG, -0.8, -0.6, 0, PAR, -wk.PD / 2, wk.PD / 2, M.steel);
       box(parG, 0.6, 0.8, 0, PAR, -wk.PD / 2, wk.PD / 2, M.steel);
-      box(plateW, -wk.PW / 2, wk.PW / 2, PAR, PAR + wk.PT, -wk.PD / 2, wk.PD / 2, M.plate);
+      drilled.resize(plateBox());
     };
     makePlate();
     const findHole = (x, z, r) => holes.find((h) => Math.hypot(h.x - x, h.z - z) < Math.max(0.012, r * 0.35));
@@ -598,7 +604,7 @@ function DrillSimulator({ onBack, params }) {
         const h = addHole(s.x, s.z, s.r);
         h.depth = s.depth;
         h.through = s.through;
-        showHole(h);
+        showHole();
       });
       return true;
     };
@@ -884,12 +890,12 @@ function DrillSimulator({ onBack, params }) {
           h.through = false;
         }
         if (depthNow > h.depth + 1e-5 && !h.through) {
-          h.depth = Math.min(depthNow, wk.PT + 0.01);
-          if (h.depth >= wk.PT) {
+          h.depth = Math.min(depthNow, exitOf(h.r));
+          if (h.depth >= exitOf(h.r) - 1e-4) {
             h.through = true;
             say(`${L('Diera', 'Hole')} Ø${st.bit} mm ${L('je prevŕtaná naskrz.', 'is drilled through.')}`, 'info');
           }
-          showHole(h);
+          showHole();
           st.drillT = t;
           chipAcc += dt * 40;
           while (chipAcc >= 1) {
@@ -951,7 +957,6 @@ function DrillSimulator({ onBack, params }) {
       ctrl.dispose();
       insp.dispose();
       wi.dispose();
-      holeGeo.dispose();
       disposeStage();
     };
   }, []);

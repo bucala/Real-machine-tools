@@ -36,6 +36,7 @@ import {
 } from './ui/artClassic';
 import { PrefBar } from './ui/common';
 import { MachineGrid } from './ui/menuGrid';
+import { CaughtDialog } from './ui/pc/caught';
 import {
   BystronicArt,
   CmmArt,
@@ -1287,6 +1288,7 @@ function App() {
   const params = Object.fromEntries(new URLSearchParams(query));
   return (
     <PrefsCtx.Provider value={{ prefs, setPref }}>
+      <CaughtDialog />
       {m ? (
         <SimBoundary key={m.id} onBack={() => go(mm ? 'moderne' : '')}>
           <Suspense fallback={<SimLoading />}>

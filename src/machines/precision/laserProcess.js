@@ -198,9 +198,28 @@ export function createLaserProcess() {
       if (msg) S.alarm = msg;
     },
     reset() {
-      Object.assign(S, { phase: 'idle', ops: [], op: 0, results: [], alarm: null, done: false, beam: false });
+      Object.assign(S, {
+        phase: 'idle',
+        ops: [],
+        op: 0,
+        results: [],
+        alarm: null,
+        done: false,
+        beam: false,
+        tipNext: false,
+        tipped: null,
+      });
       S.head.z = 30;
       job = null;
+    },
+    // ukážka kolízie: prvý dokončený diel sa v rošte prevráti a jeho hrana ostane stáť v dráhe hlavy
+    demoTip() {
+      S.tipNext = true;
+      S.tipped = null;
+    },
+    clearTip() {
+      S.tipNext = false;
+      S.tipped = null;
     },
     setCond(cond) {
       if (job) job.cond = { ...job.cond, ...cond };
@@ -223,12 +242,18 @@ export function createLaserProcess() {
           const [tx, ty] = o.pts[0],
             d = Math.hypot(tx - S.head.x, ty - S.head.y),
             v = (BREVIS.rapid * 1000) / 60,
-            step = Math.min(d, v * rest);
+            step = Math.min(d, v * rest, S.tipped ? 8 : Infinity);
           if (d > 1e-6) {
             S.head.x += ((tx - S.head.x) / d) * step;
             S.head.y += ((ty - S.head.y) / d) * step;
           }
-          S.head.z = 1 + 29 * Math.min(1, d / 150);
+          // vztýčený výrezok stojí tesne pri tryske: narazí doň hneď pri rozjazde k ďalšiemu dielu
+          if (S.tipped && Math.hypot(S.head.x - S.tipped.at[0], S.head.y - S.tipped.at[1]) > 6) {
+            S.phase = 'hold';
+            S.alarm = 'headcrash';
+            break;
+          }
+          S.head.z = S.tipped ? 1 : 1 + 29 * Math.min(1, d / 150);
           rest -= step / v;
           S.time += step / v;
           if (d - step < 1e-6) {
@@ -284,6 +309,10 @@ export function createLaserProcess() {
           if (S.s >= o.len - 1e-6) {
             S.results[S.op] = S.q;
             finished.push({ op: S.op, q: S.q, o });
+            if (S.tipNext && !o.inner) {
+              S.tipNext = false;
+              S.tipped = { op: S.op, pts: o.pts, at: [S.head.x, S.head.y] };
+            }
             S.op++;
             S.stage = 'move';
           }

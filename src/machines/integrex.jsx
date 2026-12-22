@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
-import { L, LL } from '../core/i18n';
+import { L, LL, LOCALE } from '../core/i18n';
+import { mmss } from '../core/format';
 import { approach, clamp } from '../core/util';
+import { beaconState, createBeacon } from '../core/beacon';
+import { createCrash } from '../core/crash';
+import { shaftBrep, shaftFeatures, shaftMesh } from '../core/shaftModel';
+import { exportExactStep } from '../core/step';
 import { createParticles } from '../core/particles';
+import { CrashDemo } from '../ui/crashDemo';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { SectionInfo } from '../ui/sectionInfo';
-import { WorkAreaButton } from '../ui/workAreaWindow';
-import { useTouchScreen } from '../ui/touchScreen';
 import {
   HelpFooter,
   PanelHeader,
@@ -15,7 +19,6 @@ import {
   SceneView,
   SegRow,
   Slider,
-  SoundToggle,
   ViewSection,
   mkParts,
   useMachine,
@@ -24,8 +27,18 @@ import {
 } from '../ui/common';
 import { createClassicScene } from './classic/scaffold';
 import { workAreaFeed } from '../core/workAreaFeed';
-import { IM, MAZAK_ORANGE, buildIntegrex, m2w } from './precision/integrexModel';
-import { BLANKS, MATERIAL, PROGRAMS, createIntegrex, integrexChecks, measurePart } from './precision/integrexProcess';
+import { IntegrexHmi } from './integrexHmi';
+import { IM, buildIntegrex, m2w } from './precision/integrexModel';
+import { DOCK, MAIN, MON, drawMain, drawMonitor, drawOff, feedAngle } from './precision/smoothAi';
+import {
+  BLANKS,
+  CRASHES,
+  MATERIAL,
+  PROGRAMS,
+  createIntegrex,
+  integrexChecks,
+  measurePart,
+} from './precision/integrexProcess';
 import { downloadText } from '../core/download';
 
 // =====================================================================
@@ -97,8 +110,8 @@ const integrexParts = () =>
       'SmoothAi control panel',
       'MAZATROL SmoothAi s dotykovým displejom',
       'MAZATROL SmoothAi with touch screen',
-      'Čierny panel s chrómovým zaobleným rámom na otočnom stojane pred dverami: horný široký displej (vyťaženie, zaťaženie vretien, životnosť nástrojov, výroba), oranžový pás MAZATROL SmoothAi, dotykový displej na výšku (polohy, program, zaťaženie vretien, korekcie nástrojov), klávesnica s oranžovými popismi, CYCLE START, FEED HOLD, RESET, tlačidlo dverí, núdzový STOP, prepínače korekcií posuvu, vretena a rýchloposuvu, kľúčový spínač a zavesený ručný ovládač s kolieskom na špirálovom kábli. Dvojklik na displej otvorí SmoothAi na celú obrazovku.',
-      'Black panel with a rounded chrome frame on a swivel stand in front of the doors: a wide upper display (utilisation, spindle loads, tool life, production), the orange MAZATROL SmoothAi band, a portrait touch screen (positions, program, spindle loads, tool offsets), a keypad with orange legends, CYCLE START, FEED HOLD, RESET, door key, emergency STOP, feed, spindle and rapid override switches, a key switch and a hand-held pendant with a handwheel on a coiled cable. Double-click the display to open SmoothAi full screen.',
+      'Panel na otočnom stĺpiku pred dverami. Hore je samostatný monitor na kĺbe (nástroje a program alebo digitálne dvojča), pod ním k obsluhe naklonený pult s hliníkovými bočnicami: veľká dotyková obrazovka (zaťaženie vretien, polohy osí, priebeh programu, hlásenia) a klávesnica s oranžovými šesťhrannými klávesmi osí. Vľavo sú núdzový STOP, ručné koliesko a prepínače korekcií rýchloposuvu, vretena a posuvu, dole NC POWER, kľúčový spínač, dvere, FEED HOLD a CYCLE START, vpravo číselný blok s RESET. Na boku visí ručný ovládač s kolieskom. Dvojklik na obrazovku otvorí SmoothAi na celú obrazovku.',
+      'A panel on a swivel post in front of the doors. On top is a separate hinged monitor (tools and program, or the digital twin); below it a console tilted towards the operator with aluminium side rails: a large touch screen (spindle loads, axis positions, program progress, messages) and a keypad with orange hexagonal axis keys. On the left are the emergency STOP, the handwheel and the rapid, spindle and feed override switches, at the bottom NC POWER, the key switch, door, FEED HOLD and CYCLE START, on the right the number pad with RESET. A hand-held pendant with a handwheel hangs on the side. Double-click a screen to open SmoothAi full screen.',
     ],
     [
       'obrobok',
@@ -258,6 +271,14 @@ const ALARMS = () => ({
     'The spindle is in C-axis mode – switch it off with M202.',
   ),
   cnotmode: L('Polohovanie osi C bez režimu M200.', 'C-axis positioning without M200 mode.'),
+  headpart: L(
+    'Kolízia: držiak nástroja alebo frézovacia hlava narazila do obrobku.',
+    'Collision: the tool holder or the milling head hit the workpiece.',
+  ),
+  headchuck: L(
+    'Kolízia: držiak nástroja alebo frézovacia hlava narazila do skľučovadla.',
+    'Collision: the tool holder or the milling head hit the chuck.',
+  ),
   chuck1: L('Kolízia nástroja so skľučovadlom hlavného vretena.', 'Tool collision with the main spindle chuck.'),
   chuck2: L('Kolízia nástroja so skľučovadlom druhého vretena.', 'Tool collision with the second spindle chuck.'),
   limit: L('Koncový spínač – cieľ mimo zdvihu osí.', 'Travel limit – target outside the axis strokes.'),
@@ -499,6 +520,23 @@ function IntegrexSimulator({ onBack, params }) {
               `B ${tele.pos.b.toFixed(1)}°`,
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={running}
+            hit={ui.prog === 'kolizia' && CRASHES.includes(tele.alarm)}
+            happens={L(
+              'Program O3000 vŕta diery v prírube hotového hriadeľa. Vrták T08 je v krátkom držiaku, takže sa k prírube dostane len tak, že hlava príde až k čelu hriadeľa.',
+              'Program O3000 drills holes in the flange of a finished shaft. Drill T08 sits in a short holder, so it can reach the flange only if the head comes right up to the end face of the shaft.',
+            )}
+            cause={L(
+              'Vrták s držiakom má vyloženie 230 mm, čap pred prírubou je dlhý 360 mm – držiak a hlava už nemajú kam ísť.',
+              'The drill with its holder reaches 230 mm, the journal in front of the flange is 360 mm long – the holder and head have nowhere to go.',
+            )}
+            prevent={L(
+              'V programe prepíš T08 na T07 (predĺžený štíhly držiak, vyloženie 500 mm) a pred spustením porovnaj vyloženie nástroja s hĺbkou, do ktorej má dosiahnuť. O1000 ho už používa.',
+              'Change T08 to T07 in the program (extended slim holder, 500 mm reach) and compare the tool reach with the required depth before starting. O1000 already uses it.',
+            )}
           />
           <TaskSection
             machine="integrex"
@@ -748,397 +786,83 @@ function IntegrexSimulator({ onBack, params }) {
   );
 }
 
-// ---------- MAZATROL SmoothAi na celú obrazovku: displej (na výšku) a replika tlačidiel ----------
-function IntegrexHmi({ apiRef, ui, tele, set, onClose }) {
-  const canvasRef = useRef(null),
-    closeRef = useRef(null);
-  const paint = () => {
-    apiRef.current.paintHmi?.();
-    const src = apiRef.current.getHmiCanvas?.(),
-      cv = canvasRef.current;
-    if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-  };
-  const touch = useTouchScreen(apiRef, paint);
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus({ preventScroll: true });
-    const key = (e) => {
-      if (document.querySelector('.work-area-dialog[open]')) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', key, true);
-    let raf,
-      last = -1;
-    const draw = (now) => {
-      raf = requestAnimationFrame(draw);
-      if (now - last < 80) return;
-      last = now;
-      const src = apiRef.current.getHmiCanvas?.(),
-        cv = canvasRef.current;
-      if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener('keydown', key, true);
-      document.body.style.overflow = overflow;
-    };
-  }, []);
-  const act = (k, v) => apiRef.current.act?.[k]?.(v);
-  const message = ui.estop
-    ? L('Núdzový STOP', 'Emergency STOP')
-    : tele.alarm
-      ? L('Alarm – RESET', 'Alarm – RESET')
-      : { idle: 'READY', run: 'AUTO', hold: 'FEED HOLD', stop: 'M0', done: 'M30' }[tele.phase] || '';
-  const t2 = tele.tools.find((t) => t.t === 2);
-  return createPortal(
-    <div
-      className="hmi-fullscreen itx-hmi"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="itx-hmi-title"
-      onKeyDown={(e) => e.stopPropagation()}
-    >
-      <header className="hmi-full-toolbar">
-        <strong id="itx-hmi-title">
-          MAZAK INTEGREX e-500H-S <span>MAZATROL SmoothAi</span>
-        </strong>
-        <span className={`hmi-full-message ${tele.alarm || ui.estop ? 'alarm' : ''}`} role="status">
-          {message}
-        </span>
-        <WorkAreaButton apiRef={apiRef} />
-        <SoundToggle className="scene-btn" />
-        <button
-          ref={closeRef}
-          type="button"
-          className="scene-btn hmi-exit"
-          onClick={onClose}
-          aria-label={L('Späť k stroju', 'Back to machine')}
-          title={L('Späť k stroju', 'Back to machine')}
-        >
-          ×
-        </button>
-      </header>
-      <section className="itx-screen" aria-label={L('Displej SmoothAi', 'SmoothAi display')}>
-        <div className="itx-bezel">
-          <canvas
-            ref={canvasRef}
-            width="600"
-            height="800"
-            {...touch}
-            aria-label={L('Dotykový displej SmoothAi', 'SmoothAi touch screen')}
-          />
-          <b>
-            MAZATROL <i>SmoothAi</i>
-          </b>
-        </div>
-      </section>
-      <section className="itx-console" aria-label={L('Ovládacie tlačidlá', 'Control keys')}>
-        <div className="itx-lcd" aria-live="polite">
-          X {(tele.pos.x * 2).toFixed(3)} · Z {tele.pos.z.toFixed(3)} · B {tele.pos.b.toFixed(1)}
-        </div>
-        <div className="itx-keys">
-          <button type="button" className="itx-key go" onClick={() => act('start')}>
-            CYCLE START
-          </button>
-          <button type="button" className="itx-key hold" onClick={() => act('hold')}>
-            FEED HOLD
-          </button>
-          <button type="button" className="itx-key" onClick={() => act('reset')}>
-            RESET
-          </button>
-          <button
-            type="button"
-            className={`itx-key ${ui.door ? 'on' : ''}`}
-            aria-pressed={ui.door}
-            onClick={() => act('door')}
-          >
-            {ui.door ? L('ZATVORIŤ DVERE', 'CLOSE DOOR') : L('OTVORIŤ DVERE', 'OPEN DOOR')}
-          </button>
-          <button type="button" className="itx-key" onClick={() => act('newBlank')}>
-            {L('POLOTOVAR', 'BLANK')}
-          </button>
-          <button
-            type="button"
-            className={`itx-key ${ui.power ? 'on' : ''}`}
-            aria-pressed={ui.power}
-            onClick={() => act('power')}
-          >
-            POWER
-          </button>
-        </div>
-        <label className="itx-ovr">
-          FEED {ui.ovr} %
-          <input
-            type="range"
-            min="10"
-            max="150"
-            step="10"
-            value={ui.ovr}
-            onChange={(e) => set('ovr', +e.target.value)}
-          />
-        </label>
-        <div className="itx-wear">
-          <span>T02 X {t2 ? t2.wx.toFixed(3) : '–'}</span>
-          <button
-            type="button"
-            className="itx-key"
-            disabled={tele.phase === 'run'}
-            onClick={() => act('wear', [2, 'wx', +((t2?.wx || 0) - 0.005).toFixed(3)])}
-          >
-            −0,005
-          </button>
-          <button
-            type="button"
-            className="itx-key"
-            disabled={tele.phase === 'run'}
-            onClick={() => act('wear', [2, 'wx', +((t2?.wx || 0) + 0.005).toFixed(3)])}
-          >
-            +0,005
-          </button>
-        </div>
-        <button
-          type="button"
-          className={`prismo-estop itx-estop ${ui.estop ? 'on' : ''}`}
-          aria-pressed={ui.estop}
-          aria-label={
-            ui.estop ? L('Uvoľniť núdzový STOP', 'Release emergency STOP') : L('Núdzový STOP', 'Emergency STOP')
-          }
-          onClick={() => act('estop')}
-        />
-      </section>
-    </div>,
-    document.body,
-  );
-}
-
-// ---------- obrazovka SmoothAi (plátno 600 × 800) ----------
-function drawSmoothAi(g, W, H, d) {
-  g.fillStyle = '#121418';
-  g.fillRect(0, 0, W, H);
-  // hlavička
-  g.fillStyle = '#1d2026';
-  g.fillRect(0, 0, W, 50);
-  g.fillStyle = '#f2f2f2';
-  g.font = 'bold 19px Arial';
-  g.fillText('MAZATROL', 14, 32);
-  g.fillStyle = MAZAK_ORANGE;
-  g.font = 'italic bold 19px Arial';
-  g.fillText('SmoothAi', 122, 32);
-  g.fillStyle = '#9aa3ad';
-  g.font = '13px Arial';
-  g.fillText(`${d.prog} · ${d.mode}`, 230, 31);
-  g.fillStyle = d.alarm ? '#d23a31' : d.phase === 'run' ? '#2e9b4a' : '#5a6470';
-  g.fillRect(W - 132, 11, 120, 28);
-  g.fillStyle = '#fff';
-  g.font = 'bold 14px Arial';
-  g.textAlign = 'center';
-  g.fillText(d.alarm ? 'ALARM' : d.status, W - 72, 30);
-  g.textAlign = 'left';
-  // polohy
-  g.fillStyle = '#1a1d22';
-  g.fillRect(10, 60, W - 20, 196);
-  const ax = [
-    ['X', d.pos.x * 2, 3],
-    ['Y', d.pos.y, 3],
-    ['Z', d.pos.zp, 3],
-    ['B', d.pos.b, 3],
-    ['C', d.c, 3],
-    ['W', d.pos.w, 3],
-  ];
-  ax.forEach(([k, v, n], i) => {
-    const x = 24 + (i % 2) * 290,
-      y = 98 + Math.floor(i / 2) * 58;
-    g.fillStyle = MAZAK_ORANGE;
-    g.font = 'bold 22px Arial';
-    g.fillText(k, x, y);
-    g.fillStyle = '#f4f6f8';
-    g.font = 'bold 28px monospace';
-    g.textAlign = 'right';
-    g.fillText(v.toFixed(n), x + 250, y);
-    g.textAlign = 'left';
-  });
-  g.fillStyle = '#7d8792';
-  g.font = '12px Arial';
-  g.fillText(d.tx.posNote, 24, 248);
-  // vretená a zaťaženie
-  const bar = (y, label, rpm, load) => {
-    g.fillStyle = '#c9d0d7';
-    g.font = 'bold 14px Arial';
-    g.fillText(label, 20, y);
-    g.font = '14px monospace';
-    g.fillText(`${Math.round(rpm)} min-1`, 120, y);
-    g.fillStyle = '#2a2f36';
-    g.fillRect(260, y - 13, 260, 14);
-    g.fillStyle = load > 0.9 ? '#d23a31' : load > 0.6 ? '#e3a21a' : '#2fa34f';
-    g.fillRect(260, y - 13, (260 * clamp(load, 0, 1.2)) / 1.2, 14);
-    g.fillStyle = '#c9d0d7';
-    g.fillText(`${Math.round(load * 100)} %`, 530, y);
-  };
-  bar(290, 'SP1', d.rpm[0], d.holder === 1 ? 0 : d.load[0]);
-  bar(316, 'SP2', d.rpm[1], d.holder === 1 ? d.load[0] : 0);
-  bar(342, 'MILL', d.mill, d.load[1]);
-  g.fillStyle = '#c9d0d7';
-  g.font = '14px Arial';
-  g.fillText(d.toolLine, 20, 372);
-  // program
-  g.fillStyle = '#0d0f12';
-  g.fillRect(10, 384, W - 20, 214);
-  g.font = '14px monospace';
-  d.lines.forEach((l, i) => {
-    const y = 404 + i * 19;
-    if (l.cur) {
-      g.fillStyle = '#3a2a1f';
-      g.fillRect(12, y - 14, W - 24, 19);
-    }
-    g.fillStyle = l.cur ? '#ffd2b8' : '#a9b6c2';
-    g.fillText(`${String(l.n).padStart(4, ' ')}  ${l.t.slice(0, 58)}`, 18, y);
-  });
-  if (d.alarm) {
-    g.fillStyle = '#d23a31';
-    g.fillRect(10, 384, W - 20, 26);
-    g.fillStyle = '#fff';
-    g.font = 'bold 13px Arial';
-    g.fillText(d.alarmText.slice(0, 74), 16, 402);
-  }
-  // bočný pohľad (digitálne dvojča): profil obrobku a nástroj
-  g.fillStyle = '#16191e';
-  g.fillRect(10, 606, W - 20, 120);
-  // mierka podľa obrobku a nástroja (krátky čap aj dlhý hriadeľ), polomer v rovnakej mierke, najviac ±48 px
-  const zEnd = Math.max(d.pos.z, ...d.profile.map(([zm]) => zm), d.holder === 1 ? d.pos.w : 0);
-  const k = (W - 52) / clamp(zEnd + 120, 300, 3400),
-    rMax = Math.max(1, d.pos.x, ...d.profile.map(([, r]) => r)),
-    kr = Math.min(k, 48 / rMax),
-    ox = 26,
-    oy = 672;
-  g.fillStyle = '#5b636c';
-  g.fillRect(ox - 8, oy - 24, 8, 48); // SP1
-  if (ox + d.pos.w * k < W - 18) g.fillRect(ox + d.pos.w * k, oy - 24, 8, 48); // SP2
-  g.fillStyle = '#c3cad1';
-  d.profile.forEach(([zm, r]) => g.fillRect(ox + zm * k, oy - r * kr, Math.max(1, k * 10), 2 * r * kr));
-  g.fillStyle = MAZAK_ORANGE;
-  g.beginPath();
-  g.arc(ox + Math.min(d.pos.z * k, W - 40), oy - Math.min(d.pos.x * kr, 52), 4, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = '#7d8792';
-  g.font = '12px Arial';
-  g.fillText(d.tx.twin, 18, 620);
-  // dotykové tlačidlá
-  d.widgets.forEach((w) => {
-    g.fillStyle = w.on ? MAZAK_ORANGE : '#2a2f36';
-    g.fillRect(w.x, w.y, w.w, w.h);
-    g.fillStyle = '#fff';
-    g.font = 'bold 13px Arial';
-    g.textAlign = 'center';
-    g.fillText(w.label, w.x + w.w / 2, w.y + w.h / 2 + 5);
-    g.textAlign = 'left';
-  });
-}
-
 // ---------- obrobok: valcové pole polomerov → sieť ----------
-function createStockView(parent, mat, holeMat) {
-  let geo = null,
-    mesh = null,
+// Presné prvky (core/shaftModel.js); keď sa rozpracovaný tvar nedá zapísať prvkami, kreslí sa pole polomerov
+// v riadkoch, kde sa profil mení.
+function createStockView(parent, mat) {
+  let mesh = null,
     part = null,
-    rev = -1,
-    holes = null;
-  const mtx = new THREE.Matrix4(),
-    q = new THREE.Quaternion(),
-    sc = new THREE.Vector3(),
-    ps = new THREE.Vector3();
-  const xAxis = new THREE.Euler(0, 0, 0);
-  const build = (P) => {
-    if (mesh) {
-      parent.remove(mesh);
-      geo.dispose();
-    }
-    const J = P.ns + 2,
-      K = P.NT + 1;
-    geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(J * K * 3), 3));
-    const idx = [];
-    for (let j = 0; j < J - 1; j++)
-      for (let k = 0; k < P.NT; k++) {
-        const a = j * K + k,
-          b = a + K;
-        idx.push(a, b, a + 1, b, b + 1, a + 1);
-      }
-    geo.setIndex(idx);
-    mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.userData.noMerge = true;
-    mesh.frustumCulled = false;
-    parent.add(mesh);
-    part = P;
     rev = -1;
-    P.dirty = [0, P.ns - 1];
+  const raw = (P) => {
+    const j0 = Math.max(0, Math.round((P.faceA - P.blank.s0) / P.ds)),
+      j1 = Math.min(P.ns - 1, Math.round((P.faceB - P.blank.s0) / P.ds)),
+      rows = new Set([j0, j1]);
+    for (let j = j0 + 1, last = j0; j <= j1; j++)
+      if (Math.abs(P.rmax[j] - P.rmax[last]) > 0.05 || j - last >= 60) (rows.add(j - 1), rows.add(j), (last = j));
+    for (const h of P.holes)
+      if (h.radial) for (let x = -h.d; x <= h.d; x++) rows.add(Math.round((h.s + x - P.blank.s0) / P.ds));
+    for (const h of P.slots)
+      for (let x = h.s0 - h.d; x <= h.s1 + h.d; x += 2) rows.add(Math.round((x - P.blank.s0) / P.ds));
+    const js = [...rows].filter((j) => j >= j0 && j <= j1).sort((a, b) => a - b),
+      K = P.NT + 1,
+      pos = [],
+      idx = [];
+    [js[0], ...js, js.at(-1)].forEach((j, q, all) => {
+      const pad = !q || q === all.length - 1;
+      for (let k = 0; k < K; k++) {
+        const r = pad ? 0 : P.R[j * P.NT + (k % P.NT)] / 100,
+          th = (k / P.NT) * Math.PI * 2,
+          i = q * K + k;
+        pos.push(-(P.blank.s0 + j * P.ds) / 100, r * Math.cos(th), r * Math.sin(th));
+        if (q < all.length - 1 && k < P.NT) idx.push(i, i + K, i + 1, i + K, i + K + 1, i + 1);
+      }
+    });
+    return { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
   };
   const update = (P) => {
-    if (P !== part) build(P);
-    if (P.rev === rev) return false;
+    if (P === part && P.rev === rev) return false;
+    part = P;
     rev = P.rev;
-    const pos = geo.attributes.position.array,
-      K = P.NT + 1;
-    const [d0, d1] = P.dirty || [0, P.ns - 1];
-    const s0 = P.blank.s0;
-    for (let j = Math.max(-1, d0 - 1); j <= Math.min(P.ns, d1 + 1); j++) {
-      const jj = clamp(j, 0, P.ns - 1),
-        s = s0 + jj * P.ds;
-      const pad = j < 0 || j >= P.ns;
-      for (let k = 0; k <= P.NT; k++) {
-        const r = pad ? 0 : P.R[jj * P.NT + (k % P.NT)] / 100,
-          th = (k / P.NT) * Math.PI * 2;
-        const o = ((j + 1) * K + k) * 3;
-        pos[o] = -s / 100;
-        pos[o + 1] = r * Math.cos(th);
-        pos[o + 2] = r * Math.sin(th);
-      }
+    const F = shaftFeatures(P),
+      g = F ? shaftMesh(F, P.faceA) : raw(P);
+    if (!mesh) {
+      mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.noMerge = true;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
     }
-    P.dirty = null;
-    geo.attributes.position.needsUpdate = true;
-    geo.computeVertexNormals();
+    mesh.geometry.dispose();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+    if (g.nor) geo.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3));
+    else geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    // axiálne diery
-    if (!holes) {
-      holes = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 18).rotateZ(Math.PI / 2), holeMat, 24);
-      holes.userData.noMerge = true;
-      holes.frustumCulled = false;
-      parent.add(holes);
-    }
-    const ax = P.holes.filter((h) => !h.radial);
-    holes.count = Math.min(24, ax.length);
-    ax.slice(0, 24).forEach((h, i) => {
-      const r = h.d / 200,
-        len = (h.s1 - h.s0) / 100 + 0.008;
-      ps.set(-(h.s0 + h.s1) / 200, (h.rho / 100) * Math.cos(h.theta), (h.rho / 100) * Math.sin(h.theta));
-      sc.set(len, r, r);
-      q.setFromEuler(xAxis);
-      mtx.compose(ps, q, sc);
-      holes.setMatrixAt(i, mtx);
-    });
-    holes.instanceMatrix.needsUpdate = true;
+    mesh.geometry = geo;
     return true;
   };
-  return { update, mesh: () => mesh };
+  // presný STEP; null = tvar sa nedá zapísať prvkami a vyvezie sa sieť
+  const step = () => {
+    const F = part && shaftFeatures(part),
+      model = F && shaftBrep(F);
+    return model ? exportExactStep(model, { description: 'Machined steel shaft' }) : null;
+  };
+  return { update, step, mesh: () => mesh };
 }
 
 function buildIntegrexScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildIntegrex({ kit, det, M, grp });
+  dressMachine('integrex', x.root, x.G);
   const cnc = createIntegrex();
   const progById = (id) => PROGRAMS().find((p) => p.id === id) || PROGRAMS()[0];
   cnc.load({ id: c.prog, text: c.text });
   cnc.S.ovr = 1;
   Object.assign(st, { doorU: c.door ? 1 : 0, rot: [0, 0], toolRot: 0, lastTool: null, chipT: 0, scrT: 0, meshT: 0 });
   const partMat = new THREE.MeshStandardMaterial({ color: 0xbfc4c8, roughness: 0.3, metalness: 0.85 });
-  const holeMat = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.8, metalness: 0.1 });
-  const stock = createStockView(model.partG, partMat, holeMat);
+  const stock = createStockView(model.partG, partMat);
   // triesky
   const chips = createParticles(
     x.scene,
@@ -1147,22 +871,28 @@ function buildIntegrexScene(x) {
     260,
     false,
   );
+  const beacon = createBeacon({ red: model.lamps[0], yellow: model.lamps[1], green: model.lamps[2] });
+  const crash = createCrash(x.scene, { scale: 1.3 });
   const running = () => cnc.S.phase === 'run';
   const toolLen = () => (IM.NOSE + (cnc.S.tool?.len || 150)) / 100;
-  // displej SmoothAi
-  const scr = (() => {
+  // obrazovky SmoothAi: hlavný dotykový displej a horný monitor
+  const surface = (mesh, [w, h]) => {
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 600;
-    cv.height = 800;
+    cv.width = w;
+    cv.height = h;
     const tx = new THREE.CanvasTexture(cv);
     tx.colorSpace = THREE.SRGBColorSpace;
-    model.display.material.map = tx;
-    model.display.material.color.set(0xffffff);
-    model.display.material.needsUpdate = true;
+    tx.anisotropy = 8;
+    mesh.material.map = tx;
+    mesh.material.color.set(0xffffff);
+    mesh.material.needsUpdate = true;
     return { cv, tx };
-  })();
+  };
+  const scr = surface(model.display, MAIN),
+    scrMon = surface(model.monitor, MON);
   apiRef.current.getHmiCanvas = () => scr?.cv || null;
+  apiRef.current.getMonitorCanvas = () => scrMon?.cv || null;
 
   const act = {
     power: () => {
@@ -1221,6 +951,22 @@ function buildIntegrexScene(x) {
         cnc.newPart(p.blank);
       }
     },
+    // ukážka kolízie: pripraví stroj, upne predsústružený hriadeľ a spustí O3000
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) act.reset();
+      cnc.reset();
+      push('power', true);
+      cnc.S.power = true;
+      push('door', false);
+      cnc.setDoor(false);
+      act.prog('kolizia');
+      cnc.newPart(progById('kolizia').blank);
+      push('ts', 1);
+      st.demoView = true;
+      apiRef.current.view?.('priestor');
+      act.start();
+    },
     loadProg: () => {
       if (running()) return;
       const errs = cnc.load({ id: c.prog, text: c.text });
@@ -1244,72 +990,121 @@ function buildIntegrexScene(x) {
   };
 
   // ---------- dotyková obrazovka ----------
+  let page = 'list';
   const widgets = () => {
     const W = [],
-      b = (i, label, fn, on) => W.push({ x: 10 + i * 98, y: 740, w: 92, h: 48, label, fn, on });
-    b(0, 'START', act.start, running());
-    b(1, 'HOLD', act.hold, cnc.S.phase === 'hold');
-    b(2, 'RESET', act.reset, false);
-    b(3, L('DVERE', 'DOOR'), act.door, c.door);
-    b(4, 'T02 X−', () => act.wear([2, 'wx', +(cnc.S.tools[1].wx - 0.005).toFixed(3)]), false);
-    b(5, 'T02 X+', () => act.wear([2, 'wx', +(cnc.S.tools[1].wx + 0.005).toFixed(3)]), false);
+      b = (x, y, h, label, fn, on, hex) => W.push({ x, y, w: 176, h, label, fn, on, hex }),
+      feed = (d) => () => push('ovr', clamp(c.ovr + d, 10, 150)),
+      wear = (d) => () => act.wear([2, 'wx', +(cnc.S.tools[1].wx + d).toFixed(3)]);
+    b(14, 46, 56, 'START', act.start, running());
+    b(14, 112, 56, 'HOLD', act.hold, cnc.S.phase === 'hold');
+    b(14, 178, 56, 'RESET', act.reset, false);
+    b(14, 244, 56, L('DVERE', 'DOOR'), act.door, c.door);
+    b(14, 310, 56, L('POLOTOVAR', 'BLANK'), act.newBlank, false);
+    b(14, 640, 62, 'T02 X−', wear(-0.005), false, true);
+    b(14, 714, 62, 'T02 X+', wear(0.005), false, true);
+    b(812, 640, 62, 'FEED +', feed(10), false, true);
+    b(812, 714, 62, 'FEED −', feed(-10), false, true);
     return W;
   };
   let lastW = [];
+  const ROWS = 18;
   const progLines = () => {
     const P = cnc.S.prog;
     if (!P) return [];
     const lines = P.text.split('\n');
     const cur = P.blocks[cnc.S.block]?.line ?? -1;
-    const from = clamp(cur - 4, 0, Math.max(0, lines.length - 10));
-    return lines.slice(from, from + 10).map((t, i) => ({ n: from + i + 1, t, cur: from + i === cur }));
+    const from = clamp(cur - 7, 0, Math.max(0, lines.length - ROWS));
+    return lines.slice(from, from + ROWS).map((t, i) => ({ n: from + i + 1, t, cur: from + i === cur }));
   };
   const drawScreen = () => {
     if (!scr) return;
-    const g = scr.cv.getContext('2d');
+    const g = scr.cv.getContext('2d'),
+      gm = scrMon.cv.getContext('2d');
     if (!c.power) {
       lastW = [];
-      g.fillStyle = '#05070a';
-      g.fillRect(0, 0, 600, 800);
-      g.fillStyle = '#3a4048';
-      g.font = '20px Arial';
-      g.fillText(L('Riadenie vypnuté', 'Control off'), 210, 400);
+      drawOff(g, MAIN, L('Riadenie vypnuté – zapni NC POWER', 'Control off – switch on NC POWER'));
+      drawOff(gm, MON);
     } else {
       lastW = widgets();
       const S = cnc.S,
-        P = S.part;
+        P = S.part,
+        T = S.tool;
       const zp = P ? (S.sel === 1 ? P.z0 - P.blank.len - S.pos.z : S.pos.z - P.z0) : S.pos.z;
       const profile = [];
-      if (P) for (let j = 0; j < P.ns; j += 10) profile.push([P.z0 - cnc.sOfCol(j), P.rmax[j]]);
-      const T = S.tool;
-      drawSmoothAi(g, 600, 800, {
-        prog: S.prog ? `O${S.prog.id === 'cap' ? '2000' : '1000'}` : '----',
+      if (P) for (let j = 0; j < P.ns; j += 50) profile.push([P.z0 - cnc.sOfCol(j), P.rmax[j]]);
+      const prog = S.prog ? `O${{ cap: 2000, kolizia: 3000 }[S.prog.id] || 1000}` : '----',
+        lines = progLines(),
+        onSp2 = S.holder === 1,
+        toolLine = T ? `T${String(T.t).padStart(2, '0')}  ${L(T.sk, T.en)}` : L('bez nástroja', 'no tool'),
+        rpm = (v) => `${Math.round(v)}`,
+        kw = running() ? clamp(S.load.sp * 30 + S.load.mill * 30, 0.6, 60) : 0.4,
+        cz = S.sp[onSp2 ? 1 : 0].c;
+      drawMain(g, {
+        prog,
+        progName: L(progById(c.prog).sk, progById(c.prog).en).slice(0, 24),
         mode: S.sel ? 'SP2 G55' : 'SP1 G54',
         phase: S.phase,
         status: { idle: 'READY', run: 'AUTO RUN', hold: 'FEED HOLD', stop: 'M0 STOP', done: 'M30' }[S.phase],
         alarm: S.alarm,
         alarmText: S.alarm ? ALARMS()[S.alarm] || S.alarm : '',
-        pos: { ...S.pos, zp },
-        c: S.sp[S.holder === 1 ? 1 : 0].c,
-        rpm: [S.sp[0].rpm, S.sp[1].rpm],
-        mill: S.mill.rpm,
-        load: [S.load.sp, S.load.mill],
-        holder: S.holder,
-        toolLine: T
-          ? `T${String(T.t).padStart(2, '0')} ${L(T.sk, T.en)} · X ${T.wx.toFixed(3)} Z ${T.wz.toFixed(3)}`
-          : L('bez nástroja', 'no tool'),
-        lines: progLines(),
-        profile,
-        tx: {
-          posNote: L('X v priemere · Z v súradniciach obrobku', 'X on diameter · Z in workpiece coordinates'),
-          twin: L('Digitálne dvojča – profil obrobku a nástroj', 'Digital twin – workpiece profile and tool'),
-        },
+        line: lines.find((l) => l.cur)?.t || '',
+        gauges: [
+          ['T1', onSp2 ? 0 : S.load.sp, rpm(S.sp[0].rpm)],
+          ['M1', S.load.mill, rpm(S.mill.rpm)],
+          ['T2', onSp2 ? S.load.sp : 0, rpm(S.sp[1].rpm)],
+          ['F', (c.ovr / 150) * 0.8, `${c.ovr} %`],
+        ],
+        axes: [
+          ['X', S.pos.x * 2, S.pos.x / 410],
+          ['Y', S.pos.y, (S.pos.y + 250) / 500],
+          ['Z', zp, S.pos.z / 3048],
+          ['B', S.pos.b, (S.pos.b + 30) / 240],
+          ['C', cz, (((cz % 360) + 360) % 360) / 360],
+          ['W', S.pos.w, S.pos.w / 3048],
+        ],
+        progress: S.phase === 'done' ? 1 : cnc.progress(),
+        kw,
+        toolLine,
+        toolWear: T ? `X ${T.wx.toFixed(3)}   Z ${T.wz.toFixed(3)}` : '',
+        info: [
+          [L('Čas programu', 'Program time'), mmss(S.time)],
+          [L('Nástroj', 'Tool'), T ? `T${String(T.t).padStart(2, '0')}` : '–'],
+          [L('Chladenie', 'Coolant'), S.coolant ? L('ZAP', 'ON') : L('VYP', 'OFF')],
+          [L('Dvere', 'Door'), c.door ? L('OTVORENÉ', 'OPEN') : L('ZATVORENÉ', 'CLOSED')],
+          [L('Otáčky min⁻¹', 'Speed min⁻¹'), rpm(S.mill.rpm || S.sp[onSp2 ? 1 : 0].rpm)],
+        ],
+        tx: { posNote: L('X v priemere · Z v súradniciach obrobku', 'X on diameter · Z in workpiece coordinates') },
         widgets: lastW,
+      });
+      drawMonitor(gm, {
+        page,
+        tools: S.tools.map((t) => ({
+          t: t.t,
+          name: L(t.sk, t.en),
+          wear: `X ${t.wx.toFixed(3)}  Z ${t.wz.toFixed(3)}`,
+          on: t === T,
+        })),
+        lines,
+        pos: S.pos,
+        holder: S.holder,
+        profile,
+        toolLine,
+        message: S.alarm ? 'ALARM' : `${prog} · ${S.phase === 'run' ? 'AUTO' : 'READY'}`,
+        clock: new Date().toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' }),
+        tx: {
+          tools: L('NÁSTROJE A KOREKCIE', 'TOOLS AND OFFSETS'),
+          program: `PROGRAM ${prog}`,
+          twin: L('DIGITÁLNE DVOJČA', 'DIGITAL TWIN'),
+        },
       });
     }
     scr.tx.needsUpdate = true;
+    scrMon.tx.needsUpdate = true;
   };
-  const hitAt = (px, py) => lastW.find((w) => px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h);
+  const inBox = (px, py) => (w) => px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h;
+  const hitAt = (px, py) => lastW.find(inBox(px, py)),
+    dockAt = (px, py) => (c.power ? DOCK.find(inBox(px, py)) : null);
   apiRef.current.hmiPoint = (px, py) => {
     const w = hitAt(px, py);
     if (!w) return null;
@@ -1317,6 +1112,12 @@ function buildIntegrexScene(x) {
     return { id: w.label };
   };
   apiRef.current.hmiHover = (px, py) => !!hitAt(px, py);
+  apiRef.current.monitorPoint = (px, py) => {
+    const b = dockAt(px, py);
+    if (b) page = b.id;
+    return b ? { id: b.id } : null;
+  };
+  apiRef.current.monitorHover = (px, py) => !!dockAt(px, py);
   apiRef.current.paintHmi = drawScreen;
   // živý pohľad do pracovného priestoru (Priestor / Split)
   const tipV = new THREE.Vector3();
@@ -1393,7 +1194,7 @@ function buildIntegrexScene(x) {
   );
   x.dom?.addEventListener('dblclick', (e) => {
     const hit = ctrl.pickAt(e.clientX, e.clientY);
-    if (hit?.object !== model.display) return;
+    if (hit?.object !== model.display && hit?.object !== model.monitor) return;
     e.preventDefault();
     apiRef.current.openHmi?.();
   });
@@ -1409,7 +1210,7 @@ function buildIntegrexScene(x) {
         .clone()
         .add(v3(0, 3.2, 0)),
     zasobnik: () => v3(20.7, 21, IM.FRONT),
-    panel: () => v3(6.6, 17.5, IM.FRONT + 2.2),
+    panel: () => v3(7.9, 19.4, IM.FRONT + 2.2),
     obrobok: () => v3(IM.X0 + (cnc.S.part ? cnc.S.part.z0 - 400 : 400) / 100, IM.AX + 1.2, 0.5),
   });
   Object.assign(views, {
@@ -1430,12 +1231,14 @@ function buildIntegrexScene(x) {
       const xs = model.sp2Car.position.x;
       return [[xs - 3.2, IM.AX + 3.6, 6.4], [xs, IM.AX + 0.5, 0], true];
     },
-    panel: () => [[6.0, 15.5, 17.5], [6.6, 13.6, IM.FRONT + 2.0], true],
+    panel: () => [[4.6, 19, 28.4], [7.6, 14.7, IM.FRONT + 2.4], true],
     zhora: () => [[-2, 70, 8], [-2, 10, 0], true],
   });
   // Pozrieť obrobok: pri stojacom stroji
   const inspect = {
+    cnc,
     workObj: () => model.partG,
+    exportStep: () => stock.step(),
     workSpot: () => v3(-2, 15, 16),
     canInspect: () =>
       running() || cnc.S.phase === 'hold'
@@ -1529,10 +1332,29 @@ function buildIntegrexScene(x) {
     }
     chips.update(dt, () => IM.OPY0 + 0.05);
     // signálny stĺpik a tlačidlá
-    model.lamps[0].material.emissive?.setHex(S.alarm || c.estop ? 0xff2a1a : 0);
-    model.lamps[1].material.emissive?.setHex(!S.alarm && ['hold', 'stop', 'done'].includes(S.phase) ? 0xffc21a : 0);
-    model.lamps[2].material.emissive?.setHex(running() ? 0x2aff5a : 0);
+    beacon.set(
+      beaconState({
+        power: c.power,
+        alarm: !!S.alarm || c.estop,
+        run: running(),
+        wait: ['hold', 'stop'].includes(S.phase),
+        done: S.phase === 'done',
+      }),
+      dt,
+    );
+    // náraz: iskry a značka v mieste dotyku
+    if ((S.crash?.n || 0) !== (st.crashN || 0)) {
+      st.crashN = S.crash?.n || 0;
+      if (S.crash?.at) {
+        crash.bang(v3(...m2w(...S.crash.at)));
+        if (st.demoView) apiRef.current.view?.('hlava');
+        st.demoView = false;
+      } else crash.clear();
+    }
+    crash.update(dt);
     model.estop.position.z = c.estop ? -0.06 : 0;
+    model.knob.rotation.z = -feedAngle(c.ovr);
+    model.startLamp.emissive.setHex(running() ? 0x1fae45 : 0x000000);
     model.mainKnob.rotation.z = c.power ? -Math.PI / 2 : 0;
     if (scr && t - st.scrT > 0.25) {
       st.scrT = t;

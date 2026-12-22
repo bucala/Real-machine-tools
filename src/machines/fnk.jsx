@@ -629,16 +629,10 @@ function buildFnk(x) {
     return { pen, obst, q };
   };
   const doCut = (q) => {
-    let removed = 0;
     const R2 = q.r + q.len;
-    hf.cutRect(q.E[0] - R2, q.E[0] + R2, q.E[2] - q.r, q.E[2] + q.r, (i, xx, zz) => {
-      const yb = endMillBottom(q.E, q.a, q.r, q.len, xx, zz);
-      if (yb < hf.hgt[i]) {
-        removed += hf.hgt[i] - Math.max(0, yb);
-        hf.hgt[i] = Math.max(0, yb);
-        hf.mask[i] = 1;
-      }
-    });
+    const removed = hf.cut(q.E[0] - R2, q.E[0] + R2, q.E[2] - q.r, q.E[2] + q.r, (x, z) =>
+      endMillBottom(q.E, q.a, q.r, q.len, x, z),
+    );
     if (removed > 0) hf.rebuild();
     return removed;
   };

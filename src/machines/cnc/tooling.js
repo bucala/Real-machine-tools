@@ -2,6 +2,10 @@
 // (vrták 118°, skosovacia fréza 90°), lc dĺžka reznej časti, l dĺžka od čela vretena po špičku, s vyloženie z držiaka,
 // dh priemer držiaka, z počet zubov. Pick-up zásobník má 36 miest.
 import { L } from '../../core/i18n';
+import { COARSE, tapDrill } from '../../core/thread';
+
+// závitník: kužeľový nábeh tvaru C (2,5 stúpania); čelo je o niečo menšie ako predvŕtaná diera
+export const tapLead = (t) => ({ rt: tapDrill(t.d, t.p) / 2 - 0.2 * t.p, lead: 2.5 * t.p });
 
 export const defaultTools = () => [
   {
@@ -93,6 +97,33 @@ export const defaultTools = () => [
     z: 4,
   },
   { t: 10, name: L('Vrták Ø5', 'Drill Ø5'), kind: 'cone', tip: 118, d: 5, cr: 0, lc: 40, l: 125, s: 60, dh: 27, z: 2 },
+  {
+    t: 11,
+    name: L('Závitník M10', 'Tap M10'),
+    kind: 'tap',
+    d: 10,
+    p: 1.5,
+    cr: 0,
+    lc: 24,
+    l: 130,
+    s: 65,
+    dh: 32,
+    z: 3,
+  },
+  { t: 12, name: L('Závitník M6', 'Tap M6'), kind: 'tap', d: 6, p: 1, cr: 0, lc: 18, l: 120, s: 55, dh: 27, z: 3 },
+  {
+    t: 13,
+    name: L('Skosovacia fréza 90° Ø8', 'Chamfer mill 90° Ø8'),
+    kind: 'cone',
+    tip: 90,
+    d: 8,
+    cr: 0,
+    lc: 5,
+    l: 110,
+    s: 40,
+    dh: 27,
+    z: 4,
+  },
 ];
 // materiál polotovaru: kc = merný rezný odpor (N/mm²), farba obrobenej a surovej plochy
 export const MATERIALS = {
@@ -141,7 +172,16 @@ export function toolsFromComments(comments) {
     if (!(d > 0) || out.some((x) => x.t === t)) return;
     const cr = parseFloat((c.match(/\bCR\s*=\s*([\d.]+)/i) || [])[1] || '0') || 0;
     const tap = parseFloat((c.match(/TAPER\s*=\s*([\d.]+)/i) || [])[1] || '0') || 0;
-    const kind = /drill|spot|center|vrt/i.test(c) ? 'cone' : /chamfer|countersink|skos/i.test(c) ? 'cone' : 'mill';
+    const threading = /\btap\b|tapping|závitn[ií]k|zavitnik/i.test(c),
+      pitch = parseFloat((c.match(/\bP(?:ITCH)?\s*=\s*([\d.]+)/i) || [])[1]) || COARSE[d];
+    const kind =
+      threading && pitch
+        ? 'tap'
+        : /drill|spot|center|vrt/i.test(c)
+          ? 'cone'
+          : /chamfer|countersink|skos/i.test(c)
+            ? 'cone'
+            : 'mill';
     const tip = kind === 'cone' ? (tap > 0 ? tap : /chamfer|countersink|skos/i.test(c) ? 90 : 118) : 0;
     const ball = /ball|guľ/i.test(c);
     const lc = Math.max(d * 2.5, 12),
@@ -158,6 +198,7 @@ export function toolsFromComments(comments) {
       s,
       dh: d > 20 ? 63 : d > 12 ? 40 : 32,
       z: d >= 40 ? 5 : d > 8 ? 3 : 2,
+      ...(kind === 'tap' && { p: pitch }),
       cam: true,
     });
   });

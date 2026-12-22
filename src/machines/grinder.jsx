@@ -423,18 +423,8 @@ function GrinderSimulator({ onBack, params }) {
       });
       return m;
     };
-    const grind = (rx, rz, wb) => {
-      let rem = 0;
-      hf.cutRect(rx - 0.35, rx + 0.35, rz - HW, rz + HW, (k, x) => {
-        const lim = Math.max(0, wb + ((x - rx) * (x - rx)) / (2 * R));
-        if (hf.hgt[k] > lim + 1e-7) {
-          rem += hf.hgt[k] - lim;
-          hf.hgt[k] = lim;
-          hf.mask[k] = 1;
-        }
-      });
-      return rem;
-    };
+    const grind = (rx, rz, wb) =>
+      hf.cut(rx - 0.35, rx + 0.35, rz - HW, rz + HW, (x) => wb + ((x - rx) * (x - rx)) / (2 * R));
     const onChuck = (rx, rz, wb) => wb < 0 && Math.abs(rx) < 2.5 && Math.abs(rz) < 0.75 + HW;
     const wheelOn = () => st.wr > 500;
 
@@ -485,7 +475,17 @@ function GrinderSimulator({ onBack, params }) {
     // meranie, uloženie a export obrobku
     apiRef.current.measure = () => ({ info: hfInfo(hf) });
     apiRef.current.save = () =>
-      c.unclamped ? null : { v: 1, wk: { ...wk }, NX: hf.NX, NZ: hf.NZ, hgt: toB64(hf.hgt), mask: toB64(hf.mask) };
+      c.unclamped
+        ? null
+        : {
+            v: 1,
+            wk: { ...wk },
+            NX: hf.NX,
+            NZ: hf.NZ,
+            hgt: toB64(hf.hgt),
+            mask: toB64(hf.mask),
+            walls: toB64(hf.walls),
+          };
     apiRef.current.load = (r) => {
       if (!r || r.v !== 1) return false;
       push('bL', Math.round(r.wk.WX * 100));
@@ -497,6 +497,7 @@ function GrinderSimulator({ onBack, params }) {
       if (hf.NX !== r.NX || hf.NZ !== r.NZ) return false;
       hf.hgt.set(fromB64(r.hgt, Float32Array));
       hf.mask.set(fromB64(r.mask, Uint8Array));
+      if (r.walls) hf.walls.set(fromB64(r.walls, Float32Array));
       hf.rebuild(true);
       return true;
     };

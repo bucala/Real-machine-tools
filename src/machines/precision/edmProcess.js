@@ -80,6 +80,7 @@ export function createEdmProcess(stock) {
     done: false,
     alarm: null,
     sparking: false,
+    crash: false,
   };
   let job = null;
   const start = (config) => {
@@ -178,6 +179,18 @@ export function createEdmProcess(stock) {
           speed = Math.min(2, burn, row.feed == null ? Infinity : row.feed / 60);
         const before = stock.removed();
         S.depth = Math.min(row.depth, S.depth + h * (S.depth < 0 ? 4 : speed));
+        // elektróda je dlhšia, než si riadenie myslí: v prísuve sa dotkne obrobku skôr, ako generátor zapáli výboj
+        if (job.lenErr && S.depth < 0 && S.depth >= -job.lenErr) {
+          S.depth = -job.lenErr;
+          S.crash = true;
+          stop(
+            L(
+              'Kolízia: elektróda narazila v rýchlom prísuve do obrobku (nesprávna dĺžka elektródy).',
+              'Collision: the electrode hit the workpiece during the rapid approach (wrong electrode length).',
+            ),
+          );
+          return;
+        }
         if (S.depth > 0) {
           const z = stock.max[2] - S.depth,
             rx = e.w / 2 + gap,

@@ -6,6 +6,7 @@
 // a znakom ZEISS, biela pinola s keramickými vedeniami, snímač VAST XT gold s výmennou doskou a rubínovou guľôčkou;
 // ovládací panel s dvoma joystickmi na čele podstavca, bezpečnostné laserové skenery (DGUV), referenčná guľa,
 // zásobník snímačov, riadenie C99m a pracovisko s CALYPSO.
+import { buildDesk } from './prismoDesk';
 import * as THREE from 'three';
 import {
   bellowsTex,
@@ -21,6 +22,8 @@ import {
   texRepeat,
   textDraw as text,
 } from './precisionDetail';
+import { RACK, STYLI, STYLUS_KEYS, tipOf } from './cmmStyli';
+import { buildHousing } from './cmmHousingModel';
 
 export const PM = {
   GT: 8.2, // vrch granitu (820 mm)
@@ -34,11 +37,11 @@ export const PM = {
   HT: 10.2, // výška pravej skrine
   BEAM: 19.6, // spodok nosníka
   HEAD: 2.05, // dĺžka snímacej hlavy VAST XT gold
-  STY: 0.5, // dĺžka snímača 50 mm
 };
 // súradnice stola (mm) → svet
 export const t2w = (x, y, z) => [PM.TX0 + x / 100, PM.GT + z / 100, PM.TZ0 - y / 100];
 
+const srgb = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const ZEISS_BLUE = '#141F94';
 
 // profil čelného ozubeného kolesa (zjednodušený lichobežníkový zub) s dierou
@@ -149,7 +152,7 @@ export function buildPrismo({ kit, det, M, grp }) {
   seamRect(kit, left, -3.6, 3.6, 1.6, 6.6, 0, seamM);
   louvres(kit, left, -2.2, 2.2, 2.0, 3.4, 0, 7, M.black, 0.02);
   // granitová doska so zrazenými hranami
-  const granite = new THREE.MeshStandardMaterial({ map: graniteTex(), roughness: 0.34, metalness: 0.02 });
+  const granite = new THREE.MeshStandardMaterial({ map: graniteTex(), roughness: 0.52, metalness: 0.02 });
   granite.name = 'granite';
   const slab = rbox(base, GX0, GX1, GT - 1.2, GT, GZ0, GZ1, granite, 0.05);
   slab.name = 'granite-table';
@@ -257,11 +260,12 @@ export function buildPrismo({ kit, det, M, grp }) {
   rbox(bridge, GX1 + 0.4, HX1 - 0.3, HT + 0.56, BEAM + 2.6, -0.8, 0.8, M.white, 0.06);
   box(bridge, GX1 + 0.38, GX1 + 0.62, HT + 0.56, BEAM, -0.6, 0.6, M.black);
   seamRect(kit, bridge, GX1 + 0.55, HX1 - 0.45, HT + 1.0, HT + 3.0, 0.8, seamM, 0.018);
-  decal(bridge, 4.2, 0.62, text('PRISMO', '#5b6168', { size: 0.62 }), HX1 - 0.29, HT + 5.2, 0.4, Math.PI / 2, 512, 0);
+  const bok = decal(bridge, 4.0, 0.58, text('PRISMO', '#4d535a'), HX1 - 0.29, HT + 4.8, 0, Math.PI / 2, 512);
+  if (bok) bok.rotation.z = Math.PI / 2;
   const prismo = decal(bridge, 4.0, 0.58, text('PRISMO', '#4d535a'), HX1 - 1.0, HT + 4.8, 0.81, 0, 512);
   if (prismo) prismo.rotation.set(0, 0, Math.PI / 2);
   // nosník: tmavý spodok, biely vrch, vedenie a optické pravítko osi X, koncové čiapky
-  box(bridge, GX0 - 0.5, HX1 - 0.3, BEAM, BEAM + 0.45, -0.72, 0.72, M.black);
+  box(bridge, GX0 - 0.5, HX1 - 0.4, BEAM, BEAM + 0.45, -0.72, 0.72, M.black);
   rbox(bridge, GX0 - 0.5, HX1 - 0.3, BEAM + 2.45, BEAM + 2.6, -0.82, 0.82, M.white, 0.03);
   box(bridge, GX0 - 0.2, HX1 - 0.5, BEAM + 2.6, BEAM + 2.66, 0.05, 0.4, P.rail);
   box(bridge, GX0 - 0.2, HX1 - 0.5, BEAM + 2.47, BEAM + 2.57, 0.82, 0.84, glass(scaleTex('u', 13, 1)));
@@ -386,12 +390,9 @@ export function buildPrismo({ kit, det, M, grp }) {
     const a = (i / 3) * Math.PI * 2 + 0.3;
     add(head, new THREE.SphereGeometry(0.03, 10, 8), P.chrome, Math.cos(a) * 0.19, -1.975, Math.sin(a) * 0.19);
   }
-  cylY(head, 0.22, 0.2, -2.05, -1.98, 0, 0, P.hardened, 32);
-  const stylus = sub(head);
-  stylus.position.y = -PM.HEAD;
-  cylY(stylus, 0.05, 0.05, -0.06, 0, 0, 0, P.chrome, 16); // závitový adaptér M5
-  cylY(stylus, 0.035, 0.035, -0.18, -0.06, 0, 0, M.carbon, 12); // predĺženie z uhlíkových vlákien
-  cylY(stylus, 0.014, 0.022, -PM.STY + 0.02, -0.18, 0, 0, P.hardened, 10); // driek z tvrdokovu
+  // snímače: počiatok skupiny = dosadacia plocha výmennej dosky; nasadený visí na hlave, ostatné v zásobníku
+  const stylusHome = sub(head);
+  stylusHome.position.y = -PM.HEAD;
   const rubyMat = new THREE.MeshPhysicalMaterial({
     color: M.ruby?.color?.clone?.() || new THREE.Color(0xc2122a),
     roughness: 0.06,
@@ -400,9 +401,54 @@ export function buildPrismo({ kit, det, M, grp }) {
     clearcoatRoughness: 0.03,
     emissive: new THREE.Color(0x000000),
   });
-  const ball = add(stylus, new THREE.SphereGeometry(0.03, 24, 16), rubyMat, 0, -PM.STY, 0);
-  ball.userData.noMerge = true;
-  ball.name = 'ruby-stylus-tip';
+  const styli = {},
+    balls = {};
+  const cube = (g, y, w = 0.045) => {
+    rbox(g, -w, w, y - w, y + w, -w, w, P.anodized, 0.012); // titánová kocka s piatimi závitmi
+    for (const q of [-1, 1]) {
+      cylZ(g, 0.016, 0.016, q * w - 0.004, q * w + 0.004, 0, y, P.anodDark, 12);
+      cylX(g, 0.016, 0.016, q * w - 0.004, q * w + 0.004, y, 0, P.anodDark, 12);
+    }
+  };
+  for (const key of STYLUS_KEYS) {
+    const { tips, r } = STYLI[key],
+      g = sub(stylusHome),
+      L = -tips[0].off[2] / 100,
+      side = tips.length > 1 || tips[0].off[1] !== 0,
+      rs = r / 100;
+    g.name = `stylus-${key}`;
+    cylY(g, 0.22, 0.2, 0, 0.07, 0, 0, P.hardened, 32); // výmenná doska
+    cylY(g, 0.223, 0.223, 0.028, 0.04, 0, 0, P.gold, 32);
+    cylY(g, 0.05, 0.05, -0.06, 0, 0, 0, P.chrome, 16); // závitový adaptér M5
+    if (side) {
+      cylY(g, 0.035, 0.035, -L + 0.045, -0.06, 0, 0, M.carbon, 12);
+      cube(g, -L);
+    } else {
+      const ext = L > 0.6 ? 0.6 : 0.18; // predĺženie z uhlíkových vlákien, zvyšok driek z tvrdokovu
+      cylY(g, 0.035, 0.035, -ext, -0.06, 0, 0, M.carbon, 12);
+      cylY(g, 0.03, 0.035, -ext - 0.04, -ext, 0, 0, P.chrome, 12);
+      cylY(g, rs * 1.3, Math.max(rs * 1.5, 0.016), -L + 0.008, -ext - 0.04, 0, 0, P.hardened, 10);
+    }
+    balls[key] = tips.map(({ off, d }) => {
+      const [x, z] = [off[0] / 100, -off[1] / 100];
+      if (side) {
+        const len = Math.hypot(x, z),
+          arm = add(g, new THREE.CylinderGeometry(rs * 1.3, rs * 1.6, len - 0.045, 10), P.hardened);
+        arm.position.set((x / 2) * (1 + 0.045 / len), -L, (z / 2) * (1 + 0.045 / len));
+        arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, 0, z).normalize());
+        const nut = add(g, new THREE.CylinderGeometry(0.02, 0.02, 0.05, 6), P.chrome);
+        nut.position.set((x / len) * 0.07, -L, (z / len) * 0.07);
+        nut.quaternion.copy(arm.quaternion);
+      }
+      const b = add(g, new THREE.SphereGeometry(d / 200, 24, 16), rubyMat.clone(), x, -L, z);
+      b.userData.noMerge = true;
+      b.name = 'ruby-stylus-tip';
+      return b;
+    });
+    styli[key] = g;
+  }
+  let onHead = 'T1',
+    onTip = 0;
 
   // ================= ovládací panel (joysticky) na čele podstavca =================
   const panel = grp('panel');
@@ -619,20 +665,69 @@ export function buildPrismo({ kit, det, M, grp }) {
   const sphere = add(gula, new THREE.SphereGeometry(0.15, 36, 24), M.ceramic, wx, GT + sz / 100, wz);
   sphere.userData.noMerge = true;
   sphere.name = 'reference-sphere';
+  // zásobník: dva stĺpiky, nosník s vidlicami otvorenými dopredu a číslami, senzor obsadenia
   const rack = sub(gula);
-  const [rx0, , rz0] = t2w(40, 870, 0);
-  rack.position.set(rx0, GT, rz0);
-  rbox(rack, -0.16, 0.16, 0, 0.06, -0.16, 0.16, P.anodDark, 0.02);
-  box(rack, -0.06, 0.06, 0.06, 1.0, -0.06, 0.06, P.anodized);
-  rbox(rack, -0.08, 1.65, 0.95, 1.06, -0.13, 0.13, M.grey, 0.02);
-  [0.3, 0.8, 1.3].forEach((x, i) => {
-    cylY(rack, 0.16, 0.16, 0.86, 0.95, x, 0, P.anodDark, 24); // port zásobníka
-    box(rack, x - 0.17, x + 0.17, 0.93, 0.95, 0.12, 0.16, M.grey); // odklopné veko
-    cylY(rack, 0.14, 0.14, 0.81, 0.86, x, 0, P.hardened, 24); // adaptérová doska snímača
-    cylY(rack, 0.03, 0.03, 0.72, 0.81, x, 0, P.chrome, 10);
-    cylY(rack, 0.01, 0.014, 0.42 + i * 0.05, 0.72, x, 0, P.hardened, 8);
-    add(rack, new THREE.SphereGeometry(0.022, 12, 8), rubyMat, x, 0.42 + i * 0.05, 0);
-  });
+  {
+    const bx = RACK.beam.x.map((v) => PM.TX0 + v / 100),
+      [bz1, bz0] = RACK.beam.y.map((v) => PM.TZ0 - v / 100),
+      [by0, by1] = RACK.beam.z.map((v) => GT + v / 100);
+    for (const x of [bx[0] + 0.1, bx[1] - 0.1]) {
+      rbox(rack, x - 0.2, x + 0.2, GT, GT + 0.08, bz0 - 0.18, bz1 + 0.18, P.anodDark, 0.02);
+      cylY(rack, 0.07, 0.07, GT + 0.08, by0, x, (bz0 + bz1) / 2, P.anodized, 20);
+      cylY(rack, 0.1, 0.1, by0 - 0.06, by0, x, (bz0 + bz1) / 2, P.anodDark, 20);
+    }
+    rbox(rack, bx[0], bx[1], by0, by1, bz0, bz1, P.anodized, 0.02);
+    STYLUS_KEYS.forEach((key) => {
+      const [x, y, z] = t2w(RACK.x(key), RACK.y, RACK.z);
+      for (const q of [-1, 1]) {
+        rbox(
+          rack,
+          x + q * 0.17 - 0.05,
+          x + q * 0.17 + 0.05,
+          y - 0.07,
+          y - 0.002,
+          bz1 - 0.02,
+          z + 0.24,
+          P.anodDark,
+          0.01,
+        );
+        cylY(rack, 0.02, 0.02, y - 0.002, y + 0.02, x + q * 0.17, z + 0.21, P.chrome, 10); // poistný kolík
+      }
+      decal(
+        rack,
+        0.2,
+        0.13,
+        text(String(STYLI[key].no), '#eef1f3', { size: 0.8 }),
+        x + 0.33,
+        (by0 + by1) / 2,
+        bz1 + 0.004,
+        0,
+        64,
+      );
+      const lamp = box(
+        rack,
+        x - 0.36,
+        x - 0.3,
+        (by0 + by1) / 2 - 0.02,
+        (by0 + by1) / 2 + 0.02,
+        bz1,
+        bz1 + 0.006,
+        P.ledGreen,
+      );
+      lamp.userData.noMerge = true;
+    });
+  }
+  // presun snímača medzi hlavou a zásobníkom
+  const place = (tool) => {
+    onHead = tool;
+    for (const key of STYLUS_KEYS) {
+      const g = styli[key],
+        to = key === tool ? stylusHome : rack;
+      if (g.parent !== to) to.add(g);
+      g.position.set(...(key === tool ? [0, 0, 0] : t2w(RACK.x(key), RACK.y, RACK.z)));
+    }
+  };
+  place('T1');
 
   // ================= obrobky =================
   const parts = {};
@@ -667,6 +762,16 @@ export function buildPrismo({ kit, det, M, grp }) {
     g.visible = false;
     parts.teleso = g;
   }
+  // vzorový kontrolný diel: ložisková skriňa priamo na granite
+  {
+    const g = sub(wp),
+      cast = new THREE.MeshStandardMaterial({ color: srgb(0x7f868b), roughness: 0.82, metalness: 0.3 }),
+      machined = new THREE.MeshStandardMaterial({ color: srgb(0xc3c9ce), roughness: 0.34, metalness: 0.8 });
+    cast.name = 'housing-cast';
+    g.add(buildHousing({ cast, machined, dark: P.anodDark }));
+    g.visible = false;
+    parts.skrina = g;
+  }
   // ozubené koleso na stojane s tŕňom
   {
     const g = sub(wp);
@@ -689,53 +794,47 @@ export function buildPrismo({ kit, det, M, grp }) {
 
   // ================= riadenie C99m a pracovisko s PC (CALYPSO) =================
   const desk = grp('pracovisko');
-  desk.position.set(13.6, 0, 4.8);
-  rbox(desk, -2.4, 2.4, 7.2, 7.45, -1.2, 1.2, M.deskTop, 0.03);
-  [-2.25, 2.25].forEach((x) => {
-    box(desk, x - 0.08, x + 0.08, 0.06, 7.2, -1.05, 1.05, M.grey);
-    box(desk, x - 0.12, x + 0.12, 0, 0.06, -1.1, 1.1, P.anodDark);
-  });
-  box(desk, -2.2, 2.2, 6.6, 6.9, -1.05, -0.95, M.grey); // zadná priečka
-  rbox(desk, 0.8, 2.1, 0, 4.6, -1.0, 0.9, M.cab, 0.05); // skriňa riadenia C99m
-  louvres(kit, desk, 1.0, 1.9, 0.5, 1.6, 0.9, 6, M.grey, 0.015);
-  seamRect(kit, desk, 0.88, 2.02, 0.15, 4.5, 0.9, seamM, 0.015);
-  decal(desk, 0.8, 0.22, text('C99m', '#2b3035'), 1.45, 4.2, 0.91, 0, 256);
-  box(desk, 1.85, 1.95, 3.9, 3.96, 0.9, 0.92, P.ledGreen);
-  const mainSw = sub(desk);
-  mainSw.position.set(1.45, 3.4, 0.92);
-  rbox(mainSw, -0.18, 0.18, -0.18, 0.18, 0, 0.03, M.yellow, 0.03);
+  desk.position.set(14.6, 0, 4.4);
+  const { display, pcLed } = buildDesk({ kit, det, decal, sub }, desk);
+  // skriňa riadenia C99m stojí vpravo vedľa pultu
+  const ctl = sub(desk);
+  ctl.position.x = 4.4;
+  rbox(ctl, 0.8, 2.5, 0.25, 6.4, -1.6, 0.9, M.cab, 0.05);
+  box(ctl, 0.9, 2.4, 0, 0.25, -1.5, 0.8, P.anodDark);
+  louvres(kit, ctl, 1.05, 2.25, 0.7, 2.2, 0.9, 8, M.grey, 0.015);
+  seamRect(kit, ctl, 0.9, 2.4, 0.4, 6.25, 0.9, seamM, 0.015);
+  decal(ctl, 0.9, 0.25, text('C99m', '#2b3035'), 1.45, 5.8, 0.91, 0, 256);
+  box(ctl, 2.1, 2.2, 5.77, 5.83, 0.9, 0.92, P.ledGreen);
+  const mainSw = sub(ctl);
+  mainSw.position.set(1.65, 4.7, 0.92);
+  rbox(mainSw, -0.25, 0.25, -0.25, 0.25, 0, 0.03, M.yellow, 0.03);
   const mainKnob = sub(mainSw);
   mainKnob.position.z = 0.03;
-  cylZ(mainKnob, 0.11, 0.11, 0, 0.05, 0, 0, M.red, 20);
-  box(mainKnob, -0.03, 0.03, -0.15, 0.15, 0.05, 0.1, M.red);
-  hitProxy(mainSw, 0.25, 0, 0, 0.08);
-  rbox(desk, -2.0, -1.2, 0, 4.4, -0.8, 0.6, M.black, 0.04); // PC
-  louvres(kit, desk, -1.9, -1.3, 3.2, 4.1, 0.6, 5, P.anodDark, 0.01);
-  box(desk, -1.75, -1.45, 3.0, 3.03, 0.6, 0.61, P.led);
-  // monitor s CALYPSO
-  const mon = sub(desk);
-  mon.position.set(-0.3, 7.45, -0.55);
-  mon.rotation.y = -0.35;
-  cylY(mon, 0.32, 0.36, 0, 0.04, 0, 0, M.black, 28);
-  box(mon, -0.07, 0.07, 0.04, 0.95, -0.12, -0.02, P.anodDark);
-  rbox(mon, -1.55, 1.55, 0.85, 2.75, -0.07, 0.07, M.black, 0.03);
-  decal(mon, 0.34, 0.08, text('ZEISS', '#9aa3ad', { size: 0.8 }), 0, 0.89, 0.072, 0, 128);
-  const display = add(
-    mon,
-    new THREE.PlaneGeometry(2.95, 1.75),
-    new THREE.MeshBasicMaterial({ color: 0x0c1622, toneMapped: false }),
-    0,
-    1.84,
-    0.075,
+  cylZ(mainKnob, 0.15, 0.15, 0, 0.05, 0, 0, M.red, 20);
+  box(mainKnob, -0.04, 0.04, -0.2, 0.2, 0.05, 0.12, M.red);
+  hitProxy(mainSw, 0.35, 0, 0, 0.08);
+  // stavový maják na skrini riadenia
+  const sig = sub(ctl);
+  sig.position.set(1.65, 6.4, -0.5);
+  cylY(sig, 0.17, 0.19, 0, 0.08, 0, 0, P.anodDark, 24);
+  cylY(sig, 0.045, 0.045, 0.08, 1.5, 0, 0, P.brushed, 16);
+  const lamps = Object.fromEntries(
+    [
+      ['green', 0x14501f],
+      ['yellow', 0x7a6510],
+      ['red', 0x6a1410],
+    ].map(([k, color], i) => {
+      cylY(sig, 0.135, 0.135, 1.5 + i * 0.3, 1.53 + i * 0.3, 0, 0, P.anodDark, 24);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.02 });
+      return [k, cylY(sig, 0.125, 0.125, 1.53 + i * 0.3, 1.8 + i * 0.3, 0, 0, mat, 24)];
+    }),
   );
-  display.userData.noMerge = true;
-  rbox(desk, -1.2, 0.6, 7.45, 7.5, 0.15, 0.6, M.black, 0.02); // klávesnica
-  rbox(desk, 0.9, 1.15, 7.45, 7.52, 0.25, 0.55, M.black, 0.04); // myš
+  cylY(sig, 0.135, 0.1, 2.4, 2.47, 0, 0, P.anodDark, 24);
   cable(base, [
     [HX1, 2.0, -2.0],
     [9.0, 0.06, -1.0],
-    [12.6, 0.06, 4.2],
-    [14.7, 0.4, 4.2],
+    [16.6, 0.06, 1.2],
+    [20.6, 0.4, 2.7],
   ]);
 
   return {
@@ -743,7 +842,10 @@ export function buildPrismo({ kit, det, M, grp }) {
     carriage,
     ram,
     head,
-    ball,
+    get ball() {
+      return balls[onHead || 'T1'][onHead ? onTip : 0];
+    },
+    styli,
     bellows,
     chain,
     panel: { joyL, joyR, estop, estopG, btn, knob },
@@ -756,12 +858,17 @@ export function buildPrismo({ kit, det, M, grp }) {
     parts,
     sphere,
     display,
+    lamps,
+    pcLed,
     // poloha stredu guľôčky v súradniciach stola (mm)
-    setTip: (x, y, z) => {
-      const [wx2, wy2, wz2] = t2w(x, y, z);
+    setTip: (x, y, z, tool = 'T1', ix = 0) => {
+      if (tool !== onHead) place(tool);
+      onTip = ix;
+      const { off } = tipOf(tool, ix);
+      const [wx2, wy2, wz2] = t2w(x - off[0], y - off[1], z - off[2]); // dosadacia plocha snímača
       bridge.position.z = wz2;
       carriage.position.x = wx2;
-      ram.position.y = wy2 + PM.STY + PM.HEAD + 0.12; // spodok pinoly
+      ram.position.y = wy2 + PM.HEAD + 0.12; // spodok pinoly
       // mechy osi X: medzi stĺpmi a vozíkom
       const L0 = GX0 - 0.2,
         R0 = HX1 - 0.55,

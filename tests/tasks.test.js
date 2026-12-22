@@ -18,11 +18,7 @@ const block = () =>
     cut: 0xdddddd,
     mat: new THREE.MeshBasicMaterial(),
   });
-const cutBox = (hf, x0, x1, z0, z1, depthMm) =>
-  hf.cutRect(x0, x1, z0, z1, (k) => {
-    hf.hgt[k] = Math.min(hf.hgt[k], hf.H - depthMm / 100);
-    hf.mask[k] = 1;
-  });
+const cutBox = (hf, x0, x1, z0, z1, depthMm) => hf.cut(x0, x1, z0, z1, () => hf.H - depthMm / 100);
 
 describe('fréza', () => {
   it('drážka 20 × 5 cez celú dĺžku v strede', () => {

@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { SCREEN } from './precision/prismoDesk';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
+import { beaconState, createBeacon } from '../core/beacon';
+import { createCrash } from '../core/crash';
+import { CrashDemo } from '../ui/crashDemo';
 import { L, LL } from '../core/i18n';
 import { approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
 import { SectionInfo } from '../ui/sectionInfo';
 import { WorkAreaButton } from '../ui/workAreaWindow';
-import { useTouchScreen } from '../ui/touchScreen';
+import { BOOT_MS, PcScreen, drawPc } from '../ui/pc/prismoPc';
+import { PLAN_IDS, charName, loadProtocols, partName, planName, storeProtocols, stylusName } from '../ui/pc/protocols';
+import { HOUSING } from './precision/cmmHousing';
+import { STYLI, STYLUS_KEYS, tipKey, tipLabel } from './precision/cmmStyli';
 import {
   HelpFooter,
   PanelHeader,
@@ -31,12 +39,6 @@ import { downloadText } from '../core/download';
 // =====================================================================
 // SÚRADNICOVÝ MERACÍ STROJ ZEISS PRISMO 7/9/5 – VAST XT gold, C99m, CALYPSO, ovládací panel s joystickmi
 // =====================================================================
-const PLANS = () => [
-  ['kalibracia', L('Kalibrácia snímača', 'Stylus qualification')],
-  ['vyrovnanie', L('Vyrovnanie (báza)', 'Base alignment')],
-  ['teleso', L('Meranie telesa', 'Measure test block')],
-  ['koleso', L('Ozubené koleso', 'Spur gear')],
-];
 const fmt = (v, d = 4) => (v >= 0 ? '+' : '') + v.toFixed(d);
 const um = (v) => `${(v * 1000).toFixed(1)} µm`;
 
@@ -64,10 +66,10 @@ const prismoParts = () =>
       'snimac',
       'Pinola a snímač',
       'Ram and probe',
-      'Snímacia hlava VAST XT gold so snímačom Ø3 mm',
-      'VAST XT gold probe head with a Ø3 mm stylus',
-      'Biela pinola (os Z, 500 mm) nesie aktívnu skenovaciu hlavu VAST XT gold. Na nej je snímač dĺžky 50 mm s rubínovou guľôčkou Ø3 mm. Pred meraním sa kalibruje na referenčnej guli – zistí sa skutočný polomer guľôčky a jej poloha voči hlave. Pri náraze sa hlava vychýli a riadenie zastaví osi.',
-      'The white ram (Z axis, 500 mm) carries the VAST XT gold active scanning head with a 50 mm stylus and a Ø3 mm ruby ball. Before measuring it is qualified on the reference sphere – the true ball radius and its position relative to the head are determined. On impact the head deflects and the control stops the axes.',
+      'Snímacia hlava VAST XT gold s výmennými snímačmi',
+      'VAST XT gold probe head with exchangeable styli',
+      'Biela pinola (os Z, 500 mm) nesie aktívnu skenovaciu hlavu VAST XT gold. Na magnetickej doske sa strieda päť snímačov: priame s rubínovou guľôčkou Ø1,5, Ø3 a Ø8 mm, zalomený 90° na vodorovné diery a hviezdica so štyrmi guľôčkami Ø2 mm. Každá guľôčka sa pred meraním kalibruje na referenčnej guli – zistí sa jej skutočný polomer a poloha voči hlave. Pri náraze sa hlava vychýli a riadenie zastaví osi.',
+      'The white ram (Z axis, 500 mm) carries the VAST XT gold active scanning head whose magnetic plate takes five styli: straight ones with a Ø1.5, Ø3 and Ø8 mm ruby ball, an angled 90° one for horizontal bores and a star with four Ø2 mm balls. Every ball is qualified on the reference sphere before measuring – its true radius and position relative to the head are determined. On impact the head deflects and the control stops the axes.',
     ],
     [
       'panel',
@@ -102,17 +104,17 @@ const prismoParts = () =>
       'Reference sphere and rack',
       'Keramická referenčná guľa Ø30 mm',
       'Ceramic reference sphere Ø30 mm',
-      'Kalibrovaná guľa s certifikovaným priemerom slúži na kalibráciu snímača. Vedľa je zásobník na výmenu snímačov (stojan s portmi).',
-      'A calibrated sphere with a certified diameter is used to qualify the stylus. Next to it is the stylus change rack (stand with ports).',
+      'Kalibrovaná guľa s certifikovaným priemerom slúži na kalibráciu snímača. Vľavo vzadu je zásobník s piatimi snímačmi: hlava odloží snímač do vidlice zepredu a nový naberie zhora.',
+      'A calibrated sphere with a certified diameter is used to qualify the stylus. At the back left is the rack with five styli: the head puts a stylus into the fork from the front and picks up the new one from above.',
     ],
     [
       'obrobok',
       'Obrobok',
       'Workpiece',
-      'Skúšobné teleso alebo ozubené koleso',
-      'Test block or spur gear',
-      'Hliníkové teleso 200 × 140 × 60 mm s dierami Ø30 H7 a Ø20 alebo čelné ozubené koleso z = 24, m = 2,5 na stojane s tŕňom Ø20 mm. Poloha v upínači je známa len približne – presne ju určí vyrovnanie.',
-      'An aluminium block 200 × 140 × 60 mm with Ø30 H7 and Ø20 holes, or a spur gear z = 24, m = 2.5 on a stand with a Ø20 mm mandrel. Its position in the fixture is only roughly known – the alignment determines it exactly.',
+      'Ložisková skriňa, skúšobné teleso alebo ozubené koleso',
+      'Bearing housing, test block or spur gear',
+      'Vzorový diel je hliníková ložisková skriňa 180 × 130 × 90 mm: osadená diera Ø60 / Ø36 H7, štyri diery Ø9 v základni, predná diera Ø24 H7 a dve súosé bočné diery Ø16 H7. Ďalej hliníkové teleso 200 × 140 × 60 mm s dierami Ø30 H7 a Ø20 alebo čelné ozubené koleso z = 24, m = 2,5 na stojane s tŕňom Ø20 mm. Poloha v upínači je známa len približne – presne ju určí vyrovnanie.',
+      'The sample part is an aluminium bearing housing 180 × 130 × 90 mm: stepped bore Ø60 / Ø36 H7, four Ø9 holes in the base, a front bore Ø24 H7 and two coaxial side bores Ø16 H7. Also an aluminium block 200 × 140 × 60 mm with Ø30 H7 and Ø20 holes, or a spur gear z = 24, m = 2.5 on a stand with a Ø20 mm mandrel. Its position in the fixture is only roughly known – the alignment determines it exactly.',
     ],
     [
       'pracovisko',
@@ -120,8 +122,8 @@ const prismoParts = () =>
       'CALYPSO workstation',
       'Riadenie C99m a počítač s CALYPSO',
       'C99m controller and PC with CALYPSO',
-      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím softvérom ZEISS CALYPSO: merací plán, vyrovnanie, výsledky a protokol. Dvojklik na monitor v ručnom režime otvorí CALYPSO na celú obrazovku.',
-      'The C99m controller cabinet with the main switch, and a PC with ZEISS CALYPSO measuring software: inspection plan, alignment, results and report. Double-click the monitor in manual mode to open CALYPSO full screen.',
+      'Skriňa riadenia C99m s hlavným vypínačom, počítač s meracím programom: merací plán, vyrovnanie, výsledky a protokoly. Dvojklik na monitor v ručnom režime otvorí počítač na celú obrazovku. Maják na skrini riadenia ukazuje stav stroja.',
+      'The C99m controller cabinet with the main switch, and a PC with the measuring software: inspection plan, alignment, results and reports. Double-click the monitor in manual mode to open the computer full screen. The stack light on the controller shows the machine state.',
     ],
   ]);
 
@@ -153,6 +155,7 @@ function CmmDrawing({ kind }) {
       </svg>
     );
   }
+  if (kind === 'skrina') return <HousingDrawing />;
   return (
     <svg viewBox="0 0 260 150" role="img" aria-label={L('Skúšobné teleso', 'Test block')}>
       <rect x="20" y="25" width="200" height="100" fill="none" stroke={c} strokeWidth="1.5" />
@@ -174,11 +177,150 @@ function CmmDrawing({ kind }) {
     </svg>
   );
 }
+// výkres vzorového dielu: pohľad zhora a rez A – A
+function HousingDrawing() {
+  const c = 'currentColor',
+    k = 0.78,
+    B = HOUSING.bores,
+    line = { fill: 'none', stroke: c, strokeWidth: 1.3 },
+    axis = { stroke: c, strokeWidth: 0.6, strokeDasharray: '7 2 1.5 2' };
+  const T = (x, y) => [14 + x * k, 120 - y * k], // pohľad zhora
+    S = (x, z) => [14 + x * k, 222 - z * k]; // rez zvislou rovinou cez os
+  const [cx, cy] = T(90, 65);
+  const txt = (x, y, t, a = 'start') => (
+    <text x={x} y={y} fontSize="9" fill={c} textAnchor={a}>
+      {t}
+    </text>
+  );
+  const poly = (pts) => pts.map((p) => S(...p).join(',')).join(' ');
+  return (
+    <svg viewBox="0 0 290 236" role="img" aria-label={L('Ložisková skriňa', 'Bearing housing')}>
+      <rect x={T(0, 130)[0]} y={T(0, 130)[1]} width={180 * k} height={130 * k} rx={14 * k} {...line} />
+      <rect x={T(40, 105)[0]} y={T(40, 105)[1]} width={100 * k} height={80 * k} {...line} />
+      {[60, 36].map((d) => (
+        <circle key={d} cx={cx} cy={cy} r={(d / 2) * k} {...line} />
+      ))}
+      {['D1', 'D2', 'D3', 'D4'].map((id) => {
+        const [x, y] = T(B[id].c[0], B[id].c[1]);
+        return (
+          <g key={id}>
+            <circle cx={x} cy={y} r={4.5 * k} {...line} />
+            {txt(x + 5.5, y - 4, id)}
+          </g>
+        );
+      })}
+      <line x1="8" x2={20 + 180 * k} y1={cy} y2={cy} {...axis} />
+      <line x1={cx} x2={cx} y1="12" y2="230" {...axis} />
+      {/* rez */}
+      <polyline
+        points={poly([
+          [72, 0],
+          [0, 0],
+          [0, 25],
+          [40, 25],
+          [40, 57],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [40, 73],
+          [40, 90],
+          [60, 90],
+          [60, 73],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [40, 57],
+          [60, 57],
+          [60, 50],
+          [72, 50],
+          [72, 0],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [40, 73],
+          [60, 73],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [108, 0],
+          [180, 0],
+          [180, 25],
+          [140, 25],
+          [140, 57],
+          [120, 57],
+          [120, 50],
+          [108, 50],
+          [108, 0],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [140, 73],
+          [140, 90],
+          [120, 90],
+          [120, 73],
+          [140, 73],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [72, 0],
+          [108, 0],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [60, 90],
+          [120, 90],
+        ])}
+        {...line}
+      />
+      <polyline
+        points={poly([
+          [72, 50],
+          [108, 50],
+        ])}
+        {...line}
+      />
+      <circle cx={S(90, 65)[0]} cy={S(90, 65)[1]} r={12 * k} {...line} />
+      <line x1={S(28, 0)[0]} x2={S(152, 0)[0]} y1={S(0, 65)[1]} y2={S(0, 65)[1]} {...axis} />
+      {txt(cx + 26, S(0, 90)[1] - 3, 'A')}
+      {txt(S(30, 0)[0], S(0, 62)[1], 'G', 'end')}
+      {txt(S(146, 0)[0], S(0, 62)[1], 'F')}
+      {txt(S(103, 0)[0], S(0, 74)[1], 'E')}
+      {[
+        L('A: rovinnosť 0,02', 'A: flatness 0.02'),
+        L('B: Ø60 H7 · kruh. 0,01', 'B: Ø60 H7 · round. 0.01'),
+        L('C: Ø36 H7 · súos. 0,02 B', 'C: Ø36 H7 · coax. 0.02 B'),
+        L('D: 4 × Ø9 +0,1', 'D: 4 × Ø9 +0.1'),
+        L('poloha 0,1 · 150 × 100', 'position 0.1 · 150 × 100'),
+        L('E: Ø24 H7 · 25 ±0,05 od A', 'E: Ø24 H7 · 25 ±0.05 from A'),
+        L('F, G: Ø16 H7', 'F, G: Ø16 H7'),
+        L('súosovosť F – G 0,03', 'coaxiality F – G 0.03'),
+      ].map((t, i) => (
+        <g key={i}>{txt(162, 26 + i * 14, t)}</g>
+      ))}
+      {txt(162, 156, '180 × 130 × 90')}
+    </svg>
+  );
+}
 const mkTask = (id, title, desc, kind) => {
   const labels = {
     home: () => L('Osi referencované', 'Axes referenced'),
     cal: () => L('Snímač kalibrovaný na referenčnej guli', 'Stylus qualified on the reference sphere'),
     ball: () => L('Efektívny Ø guľôčky v ±10 µm', 'Effective ball Ø within ±10 µm'),
+    cals: () => L('Kalibrované všetky snímače, ktoré plán použije', 'All styli used by the plan qualified'),
     align: () => L('Vyrovnanie (báza) urobené pred meraním', 'Base alignment done before measuring'),
     temp: () => L('Meranie pri 19 – 22 °C', 'Measured at 19 – 22 °C'),
     report: () => L('Protokol so všetkými znakmi', 'Report with all characteristics'),
@@ -213,6 +355,16 @@ const CMM_TASK_LIST = [
         'Clamp the test block, qualify the stylus and run the base alignment (plane A, hole B1 – origin, B2 – X direction). At 19 – 22 °C run the block measurement, check the report and decide whether the part meets the drawing.',
       ),
     'teleso',
+  ),
+  mkTask(
+    'skrina',
+    () => L('Vzorový diel: ložisková skriňa', 'Sample part: bearing housing'),
+    () =>
+      L(
+        'Upni ložiskovú skriňu a spusti Kalibráciu všetkých snímačov – stroj si ich postupne berie zo zásobníka. Urob vyrovnanie a spusti meranie skrine: priame snímače Ø3, Ø8 a Ø1,5 zmerajú rovinu a zvislé diery, zalomený 90° prednú dieru a hviezdica obe bočné diery bez otočenia dielu. Potom rozhodni, či diel vyhovuje výkresu.',
+        'Clamp the bearing housing and run Qualify all styli – the machine takes them from the rack one by one. Run the base alignment and measure the housing: the straight Ø3, Ø8 and Ø1.5 styli measure the plane and the vertical bores, the angled 90° stylus the front bore and the star both side bores without turning the part. Then decide whether the part meets the drawing.',
+      ),
+    'skrina',
   ),
   mkTask(
     'koleso',
@@ -250,6 +402,10 @@ const ALARMS = () => ({
     'Snímač nie je kalibrovaný – spusti Kalibráciu snímača.',
     'The stylus is not qualified – run Stylus qualification.',
   ),
+  cals: L(
+    'Niektorý snímač pre tento plán nie je kalibrovaný – spusti Kalibráciu všetkých snímačov.',
+    'A stylus used by this plan is not qualified – run Qualify all styli.',
+  ),
   part: L('Upni obrobok, ku ktorému patrí merací plán.', 'Clamp the workpiece that belongs to the inspection plan.'),
   align: L('Najprv urob vyrovnanie (bázu) obrobku.', 'Run the base alignment of the part first.'),
   collision: L(
@@ -265,10 +421,10 @@ const reportHtml = (r) => {
   const rows = r.results
     .map(
       (x) =>
-        `<tr><td>${L(x.sk, x.en)}</td><td>${x.nom.toFixed(4)}</td><td>${fmt(x.hi, 3)} / ${fmt(x.lo, 3)}</td><td>${x.act.toFixed(4)}</td><td>${fmt(x.dev)}</td><td style="color:${x.ok ? '#137a2c' : '#c0181f'}">${x.ok ? 'OK' : L('MIMO', 'OUT')}</td></tr>`,
+        `<tr><td>${charName(x)}</td><td>${x.nom.toFixed(4)}</td><td>${fmt(x.hi, 3)} / ${fmt(x.lo, 3)}</td><td>${x.act.toFixed(4)}</td><td>${fmt(x.dev)}</td><td style="color:${x.ok ? '#137a2c' : '#c0181f'}">${x.ok ? 'OK' : L('MIMO', 'OUT')}</td></tr>`,
     )
     .join('');
-  return `<!doctype html><meta charset="utf-8"><title>CALYPSO</title><style>body{font:14px Arial;margin:24px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;text-align:right}td:first-child{text-align:left}</style><h2>ZEISS PRISMO 7/9/5 · ${L('Protokol merania', 'Measurement report')}</h2><p>${L('Plán', 'Plan')}: ${r.plan} · ${L('Teplota', 'Temperature')} ${r.temp.toFixed(1)} °C · ${L('Teplotná kompenzácia', 'Temperature compensation')}: ${r.comp ? L('áno', 'yes') : L('nie', 'no')}</p><table><tr><th>${L('Znak', 'Characteristic')}</th><th>${L('Menovitá', 'Nominal')}</th><th>${L('Tolerancia', 'Tolerance')}</th><th>${L('Skutočná', 'Actual')}</th><th>${L('Odchýlka', 'Deviation')}</th><th></th></tr>${rows}</table><p>${L('Výučbová simulácia – nie je to protokol CALYPSO.', 'Training simulation – not a CALYPSO report.')}</p>`;
+  return `<!doctype html><meta charset="utf-8"><title>CALYPSO</title><style>body{font:14px Arial;margin:24px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;text-align:right}td:first-child{text-align:left}</style><h2>ZEISS PRISMO 7/9/5 · ${L('Protokol merania', 'Measurement report')}</h2><p>${L('Plán', 'Plan')}: ${planName(r.plan)} · ${L('Teplota', 'Temperature')} ${r.temp.toFixed(1)} °C · ${L('Teplotná kompenzácia', 'Temperature compensation')}: ${r.comp ? L('áno', 'yes') : L('nie', 'no')}</p><table><tr><th>${L('Znak', 'Characteristic')}</th><th>${L('Menovitá', 'Nominal')}</th><th>${L('Tolerancia', 'Tolerance')}</th><th>${L('Skutočná', 'Actual')}</th><th>${L('Odchýlka', 'Deviation')}</th><th></th></tr>${rows}</table><p>${L('Výučbová simulácia – nie je to protokol CALYPSO.', 'Training simulation – not a CALYPSO report.')}</p>`;
 };
 
 function PrismoSimulator({ onBack, params }) {
@@ -279,8 +435,11 @@ function PrismoSimulator({ onBack, params }) {
     power: false,
     air: false,
     estop: false,
-    plan: 'kalibracia',
-    part: '',
+    plan: 'sustava',
+    crashDemo: false,
+    pc: 'off', // počítač: off → boot (5 s) → on
+    pcApp: false,
+    part: 'skrina', // vzorový kontrolný diel je upnutý hneď po otvorení
     temp: 20.4,
     comp: true,
     ovr: 100,
@@ -292,7 +451,18 @@ function PrismoSimulator({ onBack, params }) {
     manual: false,
   };
   const { ctl, ui, setUi, set, selected, selectPart, apiRef } = useMachine(init);
-  const [hmi, setHmi] = useState(false);
+  const [hmi, setHmi] = useState(false),
+    [wins, setWins] = useState([]),
+    [protocols, setList] = useState(loadProtocols);
+  const setProtocols = (fn) => setList((l) => storeProtocols(fn(l)));
+  // systém nabehne aj vtedy, keď sa okno počítača medzitým zavrie
+  useEffect(() => {
+    if (ui.pc !== 'boot') return undefined;
+    const t = setTimeout(() => set('pc', 'on'), BOOT_MS);
+    return () => clearTimeout(t);
+  }, [ui.pc]);
+  const inspectOpen = wins.includes('inspect');
+  useEffect(() => set('pcApp', inspectOpen), [inspectOpen]);
   useEffect(() => {
     apiRef.current.openHmi = () => setHmi(true);
   }, [apiRef]);
@@ -300,6 +470,8 @@ function PrismoSimulator({ onBack, params }) {
     phase: 'idle',
     homed: false,
     cal: null,
+    tool: 'T1',
+    cals: [],
     aligned: false,
     tip: PRISMO.home,
     air: 0,
@@ -361,7 +533,10 @@ function PrismoSimulator({ onBack, params }) {
         : !tele.homed
           ? { kind: 'warn', text: L('Otvor vzduch a referencuj osi.', 'Open the air and reference the axes.') }
           : tele.phase === 'run' || tele.phase === 'home'
-            ? { kind: 'run', text: `${L('CNC beh', 'CNC run')} – ${Math.round(tele.progress * 100)} %` }
+            ? {
+                kind: 'run',
+                text: `${tele.plan === 'vymena' ? planName('vymena') : L('CNC beh', 'CNC run')} – ${Math.round(tele.progress * 100)} %`,
+              }
             : tele.phase === 'done'
               ? {
                   kind: 'run',
@@ -411,7 +586,7 @@ function PrismoSimulator({ onBack, params }) {
         apiRef={apiRef}
         tools={
           <button type="button" className="scene-btn" onClick={() => setHmi(true)}>
-            CALYPSO
+            {L('Počítač', 'Computer')}
           </button>
         }
         tips={[
@@ -421,7 +596,16 @@ function PrismoSimulator({ onBack, params }) {
           ),
         ]}
       />
-      {hmi && <PrismoHmi apiRef={apiRef} ui={ui} tele={tele} set={set} onClose={() => setHmi(false)} />}
+      {hmi && (
+        <PrismoHmi
+          apiRef={apiRef}
+          ui={ui}
+          tele={tele}
+          set={set}
+          onClose={() => setHmi(false)}
+          pc={{ wins, setWins, protocols, setProtocols }}
+        />
+      )}
       <aside className="panel">
         <fieldset className="machine-settings" disabled={ui.unclamped}>
           <PanelHeader
@@ -439,10 +623,27 @@ function PrismoSimulator({ onBack, params }) {
               ['Z', `${tele.tip[2].toFixed(3)} mm`],
             ]}
             foot={[
-              ui.part ? L(PARTS[ui.part].sk, PARTS[ui.part].en) : L('bez obrobku', 'no workpiece'),
+              ui.part ? partName(ui.part) : L('bez obrobku', 'no workpiece'),
               `${ui.temp.toFixed(1)} °C${tempOk ? '' : ' ⚠'}`,
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={tele.phase === 'run' || tele.phase === 'home'}
+            hit={ui.crashDemo && tele.alarm === 'collision'}
+            happens={L(
+              'Merací plán bez bezpečnej roviny: snímač zíde vedľa obrobku a prejde k ďalšiemu bodu priamo, nie ponad obrobok.',
+              'An inspection plan without a safety plane: the stylus goes down beside the workpiece and moves straight to the next point instead of over the part.',
+            )}
+            cause={L(
+              'V pláne chýba bezpečná výška medzi znakmi – driek a guľôčka narazili do boku obrobku rýchlosťou prejazdu.',
+              'The plan has no clearance height between features – the stylus hit the side of the part at positioning speed.',
+            )}
+            prevent={L(
+              'Bezpečnú kocku nastav nad najvyšší bod obrobku a upínača a nový plán prvý raz spusti so zníženou rýchlosťou. Po kolízii snímač odíď joystickom, daj Reset a znova ho nakalibruj.',
+              'Set the safety cube above the highest point of the part and fixture and run a new plan at reduced speed the first time. After a collision move away with the joystick, press Reset and requalify the stylus.',
+            )}
           />
           <TaskSection
             machine="prismo"
@@ -497,20 +698,31 @@ function PrismoSimulator({ onBack, params }) {
                 {ui.estop ? L('Uvoľniť STOP', 'Release STOP') : L('Núdzový STOP', 'Emergency STOP')}
               </button>
               <button type="button" className="btn col-span-2" onClick={() => setHmi(true)}>
-                {L('Otvoriť CALYPSO', 'Open CALYPSO')}
+                {L('Otvoriť počítač', 'Open the computer')}
               </button>
             </div>
-            <SegRow
-              label={L('Merací plán', 'Inspection plan')}
-              value={ui.plan}
-              options={PLANS()}
-              onChange={(v) => set('plan', v)}
-            />
+            <p className="text-sm font-semibold mt-3 mb-2" id="cmm-plan">
+              {L('Merací plán', 'Inspection plan')}
+            </p>
+            <div className="grid grid-cols-2 gap-2 mb-2" role="group" aria-labelledby="cmm-plan">
+              {PLAN_IDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`btn ${ui.plan === k ? 'on' : ''}`}
+                  aria-pressed={ui.plan === k}
+                  onClick={() => set('plan', k)}
+                >
+                  {planName(k)}
+                </button>
+              ))}
+            </div>
             <SegRow
               label={L('Upnutý obrobok', 'Clamped workpiece')}
               value={ui.part}
               options={[
                 ['', L('žiadny', 'none')],
+                ['skrina', L('skriňa', 'housing')],
                 ['teleso', L('teleso', 'block')],
                 ['koleso', L('koleso', 'gear')],
               ]}
@@ -521,6 +733,41 @@ function PrismoSimulator({ onBack, params }) {
               label={L('Obsluha v ochrannej zóne skenerov', 'Operator inside the scanner zone')}
               onClick={() => set('zone', !ui.zone)}
             />
+          </div>
+          <div className="sec">
+            <div className="section-heading">
+              <h2 className="sec-title mb-2">{L('Snímače', 'Styli')}</h2>
+              <SectionInfo title={L('Snímače a zásobník', 'Styli and rack')}>
+                <p>
+                  {L(
+                    'Veľká guľôčka je tuhšia a menej citlivá na drsnosť, malá sa zmestí do úzkych dier. Zalomený snímač dosiahne na vodorovné diery, hviezdica na protiľahlé steny bez otáčania dielu. Meracie plány si snímač vymenia samy; každá guľôčka však musí byť vopred kalibrovaná.',
+                    'A large ball is stiffer and less sensitive to roughness, a small one fits into narrow holes. The angled stylus reaches horizontal bores, the star opposite walls without turning the part. The inspection plans change the stylus themselves, but every ball must be qualified first.',
+                  )}
+                </p>
+              </SectionInfo>
+            </div>
+            <ul className="cmm-styli">
+              {STYLUS_KEYS.map((k) => (
+                <li key={k}>
+                  <button
+                    type="button"
+                    className={`btn ${tele.tool === k ? 'on' : ''}`}
+                    aria-pressed={tele.tool === k}
+                    disabled={tele.phase === 'run' || tele.phase === 'home'}
+                    onClick={() => act('change', k)}
+                  >
+                    <StylusIcon id={k} />
+                    <span>
+                      <b>{STYLI[k].no}</b> {stylusName(k)}
+                      <small className={tele.cals.includes(k) ? 'ok' : ''}>
+                        {tele.tool === k ? `${L('v hlave', 'on the head')} · ` : ''}
+                        {tele.cals.includes(k) ? L('kalibrovaný', 'qualified') : L('nekalibrovaný', 'not qualified')}
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="sec">
             <div className="section-heading">
@@ -616,7 +863,7 @@ function PrismoSimulator({ onBack, params }) {
                     <tr key={r.id} style={{ color: r.ok ? 'var(--text)' : '#ff6b5e' }}>
                       <td>
                         {r.ok ? '✓ ' : '✗ '}
-                        {L(r.sk, r.en)}
+                        {charName(r)}
                       </td>
                       <td className="text-right">{r.kind === 'form' ? um(r.act) : r.act.toFixed(4)}</td>
                       <td className="text-right">{r.kind === 'form' ? `≤ ${um(r.hi)}` : fmt(r.dev)}</td>
@@ -666,6 +913,7 @@ function PrismoSimulator({ onBack, params }) {
               ['celok', L('Celok', 'Overview')],
               ['obsluha', L('Miesto obsluhy', 'Operator')],
               ['snimac', L('Snímač', 'Probe')],
+              ['zasobnik', L('Zásobník snímačov', 'Stylus rack')],
               ['panel', L('Ovládací panel', 'Control panel')],
               ['pracovisko', L('Pracovisko', 'Workstation')],
               ['zhora', L('Zhora', 'Top')],
@@ -676,6 +924,36 @@ function PrismoSimulator({ onBack, params }) {
         </fieldset>
       </aside>
     </div>
+  );
+}
+
+// schéma snímača na tlačidle
+function StylusIcon({ id }) {
+  const S = STYLI[id],
+    L0 = -S.tips[0].off[2] * 0.3,
+    r = Math.max(1.6, S.tips[0].d * 0.42);
+  const arms =
+    id === 'T4'
+      ? [[12, 0]]
+      : id === 'T5'
+        ? [
+            [-9, 0],
+            [9, 0],
+            [-5, 4],
+            [5, -4],
+          ]
+        : [[0, 0]];
+  return (
+    <svg viewBox="-15 -5 30 44" width="26" height="38" aria-hidden="true">
+      <rect x="-7" y="-4" width="14" height="4" rx="1" fill="#aeb6bd" />
+      <line x1="0" y1="0" x2="0" y2={L0} stroke="#aeb6bd" strokeWidth={id === 'T3' ? 3 : 1.6} />
+      {arms.map(([x, y], i) => (
+        <g key={i}>
+          <line x1="0" y1={L0} x2={x} y2={L0 + y} stroke="#aeb6bd" strokeWidth="1.3" />
+          <circle cx={x} cy={L0 + y} r={r} fill="#e0344c" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -739,22 +1017,14 @@ function JoyPad({ label, axes, apiRef, slot }) {
     </div>
   );
 }
-function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
-  const canvasRef = useRef(null),
-    closeRef = useRef(null);
-  const paint = () => {
-    apiRef.current.paintHmi?.();
-    const src = apiRef.current.getHmiCanvas?.(),
-      cv = canvasRef.current;
-    if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-  };
-  const touch = useTouchScreen(apiRef, paint);
+function PrismoHmi({ apiRef, ui, tele, set, onClose, pc }) {
+  const closeRef = useRef(null);
   useEffect(() => {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus({ preventScroll: true });
     const key = (e) => {
-      if (document.querySelector('.work-area-dialog[open]')) return;
+      if (document.querySelector('.work-area-dialog[open], .caught')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -762,19 +1032,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
       }
     };
     document.addEventListener('keydown', key, true);
-    let raf,
-      last = -1;
-    const draw = (now) => {
-      raf = requestAnimationFrame(draw);
-      if (now - last < 65) return;
-      last = now;
-      const src = apiRef.current.getHmiCanvas?.(),
-        cv = canvasRef.current;
-      if (src && cv) cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-    };
-    raf = requestAnimationFrame(draw);
     return () => {
-      cancelAnimationFrame(raf);
       document.removeEventListener('keydown', key, true);
       document.body.style.overflow = overflow;
       apiRef.current.joy?.(0, [0, 0]);
@@ -802,7 +1060,7 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
     >
       <header className="hmi-full-toolbar">
         <strong id="prismo-hmi-title">
-          ZEISS PRISMO 7/9/5 <span>CALYPSO</span>
+          ZEISS PRISMO 7/9/5 <span>{L('Počítač', 'Computer')}</span>
         </strong>
         <span className={`hmi-full-message ${tele.alarm || ui.estop ? 'alarm' : ''}`} role="status">
           {message}
@@ -820,16 +1078,10 @@ function PrismoHmi({ apiRef, ui, tele, set, onClose }) {
           ×
         </button>
       </header>
-      <section className="prismo-monitor" aria-label={L('Monitor CALYPSO', 'CALYPSO monitor')}>
-        <div className="prismo-bezel">
-          <canvas
-            ref={canvasRef}
-            width="960"
-            height="570"
-            {...touch}
-            aria-label={L('Dotyková obrazovka CALYPSO', 'CALYPSO touch screen')}
-          />
-          <b>ZEISS</b>
+      <section className="prismo-monitor" aria-label={L('Monitor počítača', 'Computer monitor')}>
+        <div className="prismo-bezel with-pc">
+          <PcScreen apiRef={apiRef} ui={ui} tele={tele} set={set} {...pc} />
+          <b>hp</b>
         </div>
       </section>
       <section className="prismo-console" aria-label={L('Ovládací panel', 'Control panel')}>
@@ -922,10 +1174,15 @@ function drawCalypso(g, W, H, d) {
   g.fillRect(250, 50, 330, 400);
   g.strokeStyle = '#c7ced6';
   g.strokeRect(250.5, 50.5, 330, 400);
-  const k = 0.42,
-    ox = 250 + 10,
-    oy = 50 + 390;
+  // celý stôl, pri meraní dielu výrez okolo neho
+  const [vx, vy, k] = d.view,
+    ox = 415 - vx * k,
+    oy = 250 + vy * k;
   const P = (x, y) => [ox + x * k, oy - y * k];
+  g.save();
+  g.beginPath();
+  g.rect(251, 51, 329, 398);
+  g.clip();
   g.strokeStyle = '#d8dde2';
   for (let x = 0; x <= 700; x += 100) {
     const [a, b] = P(x, 0),
@@ -957,6 +1214,10 @@ function drawCalypso(g, W, H, d) {
   g.moveTo(tx, ty - 7);
   g.lineTo(tx, ty + 7);
   g.stroke();
+  g.restore();
+  g.fillStyle = '#20262d';
+  g.font = '12px Arial';
+  g.fillText(d.stylus, 258, 443, 314);
   // pravý panel: znaky
   g.fillStyle = '#fff';
   g.fillRect(590, 50, 360, 400);
@@ -964,8 +1225,11 @@ function drawCalypso(g, W, H, d) {
   g.font = 'bold 14px Arial';
   g.fillText(d.tx.results, 600, 72);
   g.font = '12px Arial';
-  d.results.slice(0, 9).forEach((r, i) => {
-    const y = 98 + i * 38;
+  const rowH = d.results.length > 9 ? Math.min(38, 352 / d.results.length) : 38,
+    dense = rowH < 30;
+  if (dense) g.font = '11px Arial';
+  d.results.forEach((r, i) => {
+    const y = 94 + i * rowH;
     g.fillStyle = r.ok ? '#20262d' : '#c0181f';
     g.fillText(r.name, 600, y);
     g.textAlign = 'right';
@@ -973,13 +1237,15 @@ function drawCalypso(g, W, H, d) {
     g.textAlign = 'left';
     // tolerančný pás
     const x0 = 600,
-      w = 200,
+      w = dense ? 342 : 200,
       span = r.hi - r.lo || 1,
       pos = clamp((r.dev - r.lo) / span, -0.1, 1.1);
     g.fillStyle = '#dfe5ea';
-    g.fillRect(x0, y + 8, w, 8);
+    const by = dense ? 4 : 8,
+      bh = dense ? 4 : 8;
+    g.fillRect(x0, y + by, w, bh);
     g.fillStyle = r.ok ? '#2fa34f' : '#e0413a';
-    g.fillRect(x0 + clamp(pos, 0, 1) * w - 2, y + 5, 4, 14);
+    g.fillRect(x0 + clamp(pos, 0, 1) * w - 2, y + by - 2, 4, bh + (dense ? 3 : 6));
   });
   // spodný riadok: poloha a prostredie
   g.fillStyle = '#20262d';
@@ -1003,6 +1269,7 @@ function drawCalypso(g, W, H, d) {
 function buildPrismoScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildPrismo({ kit, det, M, grp });
+  dressMachine('prismo', x.root, x.G);
   const cmm = createCmm();
   Object.assign(st, {
     air: 0,
@@ -1016,7 +1283,7 @@ function buildPrismoScene(x) {
     pts: 0,
   });
   // body na obrobku (zelené guľôčky)
-  const MAXP = 64;
+  const MAXP = 96;
   const marks = new THREE.InstancedMesh(
     new THREE.SphereGeometry(0.022, 10, 8),
     new THREE.MeshBasicMaterial({ color: 0x2fd06a, toneMapped: false }),
@@ -1024,6 +1291,7 @@ function buildPrismoScene(x) {
   );
   marks.count = 0;
   marks.userData.noMerge = true;
+  marks.frustumCulled = false; // body pribúdajú počas merania
   x.scene.add(marks);
   const mtx = new THREE.Matrix4();
   // obrazovka CALYPSO
@@ -1032,12 +1300,16 @@ function buildPrismoScene(x) {
     const cv = document.createElement('canvas');
     cv.width = 960;
     cv.height = 570;
-    const tx = new THREE.CanvasTexture(cv);
+    // monitor HP je 21 : 9 – vedľa meracieho programu je okno s výsledkami
+    const wide = document.createElement('canvas');
+    [wide.width, wide.height] = SCREEN.px;
+    const tx = new THREE.CanvasTexture(wide);
     tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = 8;
     model.display.material.map = tx;
     model.display.material.color.set(0xffffff);
     model.display.material.needsUpdate = true;
-    return { cv, tx };
+    return { cv, tx, wide };
   })();
   apiRef.current.getHmiCanvas = () => scr?.cv || null;
   const running = () => cmm.S.phase === 'run' || cmm.S.phase === 'home';
@@ -1047,10 +1319,9 @@ function buildPrismoScene(x) {
     if (!p) return;
     const g = model.parts[p.kind],
       P = PARTS[p.kind];
-    const [cx, cy] =
-      p.kind === 'teleso'
-        ? [P.corner[0] + P.size[0] / 2 + p.pose.dx, P.corner[1] + P.size[1] / 2 + p.pose.dy]
-        : [P.center[0] + p.pose.dx, P.center[1] + p.pose.dy];
+    const [cx, cy] = P.corner
+      ? [P.corner[0] + P.size[0] / 2 + p.pose.dx, P.corner[1] + P.size[1] / 2 + p.pose.dy]
+      : [P.center[0] + p.pose.dx, P.center[1] + p.pose.dy];
     const [wx, wy, wz] = t2w(cx, cy, 0);
     g.position.set(wx, wy, wz);
     g.rotation.y = p.pose.rot;
@@ -1095,11 +1366,29 @@ function buildPrismoScene(x) {
       cmm.load(kind || null, 1);
       push('verdict', '');
       // plán sa prepne na prvý krok pre upnutý obrobok
-      if (kind === 'teleso') push('plan', 'vyrovnanie');
+      if (kind === 'teleso' || kind === 'skrina') push('plan', 'vyrovnanie');
       if (kind === 'koleso') push('plan', 'koleso');
       placePart();
     },
     plan: (p) => push('plan', p),
+    change: (tool) => {
+      if (c.estop) return (cmm.S.alarm = 'estop');
+      if (!running()) cmm.change(tool);
+    },
+    // ukážka kolízie: zapne stroj, vzduch, zreferencuje osi, upne teleso a spustí plán bez bezpečnej roviny
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) push('estop', false);
+      cmm.reset();
+      if (!c.power) {
+        push('power', true);
+        cmm.power(true);
+      }
+      push('air', true);
+      push('ts', 1);
+      push('crashDemo', true);
+      st.demo = true;
+    },
   };
   apiRef.current.act = act;
   apiRef.current.toggleRun = () => (running() ? act.hold() : act.start());
@@ -1110,7 +1399,7 @@ function buildPrismoScene(x) {
   // ručný posuv: tlačidlá v paneli, joysticky v HMI a v scéne
   apiRef.current.jog = (v) => (st.jog = v);
   apiRef.current.joy = (slot, v) => (st.joy[slot] = v);
-  const blocked = (nx) => !!collides(cmm.S.part, nx);
+  const blocked = (nx) => !!collides(cmm.S.part, nx, cmm.S.tool, cmm.S.ix);
   // ---------- dotyková obrazovka ----------
   const widgets = () => {
     const W = [],
@@ -1124,13 +1413,6 @@ function buildPrismoScene(x) {
     return W;
   };
   let lastW = [];
-  const planName = () =>
-    ({
-      kalibracia: L('Kalibrácia snímača', 'Stylus qualification'),
-      vyrovnanie: L('Vyrovnanie (báza)', 'Base alignment'),
-      teleso: L('Meranie telesa', 'Test block'),
-      koleso: L('Ozubené koleso', 'Spur gear'),
-    })[c.plan];
   const outline = () => {
     const p = cmm.S.part;
     const polys = [];
@@ -1145,12 +1427,26 @@ function buildPrismoScene(x) {
     const P = PARTS[p.kind],
       cs = Math.cos(p.pose.rot),
       sn = Math.sin(p.pose.rot);
-    if (p.kind === 'teleso') {
-      const cx = P.corner[0] + 100 + p.pose.dx,
-        cy = P.corner[1] + 70 + p.pose.dy;
-      const T = (u, v) => [cx + (u - 100) * cs - (v - 70) * sn, cy + (u - 100) * sn + (v - 70) * cs];
-      polys.push([T(0, 0), T(200, 0), T(200, 140), T(0, 140)]);
-      P.holes.forEach((h) =>
+    if (P.corner) {
+      const [W, D] = P.size,
+        cx = P.corner[0] + W / 2 + p.pose.dx,
+        cy = P.corner[1] + D / 2 + p.pose.dy;
+      const T = (u, v) => [cx + (u - W / 2) * cs - (v - D / 2) * sn, cy + (u - W / 2) * sn + (v - D / 2) * cs];
+      const rect = (x0, x1, y0, y1) => polys.push([T(x0, y0), T(x1, y0), T(x1, y1), T(x0, y1)]);
+      rect(0, W, 0, D);
+      const holes =
+        P.holes ||
+        Object.values(HOUSING.bores)
+          .filter((h) => h.axis === 'z')
+          .map((h) => ({ x: h.c[0], y: h.c[1], d: h.d }));
+      if (p.kind === 'skrina') {
+        // teleso skrine a priebeh vodorovných dier
+        rect(...HOUSING.body.x, ...HOUSING.body.y);
+        rect(78, 102, 25, 35);
+        rect(120, 140, 57, 73);
+        rect(40, 60, 57, 73);
+      }
+      holes.forEach((h) =>
         polys.push(
           Array.from({ length: 20 }, (_, i) =>
             T(h.x + (h.d / 2) * Math.cos((i / 20) * 6.283), h.y + (h.d / 2) * Math.sin((i / 20) * 6.283)),
@@ -1170,12 +1466,31 @@ function buildPrismoScene(x) {
     }
     return polys;
   };
+  // snímače, ktoré majú kalibrované všetky guľôčky
+  const calibrated = () => STYLUS_KEYS.filter((t) => STYLI[t].tips.every((_, ix) => cmm.S.cals[tipKey(t, ix)]));
+  const view = () => {
+    const p = cmm.S.part;
+    if (!p || !['vyrovnanie', p.kind].includes(cmm.S.plan)) return [350, 450, 0.42];
+    const P = PARTS[p.kind];
+    return P.corner ? [P.corner[0] + P.size[0] / 2, P.corner[1] + P.size[1] / 2, 1.42] : [...P.center, 3];
+  };
   const steps = () => {
     const S = cmm.S;
     const base = [
       [L('Vzduch a referencovanie', 'Air and referencing'), S.homed, S.phase === 'home'],
-      [L('Kalibrácia snímača', 'Stylus qualification'), !!S.cal, S.plan === 'kalibracia' && running()],
+      S.part?.kind === 'skrina'
+        ? [L('Kalibrácia 5 snímačov', 'Qualify 5 styli'), calibrated().length === 5, S.plan === 'sustava' && running()]
+        : [L('Kalibrácia snímača', 'Stylus qualification'), !!S.cal, S.plan === 'kalibracia' && running()],
     ];
+    if (S.part?.kind === 'skrina')
+      base.push(
+        [L('Vyrovnanie: A, B, čelo', 'Alignment: A, B, front'), !!S.align, S.plan === 'vyrovnanie' && running()],
+        [
+          L('Rovina a diery skrine', 'Housing plane and bores'),
+          !!S.reports.find((r) => r.plan === 'skrina'),
+          S.plan === 'skrina' && running(),
+        ],
+      );
     if (S.part?.kind === 'teleso')
       base.push(
         [L('Vyrovnanie: A, B1, B2', 'Alignment: A, B1, B2'), !!S.align, S.plan === 'vyrovnanie' && running()],
@@ -1197,7 +1512,10 @@ function buildPrismoScene(x) {
   const drawScreen = () => {
     if (!scr) return;
     const g = scr.cv.getContext('2d');
-    if (!c.power) {
+    if (c.pc !== 'on' || !c.pcApp) {
+      lastW = [];
+      drawPc(g, 960, 570, c.pc, performance.now() / 1000);
+    } else if (!c.power) {
       lastW = [];
       g.fillStyle = '#05080b';
       g.fillRect(0, 0, 960, 570);
@@ -1208,7 +1526,9 @@ function buildPrismoScene(x) {
       lastW = widgets();
       const pts = Object.values(cmm.S.pts).flat();
       drawCalypso(g, 960, 570, {
-        planName: planName(),
+        planName: planName(cmm.S.plan === 'vymena' && running() ? 'vymena' : c.plan),
+        view: view(),
+        stylus: cmm.S.tool ? `${tipLabel(tipKey(cmm.S.tool, cmm.S.ix))} · ${stylusName(cmm.S.tool)}` : stylusName(null),
         phase: cmm.S.phase,
         status: { idle: 'READY', run: 'CNC RUN', home: 'HOME', hold: 'HOLD', done: 'END' }[cmm.S.phase],
         alarm: cmm.S.alarm,
@@ -1217,7 +1537,7 @@ function buildPrismoScene(x) {
         pts,
         tip: cmm.S.tip,
         results: cmm.S.results.map((r) => ({
-          name: L(r.sk, r.en),
+          name: charName(r),
           ok: r.ok,
           dev: r.kind === 'form' ? r.act : r.dev,
           lo: r.kind === 'form' ? 0 : r.lo,
@@ -1229,7 +1549,46 @@ function buildPrismoScene(x) {
         widgets: lastW,
       });
     }
+    drawWide();
     scr.tx.needsUpdate = true;
+  };
+  // zakrivený monitor pri stroji: vľavo merací program, vpravo náhľad protokolu; plocha počítača je na celú šírku
+  const drawWide = () => {
+    const g = scr.wide.getContext('2d'),
+      [W, H] = SCREEN.px;
+    if (c.pc !== 'on' || !c.pcApp) return drawPc(g, W, H, c.pc, performance.now() / 1000);
+    g.fillStyle = '#05080b';
+    g.fillRect(0, 0, W, H);
+    if (!c.power) return g.drawImage(scr.cv, (W - 960) / 2, 0);
+    g.drawImage(scr.cv, 0, 0);
+    g.fillStyle = '#3a4550';
+    g.fillRect(964, 0, W - 964, H);
+    g.fillStyle = '#fff';
+    g.fillRect(982, 16, W - 1000, H - 32);
+    g.fillStyle = '#12309a';
+    g.fillRect(982, 16, W - 1000, 8);
+    g.font = 'bold 22px Arial';
+    g.fillText(L('Protokol', 'Report'), 1000, 56);
+    g.fillStyle = '#4b5661';
+    g.font = '14px Arial';
+    g.fillText(planName(c.plan), 1000, 80, W - 1040);
+    const list = cmm.S.results.slice(-20);
+    list.forEach((q, i) => {
+      const y = 112 + i * 21;
+      g.fillStyle = i % 2 ? '#fff' : '#eef2f5';
+      g.fillRect(992, y - 15, W - 1020, 21);
+      g.fillStyle = q.ok ? '#1d8a43' : '#c62a20';
+      g.fillRect(998, y - 9, 9, 9);
+      g.fillStyle = '#1d252c';
+      g.fillText(charName(q), 1016, y, 200);
+      g.textAlign = 'right';
+      g.fillText(q.kind === 'form' ? um(q.act) : q.act.toFixed(4), W - 34, y, 110);
+      g.textAlign = 'left';
+    });
+    if (!list.length) {
+      g.fillStyle = '#7b8791';
+      g.fillText(L('Zatiaľ bez výsledkov', 'No results yet'), 1000, 116, W - 1040);
+    }
   };
   const hitAt = (px, py) => lastW.find((w) => px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h);
   apiRef.current.hmiPoint = (px, py) => {
@@ -1358,8 +1717,9 @@ function buildPrismoScene(x) {
     vzduch: () => v3(8.2, 5.6, 4.6),
     gula: () => v3(...t2w(640, 820, 170)),
     obrobok: () => v3(...t2w(350, 450, 80)),
-    pracovisko: () => v3(13.4, 10.0, 4.6),
+    pracovisko: () => v3(14.6, 14.6, 4.0),
   });
+  let lit = null;
   Object.assign(views, {
     celok: () => [
       [27, 25, 33],
@@ -1373,8 +1733,9 @@ function buildPrismoScene(x) {
       const t = tipW();
       return [[t.x + 5.2, t.y + 3.4, t.z + 6.8], [t.x, t.y + 0.6, t.z], true];
     },
+    zasobnik: () => [[1.6, 13.4, 3.2], [-0.9, 9.6, -4.2], true],
     panel: () => [[0.2, 10.2, 11.2], [0.2, 6.9, 7.4], true],
-    pracovisko: () => [[15.5, 13.5, 16.5], [13.4, 8.4, 4.4], true],
+    pracovisko: () => [[18.8, 17.0, 30], [15.8, 9.8, 4.2], true],
     zhora: () => [[0.5, 34, 6], [0.2, 8.2, 0], true],
   });
   // Pozrieť obrobok: pri nečinnom stroji so zdvihnutým snímačom
@@ -1394,15 +1755,47 @@ function buildPrismoScene(x) {
             : null,
   };
   // ---------- slučka ----------
+  const beacon = createBeacon(model.lamps);
+  const crash = createCrash(x.scene, { scale: 0.6 });
   let last = 0;
-  model.setTip(...cmm.S.tip);
+  model.setTip(...cmm.S.tip, cmm.S.tool, cmm.S.ix);
+  cmm.load(c.part || null, 1);
+  placePart();
   const update = (dt, t) => {
     // vzduch: tlak stúpa a klesá s ventilom
     st.air = approach(st.air, c.air ? PRISMO.air : 0, (c.air ? 3 : 2) * dt);
     cmm.setAir(st.air);
     cmm.setEnv({ temp: c.temp, comp: c.comp, slow: c.zone });
     if (c.estop && running()) cmm.hold();
+    if (st.demo && !running() && st.air >= PRISMO.airMin + 0.3) {
+      if (!cmm.S.homed || cmm.S.tip[2] < 200) cmm.home();
+      else {
+        if (!cmm.S.part) act.load('teleso');
+        st.demo = false;
+        cmm.runCrash();
+        st.demoView = true;
+      }
+    }
     cmm.advance(dt * c.ts, c.ovr / 100);
+    if ((cmm.S.alarm === 'collision') !== !!st.crashed) {
+      st.crashed = cmm.S.alarm === 'collision';
+      if (st.crashed) {
+        crash.bang(tipW(), 0.35);
+        if (st.demoView) apiRef.current.view?.('snimac');
+        st.demoView = false;
+      } else crash.clear();
+    }
+    crash.update(dt);
+    beacon.set(
+      beaconState({
+        power: c.power,
+        alarm: !!cmm.S.alarm || c.estop,
+        run: running(),
+        wait: cmm.S.phase === 'hold',
+        done: cmm.S.phase === 'done',
+      }),
+      dt,
+    );
     // ručný posuv (tlačidlá alebo joysticky), nie počas CNC behu
     const vmax = c.slow ? 10 : c.jogV;
     const v = [
@@ -1418,8 +1811,9 @@ function buildPrismoScene(x) {
       -st.joy[0][0] * 0.35 - st.jog[0] * 0.35,
     );
     model.panel.joyR.stick.rotation.set(-(st.joy[1][1] + st.jog[2]) * 0.35, 0, 0);
-    model.setTip(...cmm.S.tip);
+    model.setTip(...cmm.S.tip, cmm.S.tool, cmm.S.ix);
     model.panel.estop.position.y = c.estop ? -0.04 : 0;
+    model.pcLed.material.color.setHex(c.pc === 'off' ? 0x24282b : 0xf4f9ff);
     model.mainKnob.rotation.z = c.power ? -Math.PI / 2 : 0;
     model.valve.rotation.x = c.air ? 0 : Math.PI / 2;
     const na = Math.PI * 0.75 + (st.air / 10) * Math.PI * 1.5; // uhol stupnice manometra (0 – 10 bar)
@@ -1436,7 +1830,10 @@ function buildPrismoScene(x) {
     }
     marks.instanceMatrix.needsUpdate = true;
     // dotyk: krátke rozsvietenie guľôčky
-    model.ball.material.emissive?.setHex(cmm.S.touch < 0.12 ? 0x55ff99 : 0x000000);
+    const ball = model.ball;
+    if (lit && lit !== ball) lit.material.emissive.setHex(0x000000);
+    lit = ball;
+    ball.material.emissive.setHex(cmm.S.touch < 0.12 ? 0x55ff99 : 0x000000);
     if (scr && t - last > 0.25) {
       last = t;
       drawScreen();
@@ -1445,6 +1842,7 @@ function buildPrismoScene(x) {
   const measure = () => ({
     homed: cmm.S.homed,
     cal: cmm.S.cal,
+    cals: cmm.S.cals,
     align: cmm.S.align,
     reports: cmm.S.reports,
     verdict: c.verdict,
@@ -1459,7 +1857,10 @@ function buildPrismoScene(x) {
     tele: () => ({
       phase: cmm.S.phase,
       homed: cmm.S.homed,
-      cal: cmm.S.cal ? { d: cmm.S.cal.r * 2 } : null,
+      cal: cmm.S.cals[tipKey(cmm.S.tool || 'T1', cmm.S.ix)] || null,
+      tool: cmm.S.tool,
+      plan: cmm.S.plan,
+      cals: calibrated(),
       aligned: !!cmm.S.align,
       tip: [...cmm.S.tip],
       air: st.air,

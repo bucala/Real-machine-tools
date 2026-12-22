@@ -33,6 +33,7 @@ const fields = () => [
   ['dh', L('Priemer držiaka ØH (mm)', 'Holder diameter ØH (mm)'), 20, 80, 0.1],
   ['z', L('Počet zubov', 'Flutes'), 1, 12, 1],
   ['tip', L('Uhol špičky (°)', 'Point angle (°)'), 30, 160, 1],
+  ['p', L('Stúpanie závitu P (mm)', 'Thread pitch P (mm)'), 0.25, 6, 0.05],
 ];
 function initialCabinet() {
   try {
@@ -387,6 +388,7 @@ export function ToolLibrary({
                         ['bull', L('Toroidná fréza', 'Bull nose')],
                         ['drill', L('Vrták', 'Drill')],
                         ['chamfer', L('Skosovacia fréza', 'Chamfer mill')],
+                        ['tap', L('Závitník', 'Tap')],
                       ].map(([v, n]) => (
                         <option key={v} value={v}>
                           {n}
@@ -398,7 +400,7 @@ export function ToolLibrary({
               </div>
               <div className="tool-library-fields">
                 {fields()
-                  .filter(([k]) => k !== 'tip' || draft.kind === 'cone')
+                  .filter(([k]) => (k !== 'tip' || draft.kind === 'cone') && (k !== 'p' || draft.kind === 'tap'))
                   .map(([k, label, min, max, step]) => (
                     <label key={k}>
                       {label}

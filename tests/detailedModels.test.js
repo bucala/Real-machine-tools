@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { baseMats, makeKit } from '../src/core/kit';
 import { makeDetail } from '../src/core/detail';
 import { buildPrismo, PM } from '../src/machines/precision/prismoModel';
+import { SCREEN } from '../src/machines/precision/prismoDesk';
 import { buildIntegrex, IM } from '../src/machines/precision/integrexModel';
 import { buildAgie, AG } from '../src/machines/precision/agieModel';
 
@@ -39,6 +40,26 @@ describe('PRISMO detailed model', () => {
     // stôl leží na výške PM.GT
     const box = new THREE.Box3().setFromObject(ctx.root.getObjectByName('granite-table'));
     expect(box.max.y).toBeCloseTo(PM.GT, 1);
+  });
+  it('pracovisko má zostavu HP v skutočnej veľkosti a stojí mimo stroja', () => {
+    const ctx = setup(),
+      m = buildPrismo(ctx);
+    ctx.root.updateMatrixWorld(true);
+    const size = (n) => new THREE.Box3().setFromObject(ctx.root.getObjectByName(n)).getSize(new THREE.Vector3());
+    const pc = size('hp-z2-tower-g1i');
+    expect(pc.x).toBeCloseTo(1.75, 1);
+    expect(pc.y).toBeCloseTo(3.94, 1);
+    expect(pc.z).toBeCloseTo(4.26, 1);
+    expect(size('hp-monitor-34').x).toBeCloseTo(8.08, 1);
+    expect(size('hp-keyboard').x).toBeCloseTo(4.36, 1);
+    expect(ctx.root.getObjectByName('hp-mouse')).toBeTruthy();
+    // obraz 21 : 9 na zakrivenej ploche; dvojklik ho hľadá podľa m.display
+    expect(m.display).toBe(ctx.root.getObjectByName('hp-monitor-display'));
+    const d = size('hp-monitor-display');
+    expect(d.x / d.y).toBeCloseTo(SCREEN.px[0] / SCREEN.px[1], 1);
+    // pult začína za bokom podstavca
+    const tray = new THREE.Box3().setFromObject(ctx.root.getObjectByName('desk-keyboard-tray'));
+    expect(tray.min.x).toBeGreaterThan(PM.HX1);
   });
 });
 

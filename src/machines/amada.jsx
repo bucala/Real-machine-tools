@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
+import { createCrash } from '../core/crash';
+import { CrashDemo } from '../ui/crashDemo';
 import { createSparks } from '../core/particles';
 import { L, LL } from '../core/i18n';
 import { TAU, approach, clamp } from '../core/util';
@@ -325,6 +328,10 @@ function AmadaSimulator({ onBack, params }) {
     !a
       ? null
       : {
+          headcrash: L(
+            'Kolízia: rezacia hlava narazila do vztýčeného výrezku. Daj RESET, vysuň paletu a odstráň ho.',
+            'Collision: the cutting head hit a tipped-up part. Press RESET, pull out the pallet and remove it.',
+          ),
           noprog: L('Nie je zvolený program.', 'No program selected.'),
           power: L('Zapni napájanie stroja.', 'Switch on the machine power.'),
           estop: L(
@@ -445,6 +452,23 @@ function AmadaSimulator({ onBack, params }) {
               info && info.edges.length ? info.edges.map((e) => edge[e]).join(', ') : '—',
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={tele.phase === 'run'}
+            hit={tele.alarm === 'headcrash'}
+            happens={L(
+              'Prvý vyrezaný diel sa na rošte prevráti a jeho hrana ostane stáť nad plechom. Hlava sa rozbehne k ďalšiemu dielu a narazí doň.',
+              'The first part cut out tips over on the slats and its edge stays above the sheet. The head moves off to the next part and hits it.',
+            )}
+            cause={L(
+              'Diel stratil oporu medzi lamelami roštu a plyn ho nadvihol; hlava prechádzala nízko nad plechom.',
+              'The part lost its support between the slats and the gas lifted it; the head was travelling low above the sheet.',
+            )}
+            prevent={L(
+              'Pri malých dieloch nechaj mikromostíky, obchádzaj hotové diely a na dlhých prejazdoch zdvíhaj hlavu. Hlava má kolízny držiak, po náraze skontroluj trysku a vycentrovanie lúča.',
+              'Leave micro joints on small parts, route around finished parts and lift the head on long moves. The head has a breakaway mount – after a hit check the nozzle and the beam centring.',
+            )}
           />
           <TaskSection
             machine="amada"
@@ -1106,6 +1130,7 @@ function drawHmi(g, W, H, d) {
 function buildAmada(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, sayOnce, anchors, views, apiRef } = x;
   const model = buildBrevis({ kit, det, M, grp });
+  dressMachine('amada', x.root, x.G);
   const proc = createLaserProcess();
   const SW = model.sheet;
   // ---------- tabuľa: kreslenie rezov ----------
@@ -1192,7 +1217,41 @@ function buildAmada(x) {
     hmiT: 0,
   });
   model.sheet.mesh.visible = false;
-  const sparks = createSparks(x.scene, 200);
+  const sparks = createSparks(x.scene, 200),
+    crash = createCrash(x.scene, { scale: 0.9 });
+  // vztýčený výrezok pri ukážke kolízie
+  let tipped = null;
+  const showTipped = (T) => {
+    if (tipped) {
+      x.scene.remove(tipped);
+      tipped.traverse((o) => o.geometry?.dispose());
+      tipped = null;
+    }
+    if (!T) return;
+    const n = T.pts.length,
+      cu = T.pts.reduce((s, p) => s + p[0], 0) / n,
+      cv = T.pts.reduce((s, p) => s + p[1], 0) / n;
+    const shape = new THREE.Shape(T.pts.map(([u, v]) => new THREE.Vector2((u - cu) / 100, (v - cv) / 100)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: (st.sheet?.t || 3) / 100, bevelEnabled: false }),
+      a = Math.atan2(T.at[1] - cv, T.at[0] - cu),
+      far = Math.hypot(T.at[0] - cu, T.at[1] - cv) / 100;
+    tipped = new THREE.Group();
+    const flat = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ color: 0xb9bfc4, metalness: 0.8, roughness: 0.35 }),
+    );
+    flat.rotation.x = -Math.PI / 2;
+    flat.castShadow = true;
+    tipped.add(flat);
+    const [wx, wz] = sheetToWorld(cu, cv);
+    tipped.position.set(wx, BV.TY - 0.02, wz);
+    // hrana pri tryske je 28 mm nad plechom, protiľahlá klesne medzi lamely
+    tipped.quaternion.setFromAxisAngle(
+      new THREE.Vector3(Math.sin(a), 0, Math.cos(a)),
+      Math.asin(Math.min(0.5, 0.28 / far)),
+    );
+    x.scene.add(tipped);
+  };
   const cond = () => ({
     speed: (c.speed * c.ovr) / 100,
     power: c.pw,
@@ -1299,6 +1358,25 @@ function buildAmada(x) {
       }
       push(key, !c[key]);
     },
+    // ukážka kolízie: nový plech, zatvorený stroj, zahriaty laser a prvý diel, ktorý sa prevráti
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) push('estop', false);
+      push('power', true);
+      push('laser', true);
+      if (c.cover) push('cover', false);
+      setDoorTgt(0);
+      for (const k of ['drawer', 'sideL', 'sideR1', 'sideR2']) if (c[k]) push(k, false);
+      proc.reset();
+      push('prog', 'konzola');
+      c.prog = 'konzola';
+      st.sheet = { mat: c.mat, t: Math.min(c.t, BREVIS.maxT[c.mat]), cut: false };
+      st.unloaded = false;
+      fillSheet(c.mat);
+      model.sheet.mesh.visible = true;
+      push('ts', 1);
+      st.demo = true;
+    },
     loadSheet: () => {
       if (!c.drawer || st.drawerK < 0.98)
         return say(L('Vysuň rezaciu paletu k obsluhe.', 'Pull the cutting pallet out to the operator.'));
@@ -1366,6 +1444,7 @@ function buildAmada(x) {
       if (c.estop) push('estop', false);
       if (proc.S.phase === 'hold' || proc.S.alarm) {
         proc.S.alarm = null;
+        proc.clearTip();
         if (proc.S.phase === 'hold') {
           proc.S.phase = 'done';
           proc.S.done = true;
@@ -1783,6 +1862,12 @@ function buildAmada(x) {
       [1, 9, 10],
     ],
     priestor: () => [[6.5, 22.5, 24], [3.0, 8.6, 6], true], // cez pravé okno dverí
+    // vnútri krytu tesne nad plechom (ukážka kolízie)
+    hlava: () => {
+      const { x: hx } = model.gx.position,
+        hz = model.gz.position.z;
+      return [[hx + 2.6, BV.TY + 2.1, hz + 3.0], [hx, BV.TY + 0.3, hz], true];
+    },
     zhora: () => [[1, 31, 38], [0.6, 8.6, 15], true], // vysunutá paleta zhora
     panel: () => [[-13.4, 15.0, 25.4], [-14.65, 13.6, 15.45], true],
     zboku: () => [[50, 15, 2], [0, 9, 0], true],
@@ -1873,6 +1958,25 @@ function buildAmada(x) {
       if (!st.laserReady || c.estop) proc.hold(c.estop ? 'estop' : 'laser');
       proc.advance(dt * c.ts);
     }
+    if (st.demo && !running() && startCheck() === null) {
+      st.demo = false;
+      act.start();
+      proc.demoTip();
+    }
+    if (proc.S.tipped !== st.tippedShown) {
+      st.tippedShown = proc.S.tipped;
+      if (st.tippedShown) clearPoly(st.tippedShown.pts);
+      showTipped(st.tippedShown);
+    }
+    const hit = proc.S.alarm === 'headcrash';
+    if (hit !== !!st.crashed) {
+      st.crashed = hit;
+      if (hit) {
+        crash.bang(v3(model.gx.position.x, BV.TY + 0.2, model.gz.position.z), 0.8);
+        apiRef.current.view?.('hlava');
+      } else crash.clear();
+    }
+    crash.update(dt);
     drawSegs(proc.takeSegs());
     proc.takeFinished().forEach((f) => {
       if (f.o.inner && f.q.through) clearPoly(f.o.pts); // výrez otvoru vypadne
@@ -1917,7 +2021,8 @@ function buildAmada(x) {
     // hlava
     // mimo rezu hlava parkuje vzadu v strede – dráha zasúvaných dverí ostáva voľná
     const H = proc.S.head,
-      [wx, wz] = running() ? sheetToWorld(clamp(H.x, -10, 1260), clamp(H.y, -10, 1260)) : sheetToWorld(625, 1250);
+      [wx, wz] =
+        running() || hit ? sheetToWorld(clamp(H.x, -10, 1260), clamp(H.y, -10, 1260)) : sheetToWorld(625, 1250);
     model.gx.position.x = approach(model.gx.position.x, wx, 30 * dt);
     model.gz.position.z = approach(model.gz.position.z, wz, 30 * dt);
     const hz = proc.S.phase === 'run' || proc.S.phase === 'hold' ? H.z : 30;

@@ -137,7 +137,7 @@ HMI sa otvára tlačidlom **HMI** alebo dvojklikom na displej v ručnom režime.
 | Agie Charmilles CUT F 600 | AC CUT HMI na výšku: ISO program s kompenzáciou drôtu, rezy E1 – E4, kužeľ U/V, nádrž, navliekanie iWire, dráha drôtu s reznou škárou, korekcia offsetu; replika tlačidiel. |
 | Amada BREVIS 1212 AJ | Dotykové AMNC 3i (PROGRAM, CONDITION, MANUAL, SETUP, MAINT), rezné podmienky, rezacia paleta, kaskádové dvere a pedál. |
 | MAZAK INTEGREX e-500H-S | MAZATROL SmoothAi: EIA/ISO program, sústruženie, frézovanie osou C, vŕtanie s osou B, prenos do druhého vretena, korekcie opotrebenia, zaťaženie vretien a digitálne dvojča; replika tlačidiel. |
-| ZEISS PRISMO 7/9/5 | CALYPSO: referencovanie, kalibrácia snímača na guli, vyrovnanie, CNC merací plán, znaky s tolerančnými pásmi a protokol; replika panelu s joystickmi. |
+| ZEISS PRISMO 7/9/5 | CALYPSO: referencovanie, kalibrácia piatich snímačov na guli (priame Ø1,5 / Ø3 / Ø8, zalomený 90°, hviezdica) s výmenou v zásobníku, vyrovnanie, CNC merací plán vzorovej ložiskovej skrine, znaky s tolerančnými pásmi a protokol; meracie pracovisko s počítačom a replika panelu s joystickmi. |
 | Bystronic Xpert Pro | Záložky Diel, Nástroje, Ohýbanie, Stroj, Diagnostika; sila, odpruženie, program krabičky s otáčaním plechu. |
 
 </details>

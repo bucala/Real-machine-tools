@@ -1,11 +1,14 @@
+import { dressMachine } from '../precision/cladding';
 import { frameStep } from '../../core/util';
 import { cncHmiHit, cncHmiKey, drawCncScreen } from './cncScreen';
 import { workAreaFeed } from '../../core/workAreaFeed';
 import * as THREE from 'three';
 import { L } from '../../core/i18n';
 import { std as kitStd } from '../../core/kit';
+import { beaconState, createBeacon } from '../../core/beacon';
+import { createCrash } from '../../core/crash';
 import { createControls } from '../../core/controls';
-import { exportStep } from '../../core/step';
+import { exportStep, exportStockStep } from '../../core/step';
 import { createInspector } from '../../core/inspector';
 import { createParticles } from '../../core/particles';
 import { createStage } from '../../core/stage';
@@ -118,6 +121,7 @@ export function createCncScene({
     bodyHalf = rxu ? 12 : cabinHalfWidth(MC);
   let scr = null;
   const geometry = createModel({ root, G, M, tex, MC, PY });
+  dressMachine(rxu ? 'roeders' : MC.id, root, G);
   const {
     cab,
     aG,
@@ -327,7 +331,13 @@ export function createCncScene({
   apiRef.current.stockState = () => stockSnapshot(stock, stockSig);
   apiRef.current.stockRemoved = () => (stock ? stock.removed() : 0);
   apiRef.current.restoreStock = (saved) => {
-    if (!stock || !saved || c.running || saved.sig !== stockSig || !stock.restore(saved.field, saved.removed))
+    if (
+      !stock ||
+      !saved ||
+      c.running ||
+      saved.sig !== stockSig ||
+      !stock.restore(saved.field, saved.removed, saved.edges, saved.threads, saved.bare)
+    )
       return false;
     if (ex) ex.S.removed = saved.removed;
     applyChunks(stock.takeDirty());
@@ -393,6 +403,12 @@ export function createCncScene({
     }
     return true;
   };
+  let demoText = null; // ukážka kolízie čaká, kým sa jej program načíta
+  apiRef.current.crashDemo = (txt) => {
+    if (loadedText === txt) setCheck(load(loadedText, loadedTools));
+    demoText = txt;
+    apiRef.current.view?.('obrobok');
+  };
   apiRef.current.toggleDoor = () => {
     if (!doorFree()) return false;
     pendingStart = false;
@@ -452,7 +468,7 @@ export function createCncScene({
         L('Najprv zastav stroj a potom exportuj obrobok.', 'Stop the machine before exporting the workpiece.'),
       );
     if (stock) applyChunks(stock.takeDirty());
-    return exportStep(stockG);
+    return (stock && exportStockStep(stock, o54)) || exportStep(stockG);
   };
   apiRef.current.stl = () => {
     const parts = [];
@@ -816,6 +832,9 @@ export function createCncScene({
   insp.goView('celok', true);
 
   // ---------------- triesky a chladenie ----------------
+  const crash = createCrash(scene, { scale: 0.7 });
+  let wasCrashed = false;
+  const beacon = geometry.lamps ? createBeacon(geometry.lamps) : null;
   const chips = createParticles(scene, new THREE.BoxGeometry(0.04, 0.012, 0.07), std(0xc9ced3, 0.3, 0.85), 220);
   const drops = createParticles(
     scene,
@@ -948,6 +967,27 @@ export function createCncScene({
     if (!c.hmiLocked) panelYaw += (((c.panelYaw || 0) * Math.PI) / 180 - panelYaw) * Math.min(1, dt * 8);
     geometry.updateGeometry?.({ doorK, panelA, panelYaw });
     geometry.updateServiceDoors?.(dt);
+    if (demoText && loadedText === demoText && ex && !c.door && !c.estop) {
+      demoText = null;
+      if (apiRef.current.start() === 'ok') set('running', true);
+    }
+    // náraz: iskry a značka na špičke nástroja
+    const crashed = ex?.S.alarm?.kind === 'crash';
+    if (crashed !== wasCrashed) {
+      wasCrashed = crashed;
+      if (crashed) crash.bang(toolTip());
+      else crash.clear();
+    }
+    crash.update(dt);
+    beacon?.set(
+      beaconState({
+        alarm: !!ex?.S.alarm || c.estop,
+        run: !!c.running,
+        wait: !!ex?.S.paused || pendingStart,
+        done: !!ex?.S.done,
+      }),
+      dt,
+    );
     let busy = false;
     if (ex && c.running && !ex.S.alarm && !ex.S.done && !ex.S.paused) {
       const sp2 = c.fast ? 400 : c.speed,

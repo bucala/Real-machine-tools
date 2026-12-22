@@ -35,6 +35,13 @@ const SCOPE = [
   'src/ui/machineDownload.jsx',
   'src/ui/menuGrid.jsx',
   'src/ui/workResume.jsx',
+  'src/ui/crashDemo.jsx',
+  'src/ui/pc/caught.jsx',
+  'src/ui/pc/gameWindow.jsx',
+  'src/ui/pc/inspectApp.jsx',
+  'src/ui/pc/prismoPc.jsx',
+  'src/ui/pc/protocols.js',
+  'src/ui/pc/protocolView.jsx',
 ];
 
 export function textKey(s) {

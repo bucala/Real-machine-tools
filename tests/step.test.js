@@ -31,7 +31,11 @@ it('subtracts actual bore volumes rather than exporting the decorative hole mark
   const text = await (await exportStep(group)).text();
   expect(pointBounds(text)).toEqual([100, 40, 100]);
   expect(text.match(/CLOSED_SHELL/g)).toHaveLength(1);
-  expect(text.match(/FACETED_BREP/g)).toHaveLength(1);
+  expect(text.match(/MANIFOLD_SOLID_BREP/g)).toHaveLength(1);
+  // the bore is one true Ø30 cylinder, not 32 flats
+  expect(text.match(/CYLINDRICAL_SURFACE/g)).toHaveLength(1);
+  expect(Number(text.match(/CYLINDRICAL_SURFACE\('',#\d+,([\d.]+)\)/)[1])).toBeCloseTo(15, 2);
+  expect(text.match(/ADVANCED_FACE/g)).toHaveLength(7);
   expect(text).not.toContain('OPEN_SHELL');
 });
 

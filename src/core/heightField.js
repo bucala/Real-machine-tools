@@ -1,4 +1,7 @@
-// Výšková mapa obrobku pre frézu a brúsku.
+// Výšková mapa obrobku pre frézky, brúsku a obrážačku. Dno rezu je presné v každom uzle; steny sú presné vďaka tomu,
+// že na každej hrane mriežky je uložené miesto, kde ju pretína okraj nástroja: uzly na hornom aj dolnom okraji
+// steny sa pri kreslení posunú presne naň. Stena je zvislá a na rozmer nezávisle od hustoty siete, takže zodpovedá
+// aj export STEP a STL.
 import * as THREE from 'three';
 import { clamp } from './util';
 
@@ -8,7 +11,11 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
     dX = W / NX,
     dZ = D / NZ;
   const hgt = new Float32Array(VN).fill(H),
-    mask = new Uint8Array(VN);
+    mask = new Uint8Array(VN),
+    // poloha steny na hrane uzol → susedný uzol v smere X (párne) a Z (nepárne): 0 = žiadna, 0–1 = podiel hrany,
+    // záporná = dno pri stene stúpa (guľová fréza), posúva sa len horný okraj
+    walls = new Float32Array(VN * 2),
+    corner = new Uint8Array(VN); // uzol v pravouhlom rohu nástroja
   const fill0 = () => {
     if (!init) {
       hgt.fill(H);
@@ -31,6 +38,114 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
         d = a + GX;
       idx.push(a, d, a + 1, a + 1, d, d + 1);
     }
+  const STEP = 2e-4; // výškový rozdiel, ktorý je už stena (0,02 mm)
+  // vlastné steny uzla (i, j): posun na stenu shift a kind: 0 žiadna, 1 jedna stena alebo oblúk, 2 pravouhlý roh
+  const shift = [0, 0];
+  const wallKind = (i, j) => {
+    const v = j * (NX + 1) + i,
+      h = hgt[v];
+    let up = 0,
+      low = 0;
+    shift[0] = shift[1] = 0;
+    // posun po hrane mriežky z uzla n v smere osi a (0 = X, 1 = Z)
+    const along = (n, a, sgn) => {
+      const t = Math.abs(walls[(sgn > 0 ? n : n - (a ? NX + 1 : 1)) * 2 + a]);
+      return t ? (sgn > 0 ? t : t - 1) * (a ? dZ : dX) : Infinity;
+    };
+    for (let a = 0; a < 2; a++) {
+      const n = a ? NZ : NX,
+        c = a ? j : i,
+        st = a ? NX + 1 : 1;
+      for (const sgn of [1, -1]) {
+        if (c + sgn < 0 || c + sgn > n) continue;
+        const w = walls[(sgn > 0 ? v : v - st) * 2 + a],
+          dh = hgt[v + sgn * st] - h;
+        if (!w || Math.abs(dh) < STEP || (w < 0 && dh > 0)) continue;
+        const d = along(v, a, sgn);
+        if (!shift[a] || Math.abs(d) < Math.abs(shift[a])) shift[a] = d;
+        if (dh > 0) low |= 1 << a;
+        else up |= 1 << a;
+      }
+    }
+    if (!low && !up) return 0;
+    if (!shift[0] || !shift[1]) return 1;
+    if (low && up) return 1;
+    if (low) {
+      if (corner[v]) return 2;
+    } else {
+      // výčnelok: roh je len tam, kde obe steny pokračujú rovno aj vedľa uzla
+      const p = shift[0] > 0 ? 1 : -1,
+        q = shift[1] > 0 ? 1 : -1;
+      if (i - p < 0 || i - p > NX || j - q < 0 || j - q > NZ) return 2;
+      if (
+        Math.abs(along(v - q * (NX + 1), 0, p) - shift[0]) < 1e-3 * dX &&
+        Math.abs(along(v - p, 1, q) - shift[1]) < 1e-3 * dZ
+      )
+        return 2;
+    }
+    // oblúk nástroja: najbližší bod tetivy medzi oboma priesečníkmi
+    const [x, z] = shift,
+      k = (x * z) / (x * x + z * z);
+    shift[0] = k * z;
+    shift[1] = k * x;
+    return 1;
+  };
+  const wallShift = (i, j) => {
+    if (wallKind(i, j)) return;
+    // uzol oproti pravouhlému rohu dostane ten istý bod
+    for (const p of [1, -1])
+      for (const q of [1, -1]) {
+        if (i + p < 0 || i + p > NX || j + q < 0 || j + q > NZ) continue;
+        const v = j * (NX + 1) + i;
+        if (Math.abs(hgt[v + p + q * (NX + 1)] - hgt[v]) < STEP) continue;
+        if (wallKind(i + p, j + q) !== 2 || shift[0] * p > 0 || shift[1] * q > 0) continue;
+        shift[0] += p * dX;
+        shift[1] += q * dZ;
+        return;
+      }
+    shift[0] = shift[1] = 0;
+  };
+  // uhlopriečka bunky s jedným uzlom v inej výške: v pravouhlom rohu ide cezeň, pri oblúku medzi jeho susedmi
+  const flipped = (i, j) => {
+    if (i < 0 || j < 0 || i >= NX || j >= NZ) return false;
+    const v = j * (NX + 1) + i,
+      n = [
+        [i, j, hgt[v]],
+        [i + 1, j + 1, hgt[v + NX + 2]],
+        [i + 1, j, hgt[v + 1]],
+        [i, j + 1, hgt[v + NX + 1]],
+      ],
+      same = (a, b) => Math.abs(n[a][2] - n[b][2]) < STEP;
+    const odd = same(2, 3)
+      ? same(0, 2) !== same(1, 2)
+        ? same(0, 2)
+          ? 1
+          : 0
+        : -1
+      : same(0, 1) && same(2, 0) !== same(3, 0)
+        ? same(2, 0)
+          ? 3
+          : 2
+        : -1;
+    if (odd < 0) return false;
+    return odd < 2 === (wallKind(n[odd][0], n[odd][1]) === 2);
+  };
+  const writeCells = (iiA, iiB, jjA, jjB) => {
+    const ix = geo.index.array;
+    for (let jj = Math.max(1, jjA); jj <= Math.min(GZ - 3, jjB); jj++)
+      for (let ii = Math.max(1, iiA); ii <= Math.min(GX - 3, iiB); ii++) {
+        const a = jj * GX + ii,
+          d = a + GX,
+          flip = flipped(ii - 2, jj - 2);
+        const o = (jj * (GX - 1) + ii) * 6;
+        ix[o] = a;
+        ix[o + 1] = d;
+        ix[o + 2] = flip ? d + 1 : a + 1;
+        ix[o + 3] = flip ? a : a + 1;
+        ix[o + 4] = flip ? d + 1 : d;
+        ix[o + 5] = flip ? a + 1 : d + 1;
+      }
+  };
   {
     const c0 = 0,
       c1 = GX - 1,
@@ -46,10 +161,6 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
     CUT = new THREE.Color(cut).convertSRGBToLinear();
   // zmenená oblasť v uzloch [i0, i1, j0, j1] – po reze sa prestavuje len ona
   let dirty = null;
-  const C0 = 0,
-    C1 = GX - 1,
-    C2 = (GZ - 1) * GX,
-    C3 = GZ * GX - 1;
   const writeVerts = (iiA, iiB, jjA, jjB) => {
     for (let jj = jjA; jj <= jjB; jj++)
       for (let ii = iiA; ii <= iiB; ii++) {
@@ -60,52 +171,14 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
         const k = jj * GX + ii,
           vi = j * (NX + 1) + i,
           c3 = !ring && !edge && mask[vi] ? CUT : RAW;
-        pos[k * 3] = -W / 2 + i * dX;
+        // na obvode sa posúva len horná plocha, bočná stena polotovaru drží rozmer
+        wallShift(i, j);
+        pos[k * 3] = -W / 2 + i * dX + (ii < 2 || ii > GX - 3 ? 0 : shift[0]);
         pos[k * 3 + 1] = ring ? base : hgt[vi];
-        pos[k * 3 + 2] = -D / 2 + j * dZ;
+        pos[k * 3 + 2] = -D / 2 + j * dZ + (jj < 2 || jj > GZ - 3 ? 0 : shift[1]);
         col[k * 3] = c3.r;
         col[k * 3 + 1] = c3.g;
         col[k * 3 + 2] = c3.b;
-      }
-  };
-  // normála vrcholu = súčet (nenormovaných) normál priľahlých trojuholníkov – rovnako ako computeVertexNormals
-  const nrm = new Float32Array(3);
-  const addFace = (a, b, c) => {
-    const ax = pos[a * 3],
-      ay = pos[a * 3 + 1],
-      az = pos[a * 3 + 2],
-      bx = pos[b * 3],
-      by = pos[b * 3 + 1],
-      bz = pos[b * 3 + 2];
-    const cbx = pos[c * 3] - bx,
-      cby = pos[c * 3 + 1] - by,
-      cbz = pos[c * 3 + 2] - bz,
-      abx = ax - bx,
-      aby = ay - by,
-      abz = az - bz;
-    nrm[0] += cby * abz - cbz * aby;
-    nrm[1] += cbz * abx - cbx * abz;
-    nrm[2] += cbx * aby - cby * abx;
-  };
-  const writeNormals = (iiA, iiB, jjA, jjB) => {
-    const na = geo.attributes.normal.array;
-    for (let jj = jjA; jj <= jjB; jj++)
-      for (let ii = iiA; ii <= iiB; ii++) {
-        const v = jj * GX + ii;
-        nrm[0] = nrm[1] = nrm[2] = 0;
-        for (let qj = Math.max(0, jj - 1); qj <= Math.min(GZ - 2, jj); qj++)
-          for (let qi = Math.max(0, ii - 1); qi <= Math.min(GX - 2, ii); qi++) {
-            const a = qj * GX + qi,
-              d = a + GX;
-            if (v === a || v === d || v === a + 1) addFace(a, d, a + 1);
-            if (v === a + 1 || v === d || v === d + 1) addFace(a + 1, d, d + 1);
-          }
-        if (v === C0 || v === C1 || v === C2) addFace(C0, C1, C2); // spodná plocha
-        if (v === C1 || v === C3 || v === C2) addFace(C1, C3, C2);
-        const l = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
-        na[v * 3] = nrm[0] / l;
-        na[v * 3 + 1] = nrm[1] / l;
-        na[v * 3 + 2] = nrm[2] / l;
       }
   };
   // rozsahy sa do nahratia do GPU hromadia (three.js ich pri nahratí zlúči a vymaže)
@@ -114,35 +187,39 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
     attr.needsUpdate = true;
   };
   const rebuild = (full = false) => {
-    const normal = geo.attributes.normal;
-    if (full || !dirty || !normal) {
+    if (full || !dirty) {
       writeVerts(0, GX - 1, 0, GZ - 1);
+      writeCells(0, GX - 1, 0, GZ - 1);
+      geo.index.clearUpdateRanges();
+      geo.index.needsUpdate = true;
       dirty = null;
       ['position', 'color'].forEach((n) => {
         geo.attributes[n].clearUpdateRanges();
         geo.attributes[n].needsUpdate = true;
       });
-      if (normal) normal.clearUpdateRanges();
-      geo.computeVertexNormals();
       geo.computeBoundingSphere();
       geo.computeBoundingBox();
       return;
     }
-    const [i0, i1, j0, j1] = dirty;
+    // o dva uzly širšie: posunú sa aj susedné uzly na okraji steny a uzly oproti rohom
+    const i0 = Math.max(0, dirty[0] - 2),
+      i1 = Math.min(NX, dirty[1] + 2),
+      j0 = Math.max(0, dirty[2] - 2),
+      j1 = Math.min(NZ, dirty[3] + 2);
     dirty = null;
     const iiA = i0 === 0 ? 0 : i0 + 2,
       iiB = i1 === NX ? GX - 1 : i1 + 2,
       jjA = j0 === 0 ? 0 : j0 + 2,
       jjB = j1 === NZ ? GZ - 1 : j1 + 2;
     writeVerts(iiA, iiB, jjA, jjB);
-    const nA = Math.max(0, jjA - 1),
-      nB = Math.min(GZ - 1, jjB + 1);
-    writeNormals(Math.max(0, iiA - 1), Math.min(GX - 1, iiB + 1), nA, nB);
+    writeCells(iiA, iiB, jjA, jjB);
     setRange(geo.attributes.position, jjA * GX * 3, (jjB - jjA + 1) * GX * 3);
     setRange(geo.attributes.color, jjA * GX * 3, (jjB - jjA + 1) * GX * 3);
-    setRange(normal, nA * GX * 3, (nB - nA + 1) * GX * 3);
+    const cA = Math.min(jjA, GZ - 2) * (GX - 1) * 6;
+    setRange(geo.index, cA, (Math.min(jjB, GZ - 2) + 1) * (GX - 1) * 6 - cA);
     // spodná plocha sa nemení – jej rohy ležia na vonkajšom prstenci, ktorý má stálu výšku (base)
   };
+  mat.flatShading = true; // ostré hrany stien bez výpočtu normál
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -156,31 +233,102 @@ function createHeightField({ NX, NZ, W, D, H, raw, cut, mat, init, base = 0 }) {
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) fn(j * (NX + 1) + i, -W / 2 + i * dX, -D / 2 + j * dZ);
   };
-  // ako eachRect, ale oblasť sa zapamätá na prestavbu – používa sa pri reze (zápis do hgt / mask)
-  const cutRect = (x0, x1, z0, z1, fn) => {
-    const i0 = Math.max(0, Math.ceil((x0 + W / 2) / dX - 1e-9)),
-      i1 = Math.min(NX, Math.floor((x1 + W / 2) / dX + 1e-9));
-    const j0 = Math.max(0, Math.ceil((z0 + D / 2) / dZ - 1e-9)),
-      j1 = Math.min(NZ, Math.floor((z1 + D / 2) / dZ + 1e-9));
-    if (i0 > i1 || j0 > j1) return;
-    if (!dirty) dirty = [i0, i1, j0, j1];
-    else {
-      dirty[0] = Math.min(dirty[0], i0);
-      dirty[1] = Math.max(dirty[1], i1);
-      dirty[2] = Math.min(dirty[2], j0);
-      dirty[3] = Math.max(dirty[3], j1);
-    }
-    for (let j = j0; j <= j1; j++)
-      for (let i = i0; i <= i1; i++) fn(j * (NX + 1) + i, -W / 2 + i * dX, -D / 2 + j * dZ);
+  // rez nástrojom v obdĺžniku [x0, x1] × [z0, z1]; bottom(x, z) = výška spodku nástroja, mimo nástroja Infinity.
+  // Vráti súčet úbytkov výšky v uzloch.
+  let buf = new Float32Array(1024);
+  const carve = (x0, x1, z0, z1, bottom, eps = 1e-7) => {
+    const i0 = Math.max(0, Math.ceil((x0 + W / 2) / dX - 1e-9) - 1),
+      i1 = Math.min(NX, Math.floor((x1 + W / 2) / dX + 1e-9) + 1);
+    const j0 = Math.max(0, Math.ceil((z0 + D / 2) / dZ - 1e-9) - 1),
+      j1 = Math.min(NZ, Math.floor((z1 + D / 2) / dZ + 1e-9) + 1);
+    if (i0 > i1 || j0 > j1) return 0;
+    const E = 1e-9,
+      at = (x, z) => (x < x0 - E || x > x1 + E || z < z0 - E || z > z1 + E ? Infinity : Math.max(0, bottom(x, z)));
+    const w = i1 - i0 + 1,
+      size = w * (j1 - j0 + 1);
+    if (buf.length < size) buf = new Float32Array(size * 2);
+    let removed = 0,
+      touched = null;
+    for (let j = j0, o = 0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++, o++) {
+        const y = at(-W / 2 + i * dX, -D / 2 + j * dZ),
+          v = j * (NX + 1) + i;
+        buf[o] = y;
+        if (y >= hgt[v] + STEP / 2) continue;
+        if (!touched) touched = [i, i, j, j];
+        touched[0] = Math.min(touched[0], i);
+        touched[1] = Math.max(touched[1], i);
+        touched[3] = j;
+      }
+    if (!touched) return 0;
+    // steny: hrana, ktorej jeden uzol nástroj prešiel a druhý, vyšší, ostal mimo neho
+    for (let j = j0, o = 0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++, o++) {
+        const v = j * (NX + 1) + i,
+          y = buf[o];
+        if (y > hgt[v] + STEP / 2) continue;
+        const lowered = y < hgt[v] - STEP,
+          x = -W / 2 + i * dX,
+          z = -D / 2 + j * dZ,
+          found = [0, 0];
+        for (let a = 0; a < 2; a++)
+          for (const sgn of [1, -1]) {
+            const ni = i + (a ? 0 : sgn),
+              nj = j + (a ? sgn : 0);
+            if (ni < i0 || ni > i1 || nj < j0 || nj > j1) continue;
+            const u = nj * (NX + 1) + ni,
+              top = hgt[u];
+            if (buf[(nj - j0) * w + ni - i0] < top - STEP || top < y + STEP) continue;
+            const len = a ? dZ : dX,
+              under = (t) => at(x + (a ? 0 : sgn * t * len), z + (a ? sgn * t * len : 0));
+            let lo = 0,
+              hi = 1;
+            for (let n = 0; n < 14; n++) {
+              const m = (lo + hi) / 2;
+              if (under(m) < top - STEP) lo = m;
+              else hi = m;
+            }
+            const e = (sgn > 0 ? v : u) * 2 + a,
+              edge = under(lo);
+            if (edge > top - 2 * STEP && under(Math.min(1, hi + 0.02)) < Infinity) continue; // plynulý prechod, nie stena
+            const old = Math.abs(walls[e]),
+              reach = old ? (sgn > 0 ? old : 1 - old) : 0, // kam siahala stena doteraz (od nižšieho uzla)
+              t = Math.min(1 - 1e-4, Math.max(1e-4, lowered ? lo : Math.max(lo, reach)));
+            walls[e] = (sgn > 0 ? t : 1 - t) * (edge > y + STEP ? -1 : 1);
+            found[a] = sgn * t * len;
+          }
+        if (lowered) corner[v] = 0;
+        if (found[0] && found[1] && at(x + found[0] * 0.98, z + found[1] * 0.98) < Infinity) corner[v] = 1;
+      }
+    for (let j = j0, o = 0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++, o++) {
+        const v = j * (NX + 1) + i,
+          y = buf[o];
+        if (y >= hgt[v] - eps) continue;
+        removed += hgt[v] - y;
+        hgt[v] = y;
+        mask[v] = 1;
+      }
+    dirty = dirty
+      ? [
+          Math.min(dirty[0], touched[0]),
+          Math.max(dirty[1], touched[1]),
+          Math.min(dirty[2], touched[2]),
+          Math.max(dirty[3], touched[3]),
+        ]
+      : touched;
+    return removed;
   };
   const reset = () => {
     fill0();
     mask.fill(0);
+    walls.fill(0);
+    corner.fill(0);
     rebuild(true);
   };
   const dispose = () => geo.dispose();
   rebuild(true);
-  return { hgt, mask, mesh, rebuild, reset, eachRect, cutRect, dispose, W, D, H, NX, NZ };
+  return { hgt, mask, walls, corner, mesh, rebuild, reset, eachRect, cut: carve, dispose, W, D, H, NX, NZ };
 }
 
 export { createHeightField };

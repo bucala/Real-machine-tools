@@ -1,3 +1,4 @@
+import { dressMachine } from './precision/cladding';
 import { frameStep } from '../core/util';
 import { Guide } from '../ui/guide';
 import { EDM_GUIDE } from './guides';
@@ -25,6 +26,8 @@ import { workAreaFeed } from '../core/workAreaFeed';
 import { SectionInfo } from '../ui/sectionInfo';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { createCrash } from '../core/crash';
+import { CrashDemo } from '../ui/crashDemo';
 import { L } from '../core/i18n';
 import { createStage } from '../core/stage';
 import { optimizeMachine } from '../core/sceneOptimize';
@@ -32,7 +35,7 @@ import { createInspector } from '../core/inspector';
 import { createControls } from '../core/controls';
 import { createWorkInspect } from '../core/workInspect';
 import { exportStl } from '../core/export';
-import { exportStep } from '../core/step';
+import { exportStep, exportStockStep } from '../core/step';
 import { createSound } from '../core/sound';
 import { StepDownloadButton, TaskSection } from '../ui/tools';
 import { PocketDrawing } from '../ui/sketch';
@@ -366,6 +369,7 @@ export default function OscarSimulator({ onBack, params }) {
     const G = {},
       model = createOscarModel({ root, G, M, tex }),
       sparks = createEdmSparks(root);
+    dressMachine('oscarmax', root, G);
     const stockG = new THREE.Group();
     stockG.userData.part = 'obrobok';
     stockG.userData.stepJoin = true;
@@ -386,8 +390,13 @@ export default function OscarSimulator({ onBack, params }) {
     let stockMesh = null;
     const flush = () => stockMesh.apply(stock.takeDirty());
 
+    let demo = false,
+      lenErr = 0,
+      crashed = false;
     const reset = () => {
       if (c.unclamped) return;
+      demo = false;
+      lenErr = 0;
       stock = createStock({ min: [-50, -40, 0], max: [50, 40, 30], res: 0.7 });
       if (stockMesh) stockMesh.reset(stock);
       else stockMesh = createStockMesh({ group: stockG, material: stockMat, stock, castShadow: true });
@@ -402,6 +411,22 @@ export default function OscarSimulator({ onBack, params }) {
       setNotice('');
     };
     reset();
+    const crash = createCrash(scene, { scale: 0.7 });
+    // ukážka kolízie: nový obrobok, napustená nádrž a elektróda o 3 mm dlhšia, než pozná riadenie
+    apiRef.current.crashDemo = () => {
+      if (process.S.run || c.unclamped) return;
+      reset();
+      if (c.estop) set('estop', false);
+      set('ncMode', 'operations');
+      set('rows', [{ x: 0, y: 0, depth: 5 }]);
+      set('door', false);
+      set('fill', true);
+      set('flushing', true);
+      set('speed', 1);
+      lenErr = 3;
+      demo = true;
+      apiRef.current.view?.('obrobok');
+    };
     let oilLevel = 0,
       gate = 1,
       depth = -5,
@@ -419,6 +444,7 @@ export default function OscarSimulator({ onBack, params }) {
       oilLevel: oilLevel - 50,
       fixtureHeight: 50,
       ncCommands: c.ncMode === 'gcode' ? ncCommands : null,
+      lenErr,
     });
     const compile = () => {
       if (process.job || process.S.run || c.unclamped) {
@@ -565,7 +591,7 @@ export default function OscarSimulator({ onBack, params }) {
       if (!d || d.v !== 1 || process.S.run || c.unclamped) return false;
       reset();
       WORK_KEYS.forEach((k) => d.ui?.[k] !== undefined && set(k, d.ui[k]));
-      if (d.stock?.sig === 'ex500' && stock.restore(d.stock.field, d.stock.removed)) {
+      if (d.stock?.sig === 'ex500' && stock.restore(d.stock.field, d.stock.removed, d.stock.edges)) {
         process.S.removed = d.stock.removed;
         flush();
       }
@@ -583,7 +609,7 @@ export default function OscarSimulator({ onBack, params }) {
     apiRef.current.exportStep = async () => {
       if (process.S.run) throw new Error(L('Najprv zastav hĺbenie.', 'Stop sinking first.'));
       flush();
-      return exportStep(stockG);
+      return exportStockStep(stock, [0, 0, 30]) || exportStep(stockG);
     };
     apiRef.current.stl = () => {
       if (process.S.run) return null;
@@ -720,6 +746,10 @@ export default function OscarSimulator({ onBack, params }) {
       const targetOil = c.fill && !c.door && !c.unclamped ? 130 : 0;
       oilLevel += Math.sign(targetOil - oilLevel) * Math.min(Math.abs(targetOil - oilLevel), dt * 40);
       if (c.door || c.estop || c.unclamped) hold();
+      if (demo && !c.door && gate <= 0.01 && oilLevel - 50 >= 70) {
+        demo = false;
+        start();
+      }
       process.advance(dt * c.speed, {
         door: c.door || gate > 0.01,
         oilLevel: oilLevel - 50,
@@ -743,15 +773,23 @@ export default function OscarSimulator({ onBack, params }) {
       }
       // zobrazená elektróda: počas programu tá z aktuálnej operácie (E1 / E2), inak zvolená E1
       const shown = (process.job && process.S.electrode) || c.electrode,
-        e = JSON.stringify(shown);
+        e = JSON.stringify([shown, lenErr]);
       if (e !== signature) {
         signature = e;
-        model.buildElectrode(shown);
+        model.buildElectrode({ ...shown, length: shown.length + lenErr });
         model.electrode.userData.length = shown.length;
       }
       depth += ((c.unclamped ? -5 : process.S.depth) - depth) * Math.min(1, dt * 15);
       model.update({ S: { ...process.S, depth }, oilLevel, door: gate, light: c.light, hmiAngle: c.hmiAngle });
       sparks.update({ S: process.S, c, t });
+      if (!!process.S.crash !== crashed) {
+        crashed = !!process.S.crash;
+        if (crashed) {
+          model.electrode.updateWorldMatrix(true, false);
+          crash.bang(model.electrode.localToWorld(new THREE.Vector3(0, -(shown.length + lenErr) * 0.01, 0)), 0.45);
+        } else crash.clear();
+      }
+      crash.update(dt);
       flush();
       wi.update(dt);
       insp.update(t, c);
@@ -1064,6 +1102,23 @@ export default function OscarSimulator({ onBack, params }) {
             <EdmReadout electrode={ui.electrode} current={ui.current} />
           </fieldset>
         </div>
+        <CrashDemo
+          onRun={() => apiRef.current.crashDemo?.()}
+          disabled={tele.run || ui.unclamped}
+          hit={!!tele.crash}
+          happens={L(
+            'Do stroja sa vloží elektróda, ktorá je o 3 mm dlhšia ako hodnota zadaná v riadení. Prísuv sa má zastaviť tesne nad obrobkom.',
+            'An electrode 3 mm longer than the value entered in the control is fitted. The approach should stop just above the workpiece.',
+          )}
+          cause={L(
+            'Riadenie počíta s kratšou elektródou, preto si myslí, že je ešte nad obrobkom, a ide rýchlym prísuvom.',
+            'The control assumes a shorter electrode, so it believes it is still above the workpiece and keeps moving at approach speed.',
+          )}
+          prevent={L(
+            'Po každej výmene elektródy ju dotykom zmeraj a skontroluj zapísanú dĺžku. Ohnutú elektródu ani upínač po náraze nepoužívaj bez premerania.',
+            'Touch off the electrode after every change and check the stored length. After a hit do not reuse the electrode or its holder without measuring them.',
+          )}
+        />
         <TaskSection
           machine="oscarmax"
           tasks={EDM_TASKS}

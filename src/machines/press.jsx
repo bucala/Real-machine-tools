@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createControls } from '../core/controls';
 import { L, LL } from '../core/i18n';
 import { createMachineWorkInspect } from '../core/machineWorkInspect';
+import { createDrilledPlate } from '../core/drilledPlate';
 import { exportStep } from '../core/step';
 import { createInspector } from '../core/inspector';
 import { makeDetail } from '../core/detail';
@@ -237,6 +238,7 @@ function PressSimulator({ onBack, params }) {
       ...baseMats(0x92c79c, 0x7cb187, 0x5c8a68),
       strip: std(0x9ea4a9, 0.42, 0.75),
       hole: std(0x0b0c0d, 0.9, 0.1),
+      bore: std(0xb9c0c6, 0.3, 0.8, { side: THREE.DoubleSide }),
       dent: std(0x6f757a, 0.5, 0.6),
       tool: std(0xb8bdc1, 0.25, 0.9),
       skid: std(0x34424f, 0.7, 0.3),
@@ -459,11 +461,9 @@ function PressSimulator({ onBack, params }) {
 
     // ---------- pás ----------
     const pasG = grp('pas');
-    let stripM = null;
-    const holeGeo = new THREE.CylinderGeometry(1, 1, 1, 28);
-    holeGeo.translate(0, -0.5, 0);
     const holeGrp = new THREE.Group();
     pasG.add(holeGrp);
+    const drilled = createDrilledPlate(pasG, { material: M.strip, bore: M.bore, dark: M.hole });
     const st = {
       adj: c.adj,
       phi: 0,
@@ -482,25 +482,34 @@ function PressSimulator({ onBack, params }) {
       hit: false,
       sheet: { t: c.t, W: c.W, L: c.len },
     };
-    const showHoles = () => {
-      while (holeGrp.children.length) holeGrp.remove(holeGrp.children[0]);
-      const T = st.sheet.t / 100;
-      st.holes.forEach((h) => {
-        const m = new THREE.Mesh(holeGeo, h.through ? M.hole : M.dent);
-        m.userData.stepSubtract = true;
-        m.position.set(h.x / 100, YD + T + 0.003, ZT);
-        m.scale.set(h.d / 200, h.through ? T + 0.006 : Math.max(0.004, h.depth / 100), h.d / 200);
-        holeGrp.add(m);
-      });
-    };
-    const makeStrip = () => {
-      if (stripM) {
-        pasG.remove(stripM);
-        stripM.geometry.dispose();
-      }
+    const dentGeo = new THREE.CylinderGeometry(1, 1, 1, 48);
+    dentGeo.translate(0, -0.5, 0);
+    const stripBox = () => {
       const { t, W, L: Ls } = st.sheet,
         T = t / 100;
-      stripM = box(pasG, 0, Ls / 100, YD, YD + T, ZT - W / 200, ZT + W / 200, M.strip);
+      return { x0: 0, x1: Ls / 100, z0: ZT - W / 200, z1: ZT + W / 200, top: YD + T, t: T, point: false };
+    };
+    const showHoles = () => {
+      while (holeGrp.children.length) holeGrp.remove(holeGrp.children[0]);
+      // vystrihnuté otvory sú skutočné, odtlačok po nedotiahnutom zdvihu ostáva ako plytká priehlbina
+      drilled.resize(
+        stripBox(),
+        st.holes
+          .filter((h) => h.through)
+          .map((h) => ({ x: h.x / 100, z: ZT, r: h.d / 200, depth: st.sheet.t / 100, through: true })),
+      );
+      st.holes
+        .filter((h) => !h.through)
+        .forEach((h) => {
+          const m = new THREE.Mesh(dentGeo, M.dent);
+          m.userData.stepSubtract = true;
+          m.position.set(h.x / 100, YD + st.sheet.t / 100 + 0.003, ZT);
+          m.scale.set(h.d / 200, Math.max(0.004, h.depth / 100), h.d / 200);
+          holeGrp.add(m);
+        });
+    };
+    const makeStrip = () => {
+      const { W } = st.sheet;
       railF.position.z = ZT + W / 200;
       railB.position.z = ZT - W / 200;
       showHoles();
@@ -1036,7 +1045,7 @@ function PressSimulator({ onBack, params }) {
       ctrl.dispose();
       wi.dispose();
       insp.dispose();
-      holeGeo.dispose();
+      dentGeo.dispose();
       try {
         if (window.__press && window.__press.st === st) delete window.__press;
       } catch (err) {

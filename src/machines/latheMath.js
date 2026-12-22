@@ -10,7 +10,7 @@ const TAN30 = Math.tan(Math.PI / 6);
 // x = poloha v osi, theta = uhol; drážka tvaru V 60° sa po skrutkovici posúva o p na otáčku
 export function threadRadius(R, D, p, x, theta) {
   if (!(D > 0) || !(p > 0)) return R;
-  let u = x / p + theta / (2 * Math.PI);
+  let u = x / p - theta / (2 * Math.PI); // pravý závit: theta rastie od osi z k −y
   u -= Math.floor(u);
   const s = Math.abs(u - 0.5) * p; // vzdialenosť od stredu drážky v osi
   return R - Math.max(0, Math.min(D, D - s / TAN30));

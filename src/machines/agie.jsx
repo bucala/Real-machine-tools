@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { dressMachine } from './precision/cladding';
 import * as THREE from 'three';
+import { beaconState, createBeacon } from '../core/beacon';
+import { createCrash } from '../core/crash';
+import { CrashDemo } from '../ui/crashDemo';
 import { L, LL } from '../core/i18n';
 import { approach, clamp } from '../core/util';
 import { ExportSection, TaskSection } from '../ui/tools';
@@ -479,6 +483,23 @@ function AgieSimulator({ onBack, params }) {
               `E${tele.E} · ${tele.speed.toFixed(2)} mm/min · ${L('tryska', 'nozzle')} ${tele.nozzle.toFixed(1)} mm`,
             ]}
             status={statusMsg}
+          />
+          <CrashDemo
+            onRun={() => act('crashDemo')}
+            disabled={running}
+            hit={ui.prog === 'kolizia' && tele.alarm === 'zcrash'}
+            happens={L(
+              'Program O6009 je napísaný pre dosku hrubú 25 mm, upnutá je však doska 40 mm. Horná tryska zíde rýchloposuvom na 25,1 mm.',
+              'Program O6009 is written for a 25 mm plate, but a 40 mm plate is clamped. The upper nozzle moves down at rapid to 25.1 mm.',
+            )}
+            cause={L(
+              'Výška Z v programe je menšia ako skutočná hrúbka obrobku – tryska narazila zhora do dosky.',
+              'The Z height in the program is lower than the real workpiece thickness – the nozzle hit the plate from above.',
+            )}
+            prevent={L(
+              'Hrúbku zmeraj a Z zadaj ako hrúbku + 0,1 mm (G0 Z40.1). Po výmene obrobku príď k doske najprv ručne malým posuvom.',
+              'Measure the thickness and enter Z as thickness + 0.1 mm (G0 Z40.1). After changing the workpiece approach the plate manually at low speed first.',
+            )}
           />
           <TaskSection
             machine="agie"
@@ -1226,7 +1247,10 @@ function createWireSparks(scene) {
 function buildAgieScene(x) {
   const { kit, det, M, grp, v3, c, st, ctrl, push, say, anchors, views, apiRef } = x;
   const model = buildAgie({ kit, det, M, grp });
+  dressMachine('agie', x.root, x.G);
   const cnc = createCutF();
+  const beacon = createBeacon({ red: model.lamps[0], yellow: model.lamps[1], green: model.lamps[2] });
+  const crash = createCrash(x.scene, { scale: 0.7 });
   const progById = (id) => PROGRAMS().find((p) => p.id === id) || PROGRAMS()[0];
   cnc.load({ id: c.prog, text: c.text });
   Object.assign(st, { doorU: 0, scrT: 0, plateT: 0, spoolA: 0 });
@@ -1326,6 +1350,21 @@ function buildAgieScene(x) {
       c.text = text;
       cnc.load({ id: p.id, text });
       cnc.reset();
+    },
+    // ukážka kolízie: tryska hore, zatvorené dvere, program O6009
+    crashDemo: () => {
+      if (running()) return;
+      if (c.estop) act.reset();
+      cnc.reset();
+      push('power', true);
+      cnc.S.power = true;
+      act.prog('kolizia');
+      cnc.newPart();
+      cnc.S.pos.z = 90;
+      if (cnc.S.door) cnc.setDoor(false);
+      push('ts', 1);
+      apiRef.current.view?.('priestor');
+      act.start();
     },
     loadProg: () => {
       if (running()) return;
@@ -1592,9 +1631,22 @@ function buildAgieScene(x) {
       plate.update(S.part);
     }
     sparks.update(S.cutting && running(), model.wireBot, model.wireTop, (S.part?.H || 40) / Math.max(1, S.pos.z), t);
-    model.lamps[0].material.emissive?.setHex(S.alarm || c.estop ? 0xff2a1a : 0);
-    model.lamps[1].material.emissive?.setHex(!S.alarm && ['hold', 'stop', 'done'].includes(S.phase) ? 0xffc21a : 0);
-    model.lamps[2].material.emissive?.setHex(c.power && !S.alarm ? (running() ? 0x2aff5a : 0x0e6a24) : 0);
+    beacon.set(
+      beaconState({
+        power: c.power,
+        alarm: !!S.alarm || c.estop,
+        run: running(),
+        wait: ['hold', 'stop'].includes(S.phase),
+        done: S.phase === 'done',
+      }),
+      dt,
+    );
+    if ((S.alarm === 'zcrash') !== !!st.crashed) {
+      st.crashed = S.alarm === 'zcrash';
+      if (st.crashed) crash.bang(model.wireTop, 0.7);
+      else crash.clear();
+    }
+    crash.update(dt);
     model.estop.position.y = c.estop ? -0.06 : 0;
     model.mainKnob.rotation.z = c.power ? -Math.PI / 2 : 0;
     if (scr && t - st.scrT > 0.25) {

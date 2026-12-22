@@ -1084,8 +1084,14 @@ export function createHermleModel({ root, G, M, tex, MC, PY }) {
   cabS.add(beacon);
   cylY(beacon, 0.27, 0.27, 0, 0.1, 0, 0, M.steelD);
   cylY(beacon, 0.09, 0.09, 0.1, 0.75, 0, 0, M.steel);
-  for (const [i, color] of [0x8eafa4, 0xddbe72, 0xc98481].entries()) {
-    cylY(beacon, 0.2, 0.2, 0.75 + i * 0.38, 1.1 + i * 0.38, 0, 0, std(color, 0.27, 0.08), 24);
+  const lamps = {};
+  for (const [i, [name, color]] of [
+    ['green', 0x2f6b4c],
+    ['yellow', 0x9a7a24],
+    ['red', 0x8a2f2a],
+  ].entries()) {
+    lamps[name] = cylY(beacon, 0.2, 0.2, 0.75 + i * 0.38, 1.1 + i * 0.38, 0, 0, std(color, 0.27, 0.08), 24);
+    lamps[name].userData.noMerge = true;
     cylY(beacon, 0.21, 0.21, 1.1 + i * 0.38, 1.13 + i * 0.38, 0, 0, M.steelD, 24);
   }
   const doors = [-1, 1].map((sign) => {
@@ -1433,6 +1439,7 @@ export function createHermleModel({ root, G, M, tex, MC, PY }) {
   // Pocket groups remain separate so tool loading/indexing keeps its real poses.
   for (const group of [magG, drum, saddle]) batchStaticMeshes(group);
   return {
+    lamps,
     cradleReady,
     serviceDoors,
     updateServiceDoors,

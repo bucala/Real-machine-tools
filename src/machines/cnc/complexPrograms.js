@@ -49,13 +49,13 @@ function roundedRect(hx, hy, r, step = 3, astep = 6) {
   return pts;
 }
 
-// HERMLE: príruba s guľovou kupolou – 8 nástrojov, 3-osé, 3+2 aj simultánne 5-osé s TCP
+// HERMLE: príruba s guľovou kupolou – 11 nástrojov, 3-osé, 3+2 aj simultánne 5-osé s TCP
 let domeCache = null,
   moldCache = null;
 export const progDomeFlange = () => (domeCache ||= buildDomeFlange());
 export const progMold = () => (moldCache ||= buildMold());
 function buildDomeFlange() {
-  const o = head(1004, 'PRIRUBA S KUPOLOU - 5-OSE, 8 NASTROJOV', [
+  const o = head(1004, 'PRIRUBA S KUPOLOU - 5-OSE, 11 NASTROJOV', [
     'T1 D=50. CR=0.8 - face mill',
     'T2 D=16. CR=0. - flat end mill',
     'T3 D=10. CR=0. - flat end mill',
@@ -64,6 +64,9 @@ function buildDomeFlange() {
     'T6 D=12. CR=0. TAPER=90deg - chamfer mill',
     'T5 D=8.5 CR=0. TAPER=118deg - drill',
     'T10 D=5. CR=0. TAPER=118deg - drill',
+    'T11 D=10. P=1.5 - tap M10',
+    'T12 D=6. P=1. - tap M6',
+    'T13 D=8. CR=0. TAPER=90deg - chamfer mill',
   ]);
   // 1) čelo
   o.push('(1 - CELO Z-1 - T1)', 'T1 M6', 'S6000 M3', 'G0 A0. C0.', 'G0 X-80. Y-25.', 'G43 H1 Z30. M8', 'G0 Z5.');
@@ -85,15 +88,18 @@ function buildDomeFlange() {
   for (let z = -3; z >= -13; z -= 2) {
     o.push(`G1 X29. Y0. Z${f(z)} F300`);
     const rMin = rd(z) + 5.4;
-    for (let r = 29; r >= rMin - 0.01; r -= 3.5) o.push(`G1 X${f(r)} Y0. F2000`, `G3 X${f(r)} Y0. I${f(-r)} J0.`);
+    // prvý kruh po stene Ø68 vždy; v poslednej vrstve je medzera ku kupole už len na priemer frézy
+    for (let r = 29; r === 29 || r >= rMin - 0.01; r -= 3.5)
+      o.push(`G1 X${f(r)} Y0. F2000`, `G3 X${f(r)} Y0. I${f(-r)} J0.`);
     o.push('G1 X29. Y0.');
   }
   o.push('G0 Z30.');
   // 4) dokončenie kupoly guľovou frézou – súvislá špirála od vrcholu po dno kapsy
   const rb = 5,
-    phiMax = Math.acos((-13 - zc) / R),
-    turns = 28,
-    per = 72;
+    // guľa sa zastaví na dne kapsy (Z-13): pri päte kupoly ostane prechodový rádius 5 mm
+    phiMax = Math.acos((-13 - zc + rb) / (R + rb)),
+    turns = 68, // rozostup dráh 0,45 mm = drsnosť Ra 1,6
+    per = 100;
   toolChange(o, 8, 14000, 0, 0, ['(4 - KUPOLA R32 - SPIRALA GULOVOU FREZOU - T8)', 'G0 Z2.']);
   o.push(`G1 Z${f(zc + R)} F600`);
   for (let i = 1; i <= turns * per; i++) {
@@ -101,17 +107,17 @@ function buildDomeFlange() {
       phi = (phiMax * i) / (turns * per),
       rr = (R + rb) * Math.sin(phi);
     o.push(
-      `G1 X${f(rr * Math.cos(th))} Y${f(rr * Math.sin(th))} Z${f(zc + (R + rb) * Math.cos(phi) - rb)}${i === 1 ? ' F2600' : ''}`,
+      `G1 X${f(rr * Math.cos(th))} Y${f(rr * Math.sin(th))} Z${f(zc + (R + rb) * Math.cos(phi) - rb)}${i === 1 ? ' F4500' : ''}`,
     );
   }
   o.push('G0 Z30.');
-  // 5) 3+2: šikmé plochy 20° na dlhých hranách (G68.2, rovina natočená okolo Z o 0° a 180°)
+  // 5) 3+2: šikmé plochy 20° na dlhých hranách (G68.2, os Z roviny naklonená k +Y a po otočení o 180° k −Y)
   toolChange(o, 9, 10000, 0, 0, ['(5 - 3+2 SIKME PLOCHY 20 ST. NA DLHYCH HRANACH - T9)']);
   for (const c of [0, 180]) {
     o.push(
       'G49',
       'G53 G0 Z0.',
-      `G68.2 X0. Y-38. Z-1. I${c} J-20. K0.`,
+      `G68.2 X0. Y${c ? -38 : 38}. Z-3. I${c} J-20. K0.`,
       'G53.1',
       'G0 X-60. Y-10.',
       'G43 H9 Z20.',
@@ -181,14 +187,16 @@ function buildDomeFlange() {
     'G80',
     'G0 Z30.',
   );
-  // 8) zrazenie hrán dier skosovacou frézou
-  toolChange(o, 6, 8000, -36, -26, ['(9 - ZRAZENIE HRAN DIER 0.8 X 45 ST. - T6)', 'G0 Z10.']);
-  o.push(
-    `G98 G81 X-36. Y-26. Z-6.05 R2. F400`,
-    ...corners.slice(1).map(([x, y]) => `X${f(x)} Y${f(y)}`),
-    'G80',
-    'G0 Z30.',
-  );
+  // 8) zrazenie hrán dier skosovacou frézou, 9) závity M10 a M6 (F = S × stúpanie)
+  const pattern = (list) => [...list.slice(1).map(([x, y]) => `X${f(x)} Y${f(y)}`), 'G80', 'G0 Z30.'];
+  toolChange(o, 6, 8000, -36, -26, ['(9 - ZRAZENIE HRAN DIER D11 X 45 ST. - T6)', 'G0 Z10.']);
+  o.push('G98 G81 X-36. Y-26. Z-6.5 R2. F400', ...pattern(corners));
+  toolChange(o, 13, 9000, bolt[0][0], bolt[0][1], ['(10 - ZRAZENIE HRAN DIER D7 X 45 ST. - T13)', 'G0 Z10.']);
+  o.push(`G98 G81 X${f(bolt[0][0])} Y${f(bolt[0][1])} Z-16.5 R-10. F400`, ...pattern(bolt));
+  toolChange(o, 11, 600, -36, -26, ['(11 - ZAVITY 4 X M10 - T11)', 'G0 Z10.']);
+  o.push('G98 G84 X-36. Y-26. Z-18. R4. F900', ...pattern(corners));
+  toolChange(o, 12, 1000, bolt[0][0], bolt[0][1], ['(12 - ZAVITY 8 X M6 - T12)', 'G0 Z10.']);
+  o.push(`G98 G84 X${f(bolt[0][0])} Y${f(bolt[0][1])} Z-21.5 R-9. F1000`, ...pattern(bolt));
   return [...o, ...end()].join('\n');
 }
 
@@ -256,8 +264,8 @@ function buildMold() {
   );
   raster(o, { r: 5, ball: true, step: 3, dx: 2, allow: 0.15, F: 4000 });
   o.push('G0 Z30.', 'M5', 'G49', 'G53 G0 Z0.');
-  o.push('(3 - DOKONCENIE GULOU D6, KROK 1.2 - T4)', 'T4 M6', 'S24000 M3', 'G0 X-43. Y-33.', 'G43 H4 Z30. M8');
-  raster(o, { r: 3, ball: true, step: 1.2, dx: 1.5, allow: 0, F: 5000 });
+  o.push('(3 - DOKONCENIE GULOU D6, KROK 0.4 - RA 1.6 - T4)', 'T4 M6', 'S24000 M3', 'G0 X-43. Y-33.', 'G43 H4 Z30. M8');
+  raster(o, { r: 3, ball: true, step: 0.4, dx: 1.5, allow: 0, F: 9000 });
   o.push('G0 Z30.', 'M5', 'G49', 'G53 G0 Z0.');
   o.push('(4 - VYHADZOVACIE DIERY D5 - T10)', 'T10 M6', 'S8000 M3', 'G0 X-44. Y-34.', 'G43 H10 Z30. M8', 'G0 Z10.');
   o.push('G98 G83 X-44. Y-34. Z-20. R2. Q4. F300', 'X44.', 'Y34.', 'X-44.', 'G80', 'G0 Z30.');

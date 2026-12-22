@@ -289,7 +289,9 @@ export function interpret(text, ctx) {
     lin([x, y, R], st.a, st.c, true);
     const F0 = st.F;
     st.F = cy.F || st.F;
-    if (cy.type === 81 || cy.type === 82 || !(cy.Q > 0)) lin([x, y, Z], st.a, st.c, false);
+    if (cy.type === 84) {
+      tapTo([x, y, Z], [x, y, R]);
+    } else if (cy.type === 81 || cy.type === 82 || !(cy.Q > 0)) lin([x, y, Z], st.a, st.c, false);
     else {
       let d = R;
       while (d > Z + 1e-6) {
@@ -304,6 +306,33 @@ export function interpret(text, ctx) {
     if (cy.P > 0) moves.push({ kind: 'dwell', line: st.line, t: cy.P });
     st.F = F0;
     lin([x, y, st.ret98 ? zi : R], st.a, st.c, true);
+  };
+  // rezanie závitu: posuv zviazaný s otáčkami (F = S · P), na dne sa vreteno otočí a závitník vyjde rovnakým posuvom
+  const tapTo = (bottom, top) => {
+    const t = tool(st.T);
+    if (t?.kind !== 'tap') {
+      err(tx('závitový cyklus potrebuje závitník', 'the tapping cycle needs a tap'));
+      return;
+    }
+    if (Math.abs(st.F - st.S * t.p) > 0.01 * st.S * t.p)
+      err(
+        tx(
+          `posuv závitníka musí byť S · P = ${st.S} · ${t.p} = F${Math.round(st.S * t.p)}`,
+          `the tapping feed must be S · P = ${st.S} · ${t.p} = F${Math.round(st.S * t.p)}`,
+        ),
+      );
+    const cut = (p, back) => {
+      const n = moves.length;
+      lin(p, st.a, st.c, false);
+      if (moves.length > n) moves[n].tap = back ? -1 : 1;
+    };
+    const dir = st.dir;
+    cut(bottom, false);
+    st.dir = -dir;
+    spin();
+    cut(top, true);
+    st.dir = dir;
+    spin();
   };
   const spin = () => moves.push({ kind: 'spin', line: st.line, S: st.S, dir: st.dir });
   const cool = (on) => moves.push({ kind: 'cool', line: st.line, on });
@@ -434,7 +463,7 @@ export function interpret(text, ctx) {
       else if (g === 53.1) g531 = true;
       else if (g === 98) st.ret98 = true;
       else if (g === 99) st.ret98 = false;
-      else if ([73, 81, 82, 83].includes(g)) {
+      else if ([73, 81, 82, 83, 84].includes(g)) {
         st.cyc = { type: g, zInit: pos[2], R: 0, Z: 0, Q: 0, P: 0, F: 0 };
         cycleCall = true;
       } else if (g === 10 || g === 52 || g === 92)
@@ -557,11 +586,26 @@ export function interpret(text, ctx) {
       has: ['X', 'Y', 'Z', 'A', 'C'].some((L) => num(s, L)),
     };
   };
+  // CYCL DEF 206 (vyrovnávacie púzdro, posuv Q206) a 207 (rezanie závitu GS, stúpanie Q239)
+  const runTapping = (q) => {
+    const zs = q[203] || 0,
+      safe = zs + (q[200] || 2),
+      x = pos[0],
+      y = pos[1],
+      F0 = st.F;
+    lin([x, y, Math.max(pos[2], safe)], st.a, st.c, true);
+    lin([x, y, safe], st.a, st.c, true);
+    st.F = q.type === 207 ? Math.abs(q[239] || 0) * st.S : q[206] || st.F;
+    tapTo([x, y, zs + (q[201] || -5)], [x, y, safe]);
+    st.F = F0;
+    lin([x, y, zs + Math.max(q[204] || 50, q[200] || 2)], st.a, st.c, true);
+  };
   const runCyc200 = () => {
     if (!cyc200) {
       err(tx('CYCL CALL bez definície cyklu', 'CYCL CALL without a cycle definition'));
       return;
     }
+    if (cyc200.type) return runTapping(cyc200);
     const q = cyc200,
       zs = q[203] || 0,
       safe = zs + (q[200] || 2),
@@ -616,8 +660,8 @@ export function interpret(text, ctx) {
       pendingCyc[Number(mm[1])] = parseFloat(mm[2]);
       return;
     }
-    if (/^CYCL DEF\s+200\b/.test(S)) {
-      cyc200 = {};
+    if (/^CYCL DEF\s+(200|206|207)\b/.test(S)) {
+      cyc200 = /\s200\b/.test(S) ? {} : { type: Number(S.match(/\s(20\d)\b/)[1]) };
       pendingCyc = cyc200;
       return;
     }
