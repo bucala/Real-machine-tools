@@ -88,7 +88,7 @@ describe('ZEISS PRISMO – postup merania', () => {
     expect(Math.abs(p.S.cal.r - p.stylusTrue.r)).toBeLessThan(0.001);
     expect(p.S.results.map((r) => r.id)).toEqual(['S.d', 'S.f']);
     expect(p.S.results.every((r) => r.ok)).toBe(true);
-    expect(cmmChecks.kalibracia({ homed: true, cal: p.S.cal }).every((c) => c.ok)).toBe(true);
+    expect(cmmChecks.kalibracia({ homed: true, cal: p.S.cal, reports: p.S.reports }).every((c) => c.ok)).toBe(true);
   });
   it('skúšobné teleso: bez kalibrácie a vyrovnania sa plán nespustí, potom 6 znakov a B2 mimo tolerancie', () => {
     const p = ready();
@@ -157,5 +157,35 @@ describe('počítač pred meraním', () => {
     expect(pcNeed({ pc: 'boot', pcApp: true })).toBe('pc');
     expect(pcNeed({ pc: 'on', pcApp: false })).toBe('app');
     expect(pcNeed({ pc: 'on', pcApp: true })).toBe(null);
+  });
+});
+
+describe('meranie dielu bez prípravných plánov', () => {
+  it.each(['skrina', 'teleso', 'koleso'])('%s: dotýka sa dielu, nie referenčnej gule, a vytvorí protokol', (kind) => {
+    const p = ready();
+    p.restoreCals();
+    p.load(kind, 1);
+    expect(p.measure(kind)).toBe(null);
+    const kinds = new Set();
+    for (let i = 0; i < 20000 && p.S.phase === 'run'; i++) {
+      p.S.feat.forEach((f) => kinds.add(f.kind));
+      p.advance(0.05, 4);
+    }
+    expect([...kinds]).toEqual([kind]);
+    expect(p.S.plan).toBe(kind);
+    expect(p.S.phase).toBe('done');
+    expect(p.S.reports.map((r) => r.plan)).toEqual([kind]);
+    // každý vzorový kus okrem kolesa má jeden známy nevyhovujúci znak
+    expect(p.S.results.filter((r) => !r.ok)).toHaveLength(kind === 'koleso' ? 0 : 1);
+  });
+  it('prerušené vyrovnanie po Resete nepokračuje meraním a úloha kalibrácie chce novú kalibráciu', () => {
+    const p = ready();
+    p.restoreCals();
+    p.load('teleso', 1);
+    p.measure('teleso');
+    p.hold();
+    p.reset();
+    expect(p.S.next).toBe(null);
+    expect(cmmChecks.kalibracia({ homed: true, cal: p.S.cal, reports: [] }).every((c) => c.ok)).toBe(false);
   });
 });
