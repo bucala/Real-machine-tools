@@ -2,50 +2,50 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { L, PREFS, PrefsCtx, loadLang } from './core/i18n';
 import { setSoundOn } from './core/sound';
+import { ShuangliArt } from './ui/art';
+import { PrecisionArt } from './ui/artCategory';
 import {
   BandSawArt,
+  BenchGrinderArt,
   BenderArt,
+  CenterlessArt,
   CylGrinderArt,
   DrillArt,
+  FguArt,
+  FnkArt,
   FolderArt,
   GrinderArt,
+  HBandSawArt,
+  HammerArt,
   HobberArt,
   HorizArt,
+  HovArt,
+  KaruselArt,
   LatheArt,
   MigArt,
-  HermleArt,
   MillArt,
   PlateRollArt,
   PressArt,
-  PrecisionArt,
-  OscarArt,
-  ShuangliArt,
-  RoedersArt,
   RadialArt,
   ShaperArt,
   ShearArt,
   SlotterArt,
-  WelderArt,
-} from './ui/art';
-import { PrefBar } from './ui/common';
-import { MachineGrid } from './ui/menuGrid';
-import { BystronicArt } from './ui/bystronicArt';
-import {
-  BenchGrinderArt,
-  CenterlessArt,
-  CmmArt,
-  FguArt,
-  FnkArt,
-  HBandSawArt,
-  HammerArt,
-  HovArt,
-  IntegrexArt,
-  WireEdmArt,
-  LaserArt,
-  KaruselArt,
   SvArt,
   ToolGrinderArt,
-} from './ui/art2';
+  WelderArt,
+} from './ui/artClassic';
+import { PrefBar } from './ui/common';
+import { MachineGrid } from './ui/menuGrid';
+import {
+  BystronicArt,
+  CmmArt,
+  HermleArt,
+  IntegrexArt,
+  LaserArt,
+  OscarArt,
+  RoedersArt,
+  WireEdmArt,
+} from './ui/artModern';
 
 // každý stroj je samostatný súbor – načíta sa až pri otvorení, menu sa tak zobrazí bez three.js
 const LatheSimulator = lazy(() => import('./machines/lathe'));

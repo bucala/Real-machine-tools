@@ -1042,32 +1042,36 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: #7fb565; /* základné stroje vždy v odtieňoch zelenej, v každom vzhľade */
   width: 100%;
+}
+[data-skin='light'] .card-art {
+  color: #4f7f3b;
 }
 .card-art svg {
   width: 86%;
   height: auto;
 }
-.card-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
+/* kresby základných strojov: tri nepriehľadné tóny jednej farby, plná plocha a tenké čiary detailov */
+.art-classic .t1 {
+  fill: color-mix(in srgb, currentColor 14%, var(--scene-bg));
 }
-.card-art.has-photo {
-  overflow: hidden;
+.art-classic .t2 {
+  fill: color-mix(in srgb, currentColor 27%, var(--scene-bg));
 }
-.card:hover .card-art img {
-  transform: scale(1.035);
+.art-classic .t3 {
+  fill: color-mix(in srgb, currentColor 48%, var(--scene-bg));
 }
-@media (prefers-reduced-motion: reduce) {
-  .card-art img,
-  .card:hover .card-art img {
-    transition: none;
-    transform: none;
-  }
+.art-classic .t4 {
+  fill: currentColor;
+  stroke-width: 1;
+}
+.art-classic .d {
+  fill: none;
+  stroke-width: 1.3;
+}
+.art-classic .d1 {
+  stroke-width: 1.3;
 }
 /* hľadanie a filter technológií v menu */
 .menu-tools {
@@ -1326,7 +1330,7 @@ html[data-mode='modern-menu'] {
   border-radius: 18px;
   box-shadow: 0 6px 22px -12px #0008;
 }
-.modern-card .card-art {
+.card.modern-card .card-art {
   background: linear-gradient(160deg, #353e49, #2b333d);
   color: #b5c0cc;
 }
@@ -1343,7 +1347,7 @@ html[data-mode='modern-menu'] {
   color: #aebbc8;
 }
 .modern-category-visual svg {
-  width: min(560px, 100%);
+  width: min(640px, 100%);
   height: auto;
 }
 .modern-category-visual > div {

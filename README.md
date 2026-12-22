@@ -26,7 +26,7 @@
 
 | | |
 | --- | --- |
-| 🔎 **Menu strojov** | Karty s obrázkami skutočných 3D modelov, hľadanie podľa názvu alebo modelu (aj bez diakritiky) a filter podľa technológie. |
+| 🔎 **Menu strojov** | Karty so schematickou kresbou stroja (základné v odtieňoch zelenej, moderné vo farbách skutočného stroja), hľadanie podľa názvu alebo modelu (aj bez diakritiky) a filter podľa technológie. |
 | 🧭 **3D scéna** | Otáčanie, približovanie, plynulý prelet medzi pohľadmi, názvy a opisy častí stroja. Základné stroje sú v zelenom prostredí v duchu starých strojov TOS, moderné v čiernom; voliteľne vo výrobnej hale. |
 | ✨ **Realistický vzhľad** | Štruktúra laku a brúseného kovu, zrazené hrany, tiene, čitateľné tabuľky otáčok a posuvov, žiariace iskry a horúce triesky, dym pri zváraní. |
 | 🖐️ **Ručné ovládanie** | Kolesá, páky, tlačidlá, pedále a dvere sa ovládajú priamo v modeli ako na skutočnom stroji. |
@@ -234,17 +234,15 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 <details>
 <summary><b>Obrázky strojov</b></summary>
 
-Obrázky v menu (`src/assets/previews`) aj v dokumentácii (`docs/img/machines`) sa vytvárajú zo živých 3D modelov nad zostaveným `public/`; záber sa prispôsobí veľkosti stroja. Po zmene modelu alebo vzhľadu scény:
+Kresby v kartách menu sú schémy v SVG: základné stroje v odtieňoch zelenej ([`artClassic.jsx`](src/ui/artClassic.jsx)), moderné podrobné a vo farbách skutočného stroja ([`artModern.jsx`](src/ui/artModern.jsx), spoločné diely v [`artParts.jsx`](src/ui/artParts.jsx)). Spoločná ilustrácia moderných strojov je v [`artCategory.jsx`](src/ui/artCategory.jsx).
+
+Snímky v dokumentácii (`docs/img/machines`) sa vytvárajú zo živých 3D modelov nad zostaveným `public/`; záber sa prispôsobí veľkosti stroja. Po zmene modelu, menu alebo vzhľadu scény:
 
 ```bash
-npm run build && npm run previews && npm run build
+npm run build && npm run docs:images
 ```
 
-```bash
-npm run previews -- --docs
-```
-
-Za príkaz sa dajú napísať len vybrané stroje, napr. `npm run previews -- --docs sustruh hermle`. Potrebný je nainštalovaný Chromium pre Playwright (pozri test v prehliadači).
+Len vybrané stroje: `npm run docs:images -- sustruh hermle`. Potrebný je nainštalovaný Chromium pre Playwright (pozri test v prehliadači).
 
 </details>
 
@@ -259,7 +257,7 @@ Za príkaz sa dajú napísať len vybrané stroje, napr. `npm run previews -- --
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
 | [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
-| [`src/assets/previews/`](src/assets/previews) · [`scripts/previews.mjs`](scripts/previews.mjs) | Obrázky strojov do menu a dokumentácie, postup je v časti **Obrázky strojov**. |
+| [`scripts/docs-images.mjs`](scripts/docs-images.mjs) | Snímky strojov a menu do dokumentácie (`npm run docs:images`). |
 | [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |
