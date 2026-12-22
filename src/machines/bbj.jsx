@@ -529,6 +529,23 @@ function buildBbj(x) {
     st.last = null;
     return true;
   };
+  // štart v AR (ui/runControl.js): kotúče spustia kroky zapnutia, štart vloží kolík; stop zastaví kotúče
+  apiRef.current.ar = {
+    label: L('Brúsiť kolík', 'Grind a pin'),
+    once: true,
+    // nenastavená brúska by kolík neposunula ani neobrúsila: naklopenie, výška stredu a medzera na úber 0,1 mm
+    renew: () => {
+      const need = [
+        ['alpha', 3, c.alpha <= 0 && !c.rw],
+        ['h', 10, c.h < 5 && stopped()],
+        ['gap', D0 - 0.1, c.gap >= D0],
+      ].filter((q) => q[2]);
+      need.forEach(([k, v]) => push(k, (st[k] = v)));
+      return need.length > 0;
+    },
+    start: () => apiRef.current.feedPin(),
+    stop: () => ['rw', 'gw', 'coolant'].forEach((k) => push(k, false)),
+  };
   ctrl.reg(
     {
       type: 'lever',

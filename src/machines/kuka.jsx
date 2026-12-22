@@ -1190,6 +1190,14 @@ function buildFswScene(x) {
     },
   };
   apiRef.current.act = act;
+  // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+  apiRef.current.ar = {
+    renew: () => {
+      if (!S.tables[c.table].report || fsw.locked(c.table)) return false;
+      act.load({ k: c.table, part: S.tables[c.table].part });
+      return true;
+    },
+  };
   apiRef.current.toggleRun = () => (fsw.busy() ? act.hold() : act.start());
   apiRef.current.newBlank = () => act.load({ k: c.table, part: S.tables[c.table].part });
   apiRef.current.jog = (v) => (st.jog = v);

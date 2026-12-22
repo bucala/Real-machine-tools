@@ -50,7 +50,7 @@ export function StartSteps({ steps, estop, onEstop }) {
             className={`btn start-step ${s.on ? 'done' : i === next ? 'next' : ''}`}
             aria-pressed={!!s.on}
             aria-current={i === next ? 'step' : undefined}
-            aria-busy={s.busy || undefined}
+            aria-busy={!!s.busy || undefined}
             disabled={s.disabled}
             onClick={s.onClick}
             data-param={s.param}

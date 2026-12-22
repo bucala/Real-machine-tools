@@ -722,6 +722,7 @@ function PrismoSimulator({ onBack, params }) {
             />
             <CycleRun
               start={L('Spustiť meranie', 'Start measuring')}
+              running={tele.phase === 'run'}
               hold={L('Zastaviť', 'Stop')}
               onStart={() => act('start')}
               onHold={() => act('hold')}

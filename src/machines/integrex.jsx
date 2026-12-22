@@ -557,6 +557,7 @@ function IntegrexSimulator({ onBack, params }) {
             <CycleRun
               start="CYCLE START"
               hold="FEED HOLD"
+              running={running}
               reset="RESET"
               onStart={() => act('start')}
               onHold={() => act('hold')}
@@ -964,6 +965,14 @@ function buildIntegrexScene(x) {
     },
   };
   apiRef.current.act = act;
+  // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+  apiRef.current.ar = {
+    renew: () => {
+      if (cnc.S.phase !== 'done') return false;
+      cnc.newPart(progById(c.prog).blank);
+      return true;
+    },
+  };
   apiRef.current.toggleRun = () => (running() ? act.hold() : act.start());
   apiRef.current.newBlank = () => {
     if (!running()) cnc.newPart(progById(c.prog).blank);

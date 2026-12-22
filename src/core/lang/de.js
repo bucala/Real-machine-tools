@@ -173,6 +173,7 @@ export default `
 1ai6fey\truhiger Lauf, keine ungewöhnlichen Geräusche
 1an15su\tWarnungen und Kollisionen
 1ankjm7\t3 kW · 1.270 × 1.270 × 200 mm
+1aopz92\tDas Einschalten der Maschine wurde nicht abgeschlossen.
 1ap2i3e\tModerne CNC-Technologien: 5-Achs-Fräsen, Präzisionsbearbeitung, Senkerodieren, Laserschneiden, CNC-Abkanten, Auftragschweißen und Koordinatenmesstechnik in einer gemeinsamen Simulatorumgebung.
 1aquhwv\tZwischen Spitzen / Futter und Reitstock
 1ar6i3l\tvorgegebener Fehler
@@ -298,6 +299,7 @@ export default `
 1i5k2m8\tUrsache richtig.
 1i5qeyt\tIn Toleranz
 1i6fvlt\tBedienmodus
+1i8bo3p\tDie Maschine ist nicht gestartet.
 1i8i8xo\tGerade Ø1,5, Länge 100
 1ibfble\tBohren
 1ichb36\tSicherheitsprüfung vor dem Start
@@ -355,6 +357,7 @@ export default `
 1ld60ld\t▶ Messen
 1lee0uf\tSchleifen von Wellen zwischen Spitzen auf Mikrometer: hydraulischer Tisch mit Anschlägen, Scheibenzustellung 0,005 mm, automatische Zustellung bei der Umkehr, Ausfunken, Schleifbrand bei zu großer Zustellung und Messung mit der Bügelmessschraube.
 1ljqvgc\tFüllstand in Ordnung, Durchfluss 6 l/min
+1lkab09\tMaßstab der Maschine ändern
 1llf32i\tEnde
 1llx3uw\tToleranz
 1locqai\tRundlauf von Futter / Spindel mit Messuhr
@@ -470,6 +473,7 @@ export default `
 1rvz8sa\t880 / 590 / 520 mm · Tisch Ø520 mm
 1rxmin6\tDrehen von Stangen verschiedener Größen und Formen: Vierfach-Stahlhalter mit 8 Werkzeugarten, Feinvorschub des Oberschlittens, klemmbarer Reitstock.
 1s2n0nt\tfz (mm/Zahn)
+1s3md5d\tDie grüne Taste startet die Maschine, die rote stoppt sie. Den Maßstab änderst du oben links, Position und Drehung mit den Tasten unten.
 1s3xh7g\tSchritt-für-Schritt-Anleitung
 1s4htl9\tZu geringer Gasdurchfluss
 1s6dmy6\tKamera
@@ -637,6 +641,7 @@ export default `
 4ujzfc\tModell herunterladen
 4vjzcg\tTastkugel-Ø (effektiv)
 4xaov9\tKreis am Schutztürschalter S2 offen
+4yc7mg\t3. Die Maschine steht – starte sie mit der grünen Taste und geh um sie herum. Den Maßstab änderst du oben links, die Position mit den Tasten unten.
 4yta0v\tDurchfluss von Schutz- / Schneidgas
 4zdee4\tZurück an die Arbeit
 502k39\tDie Ansichten im Panel (Gesamt, Detail …) setzen die Kamera auf eine voreingestellte Position zurück.
@@ -655,6 +660,7 @@ export default `
 604k00\tVerschleißmarkenbreite VB
 61512d\tWIG-Heißdraht · HMI-T21
 61bgdj\tMagnet einschalten und versuchen, das Teil von Hand zu bewegen
+61guq5\tWird gestartet…
 62cura\tDrahtvorschub (Rollen, Seele, Spannung)
 62lcpv\tMaschine ein
 62xlr8\tRaumtemperatur
@@ -928,6 +934,7 @@ mm3z56\tAufgabe herunterladen
 mmvd9d\tDie Spindel brummt bei höheren Drehzahlen und die Oberfläche zeigt feine Riefen.
 mnlzn6\tInnenkontur (Taschenwand)
 mpzgpi\tWerkhalle um die Maschine
+mq1s1w\tDie Aufgabe verlangt zuerst die Sicherheitsprüfung. Beende AR, bestätige sie im Bedienfeld und starte AR erneut.
 mqvh5x\tRücklauf
 mqvx4p\tRundheit B1
 mv2hts\tUrteil richtig

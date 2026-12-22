@@ -8,6 +8,16 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+**AR – štart a stop stroja** na všetkých strojoch:
+
+- Zelené tlačidlo spustí stroj, červené ho zastaví. Štart najprv v správnom poradí vykoná kroky zapnutia z panela (vypínač,
+  dvere, laser, referencovanie…), počká na ich dokončenie a až potom spustí prácu. Nad tlačidlami vidno práve bežiaci krok,
+  stav stroja alebo dôvod, prečo sa nespustil.
+- Moderné stroje si po dokončenom kuse pri ďalšom štarte pripravia nový. Zváračky samy zavaria spoj, ohýbačka ohne plech na
+  90°, nožnice, lis a bezhrotová brúska spracujú kus. Pri ostatných konvenčných strojoch štart zapne ich pohon.
+- **Mierka** je vľavo hore pod jedným tlačidlom; výber sa rozbalí nadol a po voľbe sa skryje.
+- Panel lisu ukazuje rozbeh zotrvačníka, panel lasera zahrievanie a panel hĺbičky napúšťanie dielektrika. Test `startRunner`.
+
 **Oprava dverí MAS MCV 1000** podľa fotografií: ľavé krídlo s madlom sa odsunie za biely panel, pravé pole s oknom ostáva na
 mieste. Pravý roh a škára nad dverami sú uzavreté, takže popri dverách už nevidno do stroja.
 Obe polia sú rovnako vysoké, biely ľavý panel je vyšší a úzka biela lišta už neprečnieva pred dvere.

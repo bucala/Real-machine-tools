@@ -244,7 +244,7 @@ export function PresentView({ onClose }) {
   );
 }
 
-function XrDialog({ mode, onClose }) {
+function XrDialog({ mode, onClose, apiRef }) {
   const [mod, setMod] = useState(null); // core/xr.js s three.js sa načíta až tu
   const [scale, setScale] = useState(1);
   const [note, setNote] = useState('');
@@ -260,7 +260,7 @@ function XrDialog({ mode, onClose }) {
   const ar = mode === 'ar',
     size = mod?.machineSize();
   const go = async () => {
-    const ui = ar ? createXrOverlay(mod.XR_SCALES) : null;
+    const ui = ar ? createXrOverlay(mod.XR_SCALES, () => apiRef?.current?.ar) : null;
     try {
       const ctl = await mod.startXR(mode, {
         root: ui?.root,
@@ -306,8 +306,8 @@ function XrDialog({ mode, onClose }) {
           </li>
           <li>
             {L(
-              'Obíď ho. Tlačidlami dole ho premiestniš, otočíš alebo zmeníš mierku.',
-              'Walk around it. The buttons below move it, turn it or change its scale.',
+              'Zeleným tlačidlom stroj spustíš, červeným zastavíš. Mierku zmeníš vľavo hore, polohu a otočenie tlačidlami dole.',
+              'The green button starts the machine, the red one stops it. Change the scale at the top left, the position and rotation with the buttons below.',
             )}
           </li>
         </ol>
@@ -357,7 +357,7 @@ function XrDialog({ mode, onClose }) {
   );
 }
 
-export function SceneShare({ onPresent }) {
+export function SceneShare({ onPresent, apiRef }) {
   const [xr, setXr] = useState({ ar: false, vr: false });
   const [dlg, setDlg] = useState(null); // 'present' | 'ar' | 'vr'
   const [note, setNote] = useState('');
@@ -439,7 +439,7 @@ export function SceneShare({ onPresent }) {
           }}
         />
       )}
-      {(dlg === 'ar' || dlg === 'vr') && <XrDialog mode={dlg} onClose={close} />}
+      {(dlg === 'ar' || dlg === 'vr') && <XrDialog mode={dlg} onClose={close} apiRef={apiRef} />}
     </>
   );
 }

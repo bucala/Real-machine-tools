@@ -402,6 +402,41 @@ function FolderSimulator({ onBack, params }) {
       say(L('Vložený nový rovný plech.', 'A new flat sheet is inserted.'), 'info');
       return true;
     };
+    // štart v AR (ui/runControl.js): upnúť → ohnúť na 90° s odpružením → sklopiť → uvoľniť; stop drží polohu
+    let ar = null; // { step, on }
+    apiRef.current.ar = {
+      label: L('Ohnúť na 90°', 'Bend to 90°'),
+      running: () => !!ar?.on,
+      start: () => {
+        if (c.unclamped) return say(L('Najprv vlož plech späť.', 'Put the sheet back first.'));
+        if (ar) return (ar.on = true);
+        const bent = st.P > 1;
+        if (bent && st.B < 0.5 && !clamped()) apiRef.current.newBlank();
+        ar = { step: bent && (st.B > 0.5 || clamped()) ? 2 : 0, on: true };
+      },
+      stop: () => {
+        if (!ar) return;
+        ar.on = false;
+        push('gap', st.gap);
+        push('beam', st.B);
+      },
+      exit: () => (ar = null),
+    };
+    const arStep = () => {
+      if (!ar?.on) return;
+      const top = Math.min(90 + spring(), MAXA),
+        [k, v, done] = [
+          ['gap', 0, clamped()],
+          ['beam', top, st.B > top - 0.05],
+          ['beam', 0, st.B < 0.05],
+          ['gap', 30, st.gap > 29.95],
+        ][ar.step];
+      if (c[k] !== v) push(k, v);
+      else if (done && ++ar.step > 3) {
+        ar = null;
+        say(L('Plech je ohnutý na 90° a uvoľnený.', 'The sheet is bent to 90° and released.'), 'info');
+      }
+    };
     apiRef.current.measure = () => ({ perm: st.P, flange: st.L, th: st.th });
     apiRef.current.exportStl = () => exportStl(sheetG);
     apiRef.current.snapshot = snapshot;
@@ -479,6 +514,7 @@ function FolderSimulator({ onBack, params }) {
         }
       }
 
+      arStep();
       // upínacia lišta – dosadne na plech (bez plechu až na stôl)
       const gT = clamp(c.gap, 0, 40);
       let ng = approach(st.gap, gT, 18 * dt);

@@ -389,6 +389,15 @@ export default function BystronicSimulator({ onBack, params }) {
       hmiSet: control.set,
       hmiLoad: control.load,
       loadProgram: control.loadProgram,
+      // štart v AR (ui/runControl.js): medzi ohybmi otočí plech, po poslednom vloží nový
+      ar: {
+        renew: () => {
+          const s = control.snapshot();
+          if (s.run || !s.done || !s.complete) return false;
+          control.action(s.program?.needsTurn ? 'turn' : 'reset');
+          return true;
+        },
+      },
       getHmiCanvas: () => screen.tx.image,
       snapshot,
       stl: () => (process.S.run ? null : exportStl(model.stock)),

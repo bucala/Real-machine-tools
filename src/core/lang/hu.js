@@ -173,6 +173,7 @@ export default `
 1ai6fey\tnyugodt járás, szokatlan zaj nélkül
 1an15su\tfigyelmeztetések és ütközések
 1ankjm7\t3 kW · 1270 × 1270 × 200 mm
+1aopz92\tA gép bekapcsolása nem fejeződött be.
 1ap2i3e\tModern CNC-technológiák: 5 tengelyes marás, precíziós megmunkálás, süllyesztékes szikraforgácsolás, lézervágás, CNC élhajlítás, felrakó hegesztés és koordináta-mérés közös szimulátorkörnyezetben.
 1aquhwv\tCsúcsok között / tokmány és szegnyereg
 1ar6i3l\tkiadott hiba
@@ -298,6 +299,7 @@ export default `
 1i5k2m8\tAz ok helyes.
 1i5qeyt\tTűrésen belül
 1i6fvlt\tVezérlési mód
+1i8bo3p\tA gép nem indult el.
 1i8i8xo\tEgyenes Ø1,5, hossz 100
 1ibfble\tfúrás
 1ichb36\tBiztonsági ellenőrzés indítás előtt
@@ -355,6 +357,7 @@ export default `
 1ld60ld\t▶ Mérés
 1lee0uf\tTengelyek köszörülése csúcsok között mikronra: hidraulikus asztal ütközőkkel, 0,005 mm korong-fogásvétel, automatikus fogásvétel irányváltáskor, kiszikráztatás, égés túl nagy fogásvételnél és mikrométeres mérés.
 1ljqvgc\tszint rendben, áramlás 6 l/perc
+1lkab09\tA gép méretarányának módosítása
 1llf32i\tVége
 1llx3uw\tTűrés
 1locqai\tTokmány / orsó ütése mérőórával
@@ -470,6 +473,7 @@ export default `
 1rvz8sa\t880 / 590 / 520 mm · asztal Ø520 mm
 1rxmin6\tKülönböző méretű és alakú rudak esztergálása: négyállású késtartó 8 késfajtával, felső szán finom előtolása, rögzíthető szegnyereg.
 1s2n0nt\tfz (mm/fog)
+1s3md5d\tA zöld gomb elindítja a gépet, a piros leállítja. A méretarányt bal felül, a helyzetet és az elforgatást az alsó gombokkal módosítod.
 1s3xh7g\tLépésről lépésre útmutató
 1s4htl9\tElégtelen gázátfolyás
 1s6dmy6\tKamera
@@ -637,6 +641,7 @@ export default `
 4ujzfc\tModell letöltése
 4vjzcg\tTapintógömb Ø (effektív)
 4xaov9\ta kör megszakad az S2 burkolatkapcsolónál
+4yc7mg\t3. A gép a helyén áll – indítsd el a zöld gombbal, és járd körbe. A méretarányt bal felül, a helyzetet az alsó gombokkal módosítod.
 4yta0v\tVédő- / vágógáz átfolyása
 4zdee4\tMegyek dolgozni
 502k39\tA panel nézetei (Egész, Részlet …) a kamerát előre beállított helyzetbe állítják vissza.
@@ -655,6 +660,7 @@ export default `
 604k00\tHátkopás VB
 61512d\tMelegdrótos TIG · HMI-T21
 61bgdj\tKapcsolja be a mágnest, és próbálja kézzel elmozdítani a darabot
+61guq5\tIndítás…
 62cura\tHuzaladagolás (görgők, bowden, feszítés)
 62lcpv\tGép bekapcsolva
 62xlr8\tHelyiség hőmérséklete
@@ -928,6 +934,7 @@ mm3z56\tFeladat letöltése
 mmvd9d\tAz orsó nagyobb fordulaton zúg, és a felületen finom nyomok látszanak.
 mnlzn6\tbelső kontúr (zsebfal)
 mpzgpi\tMűhelycsarnok a gép körül
+mq1s1w\tA feladathoz előbb a munkavédelmi ellenőrzés kell. Lépj ki az AR-ből, erősítsd meg a panelen, majd indítsd újra az AR-t.
 mqvh5x\tHátramenet
 mqvx4p\tKöralak B1
 mv2hts\ta döntés helyes
