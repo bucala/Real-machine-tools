@@ -4,7 +4,7 @@
 
 **[▶ Spustiť aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** · [⬅ Späť na README](../../README.md) · [Podklady presných modelov](../precision-machines.md)
 
-Celkom **36 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
+Celkom **37 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do simulátora; zoznam častí stroja sa rozbalí kliknutím.
 
 ## Obsah
 
@@ -14,7 +14,7 @@ Celkom **36 strojov** v 7 kategóriách. Každá karta obsahuje odkaz priamo do 
 - **[🪚 Obrážanie a delenie materiálu](#obrazanie)** – [Zvislá obrážačka](#hov), [Vodorovná obrážačka](#obrazacka), [Zvislá obrážačka](#zobrazacka), [Píla](#pila), [Pásová píla](#pasovka)
 - **[🛠️ Tvárnenie a kovanie](#tvarnenie)** – [Ohýbačka](#ohybacka), [Tabuľové nožnice](#noznice), [Výstredníkový lis](#lis), [Profilová ohýbačka](#profilova), [Zakružovačka plechu](#zakruzovacka), [Kovací buchar](#buchar)
 - **[🔥 Zváranie](#zvaranie)** – [Zváranie](#zvaranie), [Zváranie MIG/MAG](#mag)
-- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic)
+- **[🚀 Moderné CNC stroje](#moderne)** – [5-osé obrábacie centrá](#hermle), [5-osé HSC · QUADROGUIDE](#roeders), [Hĺbiaca elektroerózia](#oscarmax), [Drôtová elektroerózia](#agie), [Vláknový laser](#amada), [Multifunkčný sústružnícko-frézovací stroj](#integrex), [Súradnicový merací stroj](#prismo), [CNC ohraňovací lis](#bystronic), [Navarovačka TIG](#navarovacka)
 
 <a id="sustruzenie"></a>
 
@@ -999,7 +999,7 @@ Poloautomatické zváranie drôtom v ochrannom plyne: synergický program podľa
 
 ## 🚀 Moderné CNC stroje
 
-_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj a CNC ohraňovací lis s živým HMI._
+_5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stroj, hĺbiaca a drôtová elektroerózia, vláknový laser, súradnicový merací stroj, CNC ohraňovací lis a navarovačka s živým HMI._
 
 <table>
 <tr>
@@ -1015,6 +1015,7 @@ _5-osé obrábacie centrá, HSC, multifunkčný sústružnícko-frézovací stro
 <tr>
 <td align="center" width="33%"><a href="#bystronic"><img src="../img/machines/bystronic.jpg" alt="CNC ohraňovací lis" width="260"><br><sub><b>CNC ohraňovací lis</b><br></sub></a></td>
 <td align="center" width="33%"><a href="#agie"><img src="../img/machines/agie.jpg" alt="Drôtová elektroerózia" width="260"><br><sub><b>Drôtová elektroerózia</b><br></sub></a></td>
+<td align="center" width="33%"><a href="#navarovacka"><img src="../img/machines/navarovacka.jpg" alt="Navarovačka TIG" width="260"><br><sub><b>Navarovačka TIG</b><br></sub></a></td>
 </tr>
 </table>
 
@@ -1264,6 +1265,40 @@ Ohýbanie plechu do V-matrice: synchronizovaný baran, zadné dorazy X/R/Z, pred
 - **Nožné ovládanie** – V ručnom režime ľavý pedál spustí cyklus, pravý zdvihne baran.
 - **Zadná časť stroja** – Ventilácia, rozdelenie panelov, pánty a servisné uzávery podľa zadného pohľadu.
 - **Ohýbaný diel** – Súvislý plech s hrúbkou a polomerom ohybu. Po zdvihnutí barana sa dá prezrieť a exportovať.
+
+</details>
+
+<sub>[↑ 🚀 Moderné CNC stroje](#moderne) · [↑ Obsah](#obsah)</sub>
+
+<a id="navarovacka"></a>
+
+### Navarovačka TIG – Fronius Compact Cladding Cell
+
+<p align="center"><a href="https://real-machine-tools.marcel-bucala.workers.dev/#navarovacka"><img src="../img/machines/navarovacka.jpg" alt="Fronius Compact Cladding Cell" width="760"></a></p>
+
+| | |
+| --- | --- |
+| **Stroj** | Fronius Compact Cladding Cell (riadenie HMI-T21) |
+| **Parametre** | Diel do Ø1 000 mm · 2 500 kg · Otvor od Ø25 mm · hĺbka 1 m · Horúci drôt ERNiCrMo-3 Ø1,2 mm |
+| **Simulátor** | [▶ Otvoriť `#navarovacka`](https://real-machine-tools.marcel-bucala.workers.dev/#navarovacka) |
+| **Podklady modelu** | [Rozmery, zdroje a obmedzenia](../precision-machines.md) |
+
+Naváranie niklovej zliatiny 625 na oceľové diely: otočný stôl, metrový horák do otvorov, predohrev, vrstvy húseníc a rez X-Ray View. Kontrola hrúbky, zriedenia, obsahu železa a chýb návaru.
+
+<details>
+<summary><b>Časti stroja (11)</b> – opis každej časti</summary>
+
+- **Otočný stôl s doskou Ø1 000 mm** – Na oceľovú dosku s T-drážkami sa upína diel do priemeru 1 000 mm a hmotnosti 2 500 kg. Pri naváraní sa stôl otáča tak, aby sa miesto pod oblúkom pohybovalo stálou rýchlosťou navárania: na väčšom polomere preto pomalšie.
+- **Stĺp s krytým vedením zvislej osi** – Tuhý podstavec nesie sťažeň, po ktorom jazdí výložník (os Z). Vedenie chránia čierne skladané mechy. Na tenkom ramene je vyvažovač, ktorý nadľahčuje hadice.
+- **Vodorovný výložník s prevodovkou** – Červený výložník posúva horák vodorovne (os X) a nastavuje ho na polomer otvoru alebo na začiatok čelnej plochy. Káble vedie energetická reťaz, na výložníku sedí jednotka horúceho drôtu.
+- **Horák TIG s horúcim drôtom, pracovná dĺžka 1 m** – Oblúk horí medzi neroztavenou volfrámovou elektródou a dielom. Drôt zo zliatiny 625 sa predhreje vlastným prúdom, preto sa taví rýchlejšie a oblúk nemusí tak hlboko roztaviť základ. Na otvory je hlava zalomená 90°, na čelné plochy priama. Trubka vojde do otvorov od Ø25 mm.
+- **Kĺbové rameno na odsávanie dymu** – Hubica zachytáva zváračský dym pri zdroji. Dym z niklových zliatin obsahuje zdraviu škodlivý nikel a chróm, preto sa bez odsávania nenavára.
+- **Riadenie, zváracie zdroje a chladič** – V skrini je riadenie a hlavný vypínač. Za stĺpom stoja dva zdroje: jeden pre oblúk TIG, druhý pre horúci drôt, a jednotka chladenia horáka s odsávaním. Všetko je na jednej plošine s plochou do 6 m², ktorú prenesie vysokozdvižný vozík.
+- **Fľaše argónu s redukčným ventilom** – Argón chráni roztavený kov a rozžeravený drôt pred vzduchom. Pri malom prietoku vznikajú póry, pri príliš veľkom prúd plynu víri a prisáva vzduch.
+- **Dotykový panel 21" s tlačidlami** – Na obrazovke sa volia parametre, sleduje rez dielom (X-Ray View) a skutočné hodnoty prúdu, napätia, drôtu a teploty. Pod obrazovkou sú tlačidlá osí, predohrevu, štartu, zastavenia a núdzový STOP.
+- **Ručný ovládač na stojane pri diele** – Nastavuje sa ním horák priamo pri diele. Displej ukazuje polohu X, Z a uhol stola C.
+- **Závesy proti žiareniu so strážením brány** – Červené pásy pohlcujú ultrafialové žiarenie oblúka. Predná brána na kolieskach je strážená spínačom: kým je otvorená, oblúk sa nezapáli, a jej otvorenie počas navárania oblúk zhasne.
+- **Diel z nízkolegovanej ocele s návarom zo zliatiny 625** – Lacný oceľový diel dostane len na namáhaných plochách vrstvu niklovej zliatiny odolnej proti korózii. Na výber je teleso ventilu s otvorom Ø150, blok s otvorom Ø200 a čelo príruby Ø140 – Ø340 mm.
 
 </details>
 

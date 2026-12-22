@@ -8,6 +8,16 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Nový moderný stroj – **navarovačka Fronius Compact Cladding Cell** (`#navarovacka`):
+
+- **Model podľa dodaných fotografií:** plošina, otočný stôl, stĺp s mechmi, výložník, horák s metrovou trubkou, odsávacie
+  rameno, rozvádzač, panel HMI-T21, ovládač HMI-RC a červené závesy s bránou, ktorú stráži spínač.
+- **Naváranie zliatiny 625** v otvore ventilu, v bloku alebo na čele príruby. Húsenice pribúdajú po skrutkovici a po
+  zvarení chladnú; X-Ray View diel rozreže, aby bolo vidieť do otvoru.
+- **Parametre menia výsledok:** hrúbku, zriedenie, obsah železa (FE 5 / FE 10), teplotu dielu aj chyby (neprievar, póry,
+  trhliny, vlny, kráter). Po dokončení je výsledok kontroly a protokol na stiahnutie.
+- Tri úlohy, ukážka kolízie, ručný posuv, dotykové HMI na celú obrazovku. Testy `clad`, `cladModel`.
+
 AR a prezentácia:
 
 - **AR:** stroj sa postaví na podlahu pred používateľa, čelom k nemu. Telefón najprv nájde podlahu a ukáže na nej obrys

@@ -3999,3 +3999,24 @@ html[data-mode='modern'][data-machine='shuangli'] {
   background: #fff;
   box-shadow: none;
 }
+/* Fronius HMI-T21: obrazovka 16 : 9 v bielom ráme s hliníkovými madlami, konzola ako pri iných paneloch. */
+.clad-hmi .itx-bezel {
+  width: min(100cqw - 40px, calc((100cqh - 60px) * 16 / 9));
+  height: auto;
+  aspect-ratio: auto;
+  padding: 12px 12px 26px;
+  background: #e9ecee;
+  border: 0;
+  border-inline: 10px solid #aab2b8;
+}
+.clad-hmi .itx-bezel b {
+  bottom: 5px;
+  font-style: italic;
+  color: #c4161c;
+}
+.clad-hmi .itx-key.on {
+  outline-color: #ff4b3e;
+}
+.clad-hmi .itx-lcd {
+  color: #86f5b4;
+}

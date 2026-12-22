@@ -39,6 +39,7 @@ import { MachineGrid } from './ui/menuGrid';
 import { CaughtDialog } from './ui/pc/caught';
 import {
   BystronicArt,
+  CladdingArt,
   CmmArt,
   HermleArt,
   IntegrexArt,
@@ -79,6 +80,7 @@ const HovSimulator = lazy(() => import('./machines/hov'));
 const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
+const NavarovackaSimulator = lazy(() => import('./machines/navarovacka'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const IntegrexSimulator = lazy(() => import('./machines/integrex'));
 const AgieSimulator = lazy(() => import('./machines/agie'));
@@ -812,6 +814,25 @@ const MODERN = [
       ],
     }),
   },
+  {
+    id: 'navarovacka',
+    Art: CladdingArt,
+    Comp: NavarovackaSimulator,
+    t: () => ({
+      meta: L('Navarovačka TIG', 'TIG cladding cell'),
+      name: 'Fronius Compact Cladding Cell',
+      model: L('TIG s horúcim drôtom · HMI-T21', 'Hot-wire TIG · HMI-T21'),
+      desc: L(
+        'Naváranie niklovej zliatiny 625 na oceľové diely: otočný stôl, metrový horák do otvorov, predohrev, vrstvy húseníc a rez X-Ray View. Kontrola hrúbky, zriedenia, obsahu železa a chýb návaru.',
+        'Cladding steel parts with nickel alloy 625: turntable, one-metre torch for bores, preheat, bead layers and the X-Ray View section. Checks of thickness, dilution, iron content and overlay defects.',
+      ),
+      specs: [
+        L('Diel do Ø1 000 mm · 2 500 kg', 'Part up to Ø1,000 mm · 2,500 kg'),
+        L('Otvor od Ø25 mm · hĺbka 1 m', 'Bore from Ø25 mm · 1 m deep'),
+        L('Horúci drôt ERNiCrMo-3 Ø1,2 mm', 'Hot wire ERNiCrMo-3 Ø1.2 mm'),
+      ],
+    }),
+  },
 ];
 
 // podpora WebGL – bez nej sa 3D scéna nedá vytvoriť
@@ -1068,14 +1089,14 @@ function Menu({ onOpen }) {
             <span className="modern-kicker">{L('Nová kategória', 'New category')}</span>
             <span className="modern-banner-title">
               {L(
-                'Moderné stroje: obrábanie, elektroerózia, tvárnenie a meranie',
-                'Modern machines: machining, EDM, forming & metrology',
+                'Moderné stroje: obrábanie, elektroerózia, tvárnenie, naváranie a meranie',
+                'Modern machines: machining, EDM, forming, cladding & metrology',
               )}
             </span>
             <span className="text-sm" style={{ opacity: 0.85 }}>
               {L(
-                'Moderné CNC technológie: 5-osé frézovanie, presné obrábanie, hĺbiaca elektroerózia, laserové rezanie, CNC ohraňovanie plechu a súradnicové meranie v spoločnom prostredí simulátorov.',
-                'Modern CNC technology: 5-axis milling, precision machining, die-sinking EDM, laser cutting, CNC press braking and coordinate metrology in a shared simulator environment.',
+                'Moderné CNC technológie: 5-osé frézovanie, presné obrábanie, hĺbiaca elektroerózia, laserové rezanie, CNC ohraňovanie plechu, naváranie a súradnicové meranie v spoločnom prostredí simulátorov.',
+                'Modern CNC technology: 5-axis milling, precision machining, die-sinking EDM, laser cutting, CNC press braking, weld cladding and coordinate metrology in a shared simulator environment.',
               )}
             </span>
           </span>
@@ -1151,7 +1172,10 @@ function ModernMenu({ onOpen, onBack }) {
         </div>
         <p className="modern-kicker mt-8">Real machine tools · {L('Moderné stroje', 'Modern machines')}</p>
         <h1 className="menu-title modern-title" tabIndex={-1}>
-          {L('Obrábanie, elektroerózia, tvárnenie a meranie', 'Machining, EDM, forming & metrology')}
+          {L(
+            'Obrábanie, elektroerózia, tvárnenie, naváranie a meranie',
+            'Machining, EDM, forming, cladding & metrology',
+          )}
         </h1>
         <p className="menu-lead">
           {L(
@@ -1169,6 +1193,7 @@ function ModernMenu({ onOpen, onBack }) {
             <span>05 · {L('OHÝBANIE', 'BENDING')}</span>
             <span>06 · CMM</span>
             <span>07 · {L('SÚSTRUŽENIE-FRÉZOVANIE', 'TURN-MILL')}</span>
+            <span>08 · {L('NAVÁRANIE', 'CLADDING')}</span>
           </div>
         </div>
         <MachineGrid

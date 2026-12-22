@@ -493,3 +493,85 @@ export function BystronicArt() {
     </Svg>
   );
 }
+
+// červený otočný stôl s ventilom, stĺp s mechmi, výložník s horákom, rozvádzač, panel HMI-T21 a závesy
+export function CladdingArt() {
+  const extra = {
+    red: ['v', '#f0372c', '#cf1b12', '#8f100a'],
+    anth: ['v', '#4c555e', '#2b3138', '#171b1f'],
+    curt: ['v', '#e2281d', '#c01a12', '#7d0f0a'],
+  };
+  const p = paint('clad', extra);
+  const Oval = ({ x, y, r = 9 }) => (
+    <>
+      <ellipse cx={x} cy={y} rx={r} ry={r * 0.36} fill="#f1f3f4" />
+      <path d={`M${x - r * 0.55} ${y}h${r * 1.1}`} stroke="#c4161c" strokeWidth="1.4" />
+    </>
+  );
+  return (
+    <Svg id="clad" extra={extra}>
+      <path d="M14 58h58v92H14zM250 62h56v90h-56z" fill={p.curt} stroke="none" />
+      <path
+        d="M24 60v88M38 60v88M53 60v88M264 64v86M279 64v86M293 64v86"
+        stroke="#7b0f0a"
+        strokeOpacity=".7"
+        strokeWidth="1.6"
+      />
+      <path d="M12 54h62v5H12zM12 148h62v4H12zM248 58h60v5h-60zM248 151h60v4h-60z" fill={p.anth} />
+      <path d="M12 54h4v104h-4zM70 54h4v98h-4zM248 58h4v102h-4zM304 58h4v100h-4z" fill={p.anth} />
+      <Floor x={56} w={222} />
+      <path d="M58 150h214v12H58z" fill={p.anth} />
+      <path d="M112 158h40v9h-40z" fill={p.red} />
+      <path d="M160 4h15v150h-15z" fill={p.k} />
+      <path
+        d={`M${Array.from({ length: 24 }, (_, i) => `162 ${12 + i * 3.6}h11`).join('M')}`}
+        stroke="#5b656e"
+        strokeWidth="1"
+      />
+      <path d="M157 88h21l4 4v58h-29V92z" fill={p.anth} />
+      <path d="M153 88h29v4h-29z" fill={p.g} />
+      <path d="M94 34h112l6 5v10H94z" fill={p.red} />
+      <path d="m158 49h18v11h-13z" fill={p.red} />
+      <circle cx="167" cy="33" r="6" fill={p.m} />
+      <path d="M173 30h13v6h-13z" fill={p.k} />
+      <path d="M178 50c0 16 10 16 10 1" stroke="#0d0f11" strokeWidth="4" />
+      <Oval x={198} y={43} r={9} />
+      <path d="M103 24h18v10h-18z" fill={p.red} />
+      <path d="M84 12h12v52H84z" fill={p.red} />
+      <path d="M86 6h8v26h-8z" fill={p.k} />
+      <path d="M86 40h9v5h-9zM86 54h9v5h-9z" fill={p.m} />
+      <path d="M89 36h3v62h-3z" fill={p.m} />
+      <path d="M91 34c12 4 8 30 18 40" stroke="#0d0f11" strokeWidth="2" />
+      <path d="M80 40l-9 12 10 10" stroke="#e6eaed" strokeWidth="5" />
+      <circle cx="71" cy="52" r="4" fill={p.red} />
+      <path d="m79 60 9 5-8 7-5-6z" fill={p.red} />
+      <circle cx="90.5" cy="99" r="8" fill="#9fc6ff" fillOpacity=".35" stroke="none" />
+      <circle cx="90.5" cy="99" r="3" fill="#f3f9ff" stroke="none" />
+      <path d="M78 98h9v26h-9zM94 98h9v26h-9z" fill={p.m} />
+      <path d="M74 95h13v5H74zM94 95h13v5H94zM74 122h33v5H74z" fill={p.mv} />
+      <path d="M103 104h7v14h-7z" fill={p.mv} />
+      <path d="M87 112h7v10h-7z" fill="#1a1d20" stroke="none" />
+      <path d="M87 101v20M94 101v20" stroke="#f0a92c" strokeWidth="2" />
+      <path d="M64 127h54v4H64z" fill={p.m} />
+      <path d="M60 131h62v9H60z" fill={p.red} />
+      <path d="M66 140h50v12H66z" fill={p.red} />
+      <Oval x={91} y={146} r={8} />
+      <path d="M194 74h50v76h-50z" fill={p.anth} />
+      <path d="M219 76v58M194 136h50" stroke="#11151a" strokeWidth="1.4" />
+      <Vents x={199} y={81} w={8} n={3} />
+      <Vents x={231} y={81} w={8} n={3} />
+      <Vents x={199} y={124} w={8} n={3} />
+      <Vents x={231} y={124} w={8} n={3} />
+      <path d="m207 99 6 11h-12z" fill="#f1e6b8" stroke={K} strokeWidth="1" />
+      <Oval x={226} y={143} r={9} />
+      <Beacon x={236} y={56} />
+      <path d="M36 116h13l-7 50H26z" fill={p.k} />
+      <path d="M22 164h26v4H22z" fill={p.anth} />
+      <path d="M22 84h42v36H22z" fill={p.w} />
+      <Screen p={p} x={25} y={87} w={36} h={23} bar="#d3180f" />
+      <path d="M30 115h.01M35 115h.01M40 115h.01" stroke="#2f6fc0" strokeWidth="3" />
+      <path d="M56 115h.01" stroke="#e0281e" strokeWidth="4.5" />
+      <path d="M19 82v40M67 82v40" stroke="#c9d0d6" strokeWidth="2.6" />
+    </Svg>
+  );
+}
