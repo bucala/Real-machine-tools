@@ -1052,6 +1052,27 @@ body {
   width: 86%;
   height: auto;
 }
+/* kresby základných strojov: tri nepriehľadné tóny jednej farby, plná plocha a tenké čiary detailov */
+.art-classic .t1 {
+  fill: color-mix(in srgb, currentColor 14%, var(--scene-bg));
+}
+.art-classic .t2 {
+  fill: color-mix(in srgb, currentColor 27%, var(--scene-bg));
+}
+.art-classic .t3 {
+  fill: color-mix(in srgb, currentColor 48%, var(--scene-bg));
+}
+.art-classic .t4 {
+  fill: currentColor;
+  stroke-width: 1;
+}
+.art-classic .d {
+  fill: none;
+  stroke-width: 1.3;
+}
+.art-classic .d1 {
+  stroke-width: 1.3;
+}
 /* hľadanie a filter technológií v menu */
 .menu-tools {
   display: flex;

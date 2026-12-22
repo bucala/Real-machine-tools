@@ -1,5 +1,5 @@
 // Schematické kresby moderných strojov do kariet menu (320 × 180): farby a hlavné prvky podľa skutočného stroja.
-// Kresby základných strojov (art.jsx, art2.jsx) sú v odtieňoch zelenej cez currentColor.
+// Kresby základných strojov (artClassic.jsx) sú v odtieňoch zelenej cez currentColor.
 const W = '#e8ecf0', // biely lak
   G = '#bcc5ce', // tieňovaná biela, sivý plech
   M = '#8d98a4', // kov

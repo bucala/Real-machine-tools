@@ -2,28 +2,37 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { L, PREFS, PrefsCtx, loadLang } from './core/i18n';
 import { setSoundOn } from './core/sound';
+import { PrecisionArt, ShuangliArt } from './ui/art';
 import {
   BandSawArt,
+  BenchGrinderArt,
   BenderArt,
+  CenterlessArt,
   CylGrinderArt,
   DrillArt,
+  FguArt,
+  FnkArt,
   FolderArt,
   GrinderArt,
+  HBandSawArt,
+  HammerArt,
   HobberArt,
   HorizArt,
+  HovArt,
+  KaruselArt,
   LatheArt,
   MigArt,
   MillArt,
   PlateRollArt,
   PressArt,
-  PrecisionArt,
-  ShuangliArt,
   RadialArt,
   ShaperArt,
   ShearArt,
   SlotterArt,
+  SvArt,
+  ToolGrinderArt,
   WelderArt,
-} from './ui/art';
+} from './ui/artClassic';
 import { PrefBar } from './ui/common';
 import { MachineGrid } from './ui/menuGrid';
 import {
@@ -36,18 +45,6 @@ import {
   RoedersArt,
   WireEdmArt,
 } from './ui/artModern';
-import {
-  BenchGrinderArt,
-  CenterlessArt,
-  FguArt,
-  FnkArt,
-  HBandSawArt,
-  HammerArt,
-  HovArt,
-  KaruselArt,
-  SvArt,
-  ToolGrinderArt,
-} from './ui/art2';
 
 // každý stroj je samostatný súbor – načíta sa až pri otvorení, menu sa tak zobrazí bez three.js
 const LatheSimulator = lazy(() => import('./machines/lathe'));

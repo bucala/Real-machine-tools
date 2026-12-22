@@ -17,7 +17,8 @@ Vizuálne vylepšenia. Základné stroje zostávajú v zelenom prostredí (farba
   tabuľky otáčok a posuvov z údajov modelu. Zváranie má dierovaný stôl so stopami po práci, upínky a širší úvodný záber.
 - **Panel:** lišta s tlačidlami Štart / Stop zostáva pri posúvaní viditeľná, aj na mobile. Dielňa je jedna zbaliteľná
   sekcia; povinné časti úlohy ju otvoria a upozornenia sú v jej hlavičke. Vzhľad a jazyk sú pod ikonou nastavení v scéne.
-- **Menu:** karty majú schematické kresby – základné stroje v odtieňoch zelenej v každom vzhľade, osem moderných strojov
+- **Menu:** karty majú schematické kresby – 28 základných strojov je prekreslených podrobnejšie (kolesá, páky, panely,
+  nástroje, obrobky) v odtieňoch zelenej v každom vzhľade (`ui/artClassic.jsx`), osem moderných strojov
   je prekreslených podľa farieb a hlavných prvkov skutočného stroja (`ui/artModern.jsx`). Pribudlo hľadanie bez ohľadu na diakritiku
   a filter podľa technológie. Formuláre Dielne majú vzhľad aplikácie a výsledky desatinnú čiarku podľa jazyka.
 - **Efekty:** kamera medzi pohľadmi prelieta oblúkom okolo stroja (pri obmedzenom pohybe v systéme sa prepne hneď),
