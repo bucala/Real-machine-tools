@@ -492,3 +492,24 @@ Kategória `#moderne` je tmavosivá; simulátory používajú pôvodné rozlože
 Oba nové stroje majú zamknutú kameru v ručnom režime, fyzické tlačidlá, živé HMI, zámok jeho polohy a odopnutie/prehliadku/vrátenie rovnakého obrobku. EX 500 pred odopnutím vypustí nádrž, otvorí stenu a odtiahne elektródu. STL a STEP zachovajú aktuálny prerušený stav; STEP používa existujúci AP214 export geometrie v mm, neobnovuje čistý polotovar.
 
 Automatické testy `precision.test.js`, `precisionModels.test.js` a `electrodes.test.js` kontrolujú dráhy DSH, ukážkový CNC cyklus, bezpečnostné blokovania EDM, rozdiel hranol/valec, zachovanie rozpracovaného stavu, odtiahnutie medzi dutinami, priehľadný otvor okna RXU, posuv dverí bez natočenia, otvorený servisný výrez v pôdoryse, priechodnosť okna, rozsah ramena RMS bez prieniku do kabíny, polohu RMS, stacionárny stôl EX500 a validáciu skrinky.
+
+## KUKA cell4_FSW
+
+Robotická bunka na trecie zváranie s premiešaním (FSW), vyhotovenie **midsize single**: jeden robot, dva stoly. Tvar je
+podľa štyroch dodaných obrázkov; z dodaných prospektov výrobcu sú: pôdorys 5 600 × 4 600 mm bez rozvádzačov, výška 3 500 mm,
+asi 5 000 kg, zváracia plocha 1 250 × 880 × 280 mm, robot KR 300 R2800-2 MT, riadenie KR C5 triplecab s KSS 8.7, PLC
+Siemens série 1500, KUKA.SafeOperation, rolovacie dvere so svetelnou závorou, HMI Advanced 23,4", monitorovanie PCD, laserové
+hľadanie spoja, rotujúce a stacionárne rameno, čistiaca stanica, hliník do 8 mm a prítlačná sila do 10 kN. Rozloženie
+obrazoviek je podľa snímok PCD v prospekte. Nosnosť 300 kg a dosah 2 800 mm: [KUKA KR FORTEC ultra](https://www.kuka.com/en-hu/products/robotics-systems/industrial-robots/kr-fortec-ultra).
+
+Bez podkladov, teda **odhad**: dĺžky ramien robota (os 2 vo výške 1 045 mm, ramená 1 300 a 1 000 mm), poloha a natočenie
+stolov, rozmery vretena a prípravkov, výkon vretena a prúd, obsah skríň. Diely (chladič, dno vane, plechy) sú vlastné.
+
+Kinematika (`fswRobot.js`) rieši šesť osí spätnou úlohou so stredom zápästia, uhly A1 – A6 sú v zvyklostiach KUKA; kontroluje
+sa dosah, nie blízkosť singulárnych polôh. Proces (`fswProcess.js`): teplota pod nástrojom závisí od otáčok a rýchlosti, má
+byť 80 – 90 % teploty tavenia; potrebná sila rastie s ramenom a rýchlosťou; ponor, zvyšok pod hrotom a odchýlka od spoja určia
+chyby (tunel, výronky, neprevarený koreň, hrot v podložke, zvar mimo spoja, diera po prerušení). Konštanty sú **výučbové**,
+porovnané s bežnými hodnotami v literatúre ([prehľad parametrov FSW](https://pmc.ncbi.nlm.nih.gov/articles/PMC10381570)); nie
+sú to údaje výrobcu ani schválený postup (WPS). Teplotná mapa je falošná farba, hliník pri 500 °C viditeľne nežiari.
+
+Testy: `tests/fsw.test.js` (kinematika, proces, úlohy) a `tests/fswModel.test.js` (model proti kinematike, dvere, stopa zvaru).

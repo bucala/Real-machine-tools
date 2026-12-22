@@ -9,7 +9,7 @@ const KINDS = {
   grind: ['bruska', 'bn', 'bezhrot', 'dvojkotuc', 'gulato'],
   saw: ['pila', 'pasovka'],
   form: ['ohybacka', 'noznice', 'lis', 'profilova', 'zakruzovacka', 'bystronic', 'buchar'],
-  weld: ['zvaranie', 'mag', 'navarovacka'],
+  weld: ['zvaranie', 'mag', 'navarovacka', 'kuka'],
   edm: ['oscarmax', 'agie'],
   laser: ['amada'],
   cmm: ['prismo'],

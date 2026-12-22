@@ -8,6 +8,17 @@ moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md
 
 ## 22. 12. 2026
 
+Nový moderný stroj – **robotická bunka KUKA cell4_FSW** (`#kuka`) na trecie zváranie s premiešaním:
+
+- **Model podľa dodaných obrázkov:** šesťosový robot KR 300 R2800-2 MT s hlavou FSW, dva stoly s prípravkami, rolovacie
+  dvere, polykarbonátové oplotenie, KR C5 triplecab, konzola s IPC a smartPADom, čistiaca stanica a manipulátor.
+- **Skutočný postup:** laser nájde spoj, hrot sa vnorí, chvíľu stojí, zvára a vytiahne sa. Na druhom stole sa zatiaľ dá
+  vymeniť diel; dvere stola, na ktorom sa zvára, sú zamknuté.
+- **Parametre menia výsledok:** otáčky, rýchlosť, sila, náklon, výdrž, dĺžka hrotu a druh ramena určia teplotu, pevnosť,
+  tesnosť a chyby. Hrot sa dá aj zlomiť. Teplotná mapa, mapa chýb a protokol na stiahnutie.
+- HMI Advanced s obrazovkami PCD (skutočné hodnoty, osciloskop, hranice, diely, hlásenia, nastavenia), tri úlohy, ukážka
+  kolízie, ručný posuv robota. Testy `fsw`, `fswModel`.
+
 Nový moderný stroj – **navarovačka Fronius Compact Cladding Cell** (`#navarovacka`):
 
 - **Model podľa dodaných fotografií:** plošina, otočný stôl, stĺp s mechmi, výložník, horák s metrovou trubkou, odsávacie

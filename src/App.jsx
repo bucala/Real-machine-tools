@@ -41,6 +41,7 @@ import {
   BystronicArt,
   CladdingArt,
   CmmArt,
+  FswArt,
   HermleArt,
   IntegrexArt,
   LaserArt,
@@ -81,6 +82,7 @@ const PasovkaSimulator = lazy(() => import('./machines/pasovka'));
 const BucharSimulator = lazy(() => import('./machines/buchar'));
 const AmadaSimulator = lazy(() => import('./machines/amada'));
 const NavarovackaSimulator = lazy(() => import('./machines/navarovacka'));
+const KukaSimulator = lazy(() => import('./machines/kuka'));
 const PrismoSimulator = lazy(() => import('./machines/prismo'));
 const IntegrexSimulator = lazy(() => import('./machines/integrex'));
 const AgieSimulator = lazy(() => import('./machines/agie'));
@@ -833,6 +835,25 @@ const MODERN = [
       ],
     }),
   },
+  {
+    id: 'kuka',
+    Art: FswArt,
+    Comp: KukaSimulator,
+    t: () => ({
+      meta: L('Robotické trecie zváranie', 'Robotic friction stir welding'),
+      name: 'KUKA cell4_FSW',
+      model: 'KR 300 R2800-2 MT · KR C5',
+      desc: L(
+        'Zváranie hliníka bez tavenia: šesťosový robot premieša spoj rotujúcim hrotom, kým sa na druhom stole vymieňa diel. Laser nájde polohu spoja, monitorovanie PCD stráži silu, otáčky a teplotu, kontrola odhalí tunel, výronky aj neprevarený koreň.',
+        'Welding aluminium without melting: a six-axis robot stirs the joint with a rotating pin while the part on the other table is changed. A laser finds the joint, PCD monitoring watches force, speed and temperature, and the inspection reveals tunnels, flash and lack of penetration.',
+      ),
+      specs: [
+        L('Dva stoly 1 250 × 880 mm', 'Two tables 1,250 × 880 mm'),
+        L('Prítlačná sila do 10 kN', 'Axial force up to 10 kN'),
+        L('Hliník do 8 mm', 'Aluminium up to 8 mm'),
+      ],
+    }),
+  },
 ];
 
 // podpora WebGL – bez nej sa 3D scéna nedá vytvoriť
@@ -1194,6 +1215,7 @@ function ModernMenu({ onOpen, onBack }) {
             <span>06 · CMM</span>
             <span>07 · {L('SÚSTRUŽENIE-FRÉZOVANIE', 'TURN-MILL')}</span>
             <span>08 · {L('NAVÁRANIE', 'CLADDING')}</span>
+            <span>09 · {L('TRECIE ZVÁRANIE', 'FRICTION STIR WELDING')}</span>
           </div>
         </div>
         <MachineGrid

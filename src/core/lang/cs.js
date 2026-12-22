@@ -47,6 +47,7 @@ export default `
 12zz3x5\tZavřít informace
 1307sk0\tZabere
 132leld\tVrtání vřetena Ø41, 6 kW
+1330ycx\tSvařování hliníku bez tavení: šestiosý robot promíchá spoj rotujícím hrotem, zatímco se na druhém stole mění díl. Laser najde polohu spoje, monitorování PCD hlídá sílu, otáčky a teplotu, kontrola odhalí tunel, výronky i neprovařený kořen.
 133mngd\tVypnout počítač
 1347f4i\tSimulátor se nepodařilo spustit
 135fpb9\totáčení pohledu
@@ -60,6 +61,7 @@ export default `
 13omnal\t14 – 160 dvojzdvihů/min (8 stupňů)
 13p2mxi\tUložený obrobek se nepodařilo načíst.
 13rkbwl\tVýkon
+13u6qz5\tTŘECÍ SVAŘOVÁNÍ
 13vyjsr\tVýsledky uživatelů ze souborů
 13x4llo\tpřepne na ruční ovládání prvků stroje
 1409hpa\tJističe a pojistky v rozvaděči
@@ -181,6 +183,7 @@ export default `
 1b2y8tv\tpostup, upnutí, měřidla, údržba, poruchy
 1b4t25e\tKořenová housenka
 1b9acux\tRychloposuv 40 m/min · AMNC 3i
+1bgrmit\tRobotické třecí svařování
 1bheuhe\tpřídavek (mm)
 1bhmbp3\tMosazný drát řeže kalenou ocel v deionizované vodě: napuštění nádrže, navlečení drátu do startovacího otvoru, ISO program s korekcí drátu, hlavní a dokončovací řezy, kužel U/V, přetržení drátu, odstranění výpadku, korekce ofsetu, měření otvoru a protokol.
 1bicsne\tvypnuto
@@ -198,6 +201,7 @@ export default `
 1chsgsh\tOtáčky lze měnit jen při zastaveném vřetenu.
 1cigwbd\tObrábění
 1cilujf\tslinutý karbid
+1ck1v4n\tDva stoly 1 250 × 880 mm
 1cpm6u5\tElektroeroze a laser
 1cpy58s\tSlouží k vysvětlování stroje ostatním: na obrazovce zůstane jen stroj, velké údaje o poloze os a červený bod, kterým ukazuješ jako laserovým ukazovátkem.
 1ctarg9\tpříprava (min)
@@ -226,6 +230,7 @@ export default `
 1dyphws\tNajít hranu nebo střed dotykem
 1e0u96n\tDělicí hlava
 1e939oa\tdolní
+1ec3efx\tPřítlačná síla do 10 kN
 1egqrjj\tDoplnit olej na vedení, vyčistit filtr, odvzdušnit
 1ehk8qu\tPříprava elektrody / navlečení drátu
 1ei7jtg\tKrycí housenka
@@ -437,6 +442,7 @@ export default `
 1qj1lhr\tpískání při rozběhu
 1qod458\třádků
 1qoyw1b\tModel je připraven ke stažení.
+1qp27re\tHliník do 8 mm
 1qr5r8s\tDílna
 1quewx6\tPoloha
 1qweba5\tNastavit doraz podle výkresu a zajistit

@@ -4020,3 +4020,19 @@ html[data-mode='modern'][data-machine='shuangli'] {
 .clad-hmi .itx-lcd {
   color: #86f5b4;
 }
+/* KUKA HMI Advanced: 23,4" obrazovka v antracitovom ráme. */
+.fsw-hmi .itx-bezel {
+  width: min(100cqw - 40px, calc((100cqh - 60px) * 16 / 9));
+  height: auto;
+  aspect-ratio: auto;
+  padding: 12px 12px 26px;
+  background: #3c4750;
+  border: 0;
+}
+.fsw-hmi .itx-bezel b {
+  bottom: 5px;
+  color: #ff6a13;
+}
+.fsw-hmi .itx-key.on {
+  outline-color: #ff6a13;
+}

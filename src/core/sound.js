@@ -53,6 +53,7 @@ const PROFILES = {
   weld: { hum: 100, arc: true },
   mig: { motor: [95, 210], arc: true }, // invertor nehučí – počuť podávač drôtu a oblúk
   clad: { motor: [44, 78], cut: 4600, q: 0.5, cutGain: 0.06 }, // chladič a odsávanie, tiché syčanie oblúka TIG
+  fsw: { motor: [52, 104], cut: 2100, q: 1.4, cutGain: 0.07 }, // pohony robota, vreteno a šum trenia pri FSW
   folder: {},
   bender: { motor: [52, 118], cut: 420, q: 1.5, cutGain: 0.1 }, // prevodovka valcov a vŕzganie profilu pri ohybe
   hammer: { motor: [32, 75], cut: 180, q: 0.7, cutGain: 0.6 },

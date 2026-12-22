@@ -47,6 +47,7 @@ export default `
 12zz3x5\tInformáció bezárása
 1307sk0\tHelyigénye
 132leld\tOrsófurat Ø41, 6 kW
+1330ycx\tAlumínium hegesztése olvasztás nélkül: a hattengelyes robot forgó tüskével keveri össze a kötést, miközben a másik asztalon alkatrészt cserélnek. A lézer megkeresi a kötést, a PCD-felügyelet figyeli az erőt, a fordulatszámot és a hőmérsékletet, az ellenőrzés pedig kimutatja az alagúthibát, a sorját és a hiányos beolvadást.
 133mngd\tLeállítás
 1347f4i\tA szimulátort nem sikerült elindítani
 135fpb9\ta nézet forgatása
@@ -60,6 +61,7 @@ export default `
 13omnal\t14 – 160 kettős löket/perc (8 fokozat)
 13p2mxi\tA mentett munkadarabot nem sikerült betölteni.
 13rkbwl\tTeljesítmény
+13u6qz5\tKAVARÓ DÖRZSHEGESZTÉS
 13vyjsr\tFelhasználói eredmények fájlokból
 13x4llo\tkézi vezérlésre vált a gép elemeinél
 1409hpa\tKismegszakítók és biztosítékok a kapcsolószekrényben
@@ -181,6 +183,7 @@ export default `
 1b2y8tv\tműveletterv, befogás, mérőeszközök, karbantartás, hibák
 1b4t25e\tGyökvarrat
 1b9acux\tGyorsjárat 40 m/perc · AMNC 3i
+1bgrmit\tRobotos kavaró dörzshegesztés
 1bheuhe\tráhagyás (mm)
 1bhmbp3\tSárgaréz huzal vág edzett acélt ionmentes vízben: a tartály feltöltése, a huzal befűzése a startfuratba, ISO program huzalkorrekcióval, fő- és simítóvágások, U/V kúposság, huzalszakadás, a kiesett darab eltávolítása, ofszetkorrekció, a nyílás mérése és jegyzőkönyv.
 1bicsne\tki
@@ -198,6 +201,7 @@ export default `
 1chsgsh\tA fordulatszám csak álló orsónál változtatható.
 1cigwbd\tMegmunkálás
 1cilujf\tkeményfém
+1ck1v4n\tKét asztal, 1250 × 880 mm
 1cpm6u5\tSzikraforgácsolás és lézer
 1cpy58s\tA gép bemutatására szolgál: a képernyőn csak a gép, a nagy tengelykijelzés és egy piros pont marad, amellyel lézermutatóként mutathatsz.
 1ctarg9\telőkészítés (perc)
@@ -226,6 +230,7 @@ export default `
 1dyphws\tKeressen élt vagy középpontot érintéssel
 1e0u96n\tOsztófej
 1e939oa\talsó
+1ec3efx\tTengelyirányú erő 10 kN-ig
 1egqrjj\tTöltse után a vezetékolajat, tisztítsa meg a szűrőt, légtelenítsen
 1ehk8qu\tAz elektróda előkészítése / a huzal befűzése
 1ei7jtg\tTakaróvarrat
@@ -437,6 +442,7 @@ export default `
 1qj1lhr\tsivítás induláskor
 1qod458\tsor
 1qoyw1b\tA modell letölthető.
+1qp27re\tAlumínium 8 mm-ig
 1qr5r8s\tMűhely
 1quewx6\tPozíció
 1qweba5\tÁllítsa az ütközőt a rajz szerint, és rögzítse
