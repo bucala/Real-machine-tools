@@ -26,7 +26,9 @@
 
 | | |
 | --- | --- |
-| 🧭 **3D scéna** | Otáčanie, približovanie, pripravené pohľady, názvy a opisy častí stroja. |
+| 🔎 **Menu strojov** | Karty s obrázkami skutočných 3D modelov, hľadanie podľa názvu alebo modelu (aj bez diakritiky) a filter podľa technológie. |
+| 🧭 **3D scéna** | Otáčanie, približovanie, plynulý prelet medzi pohľadmi, názvy a opisy častí stroja. Základné stroje sú v zelenom prostredí v duchu starých strojov TOS, moderné v čiernom; voliteľne vo výrobnej hale. |
+| ✨ **Realistický vzhľad** | Štruktúra laku a brúseného kovu, zrazené hrany, tiene, čitateľné tabuľky otáčok a posuvov, žiariace iskry a horúce triesky, dym pri zváraní. |
 | 🖐️ **Ručné ovládanie** | Kolesá, páky, tlačidlá, pedále a dvere sa ovládajú priamo v modeli ako na skutočnom stroji. |
 | 🔪 **Skutočný proces** | Úber materiálu, vŕtanie, brúsenie, ohýbanie, strihanie, kovanie, zváranie, elektroerózia, rezanie laserom a súradnicové meranie. |
 | 🖥️ **Živé HMI** | Moderné stroje majú dotykové HMI na celú obrazovku, pohľad do pracovného priestoru a split-screen. |
@@ -86,11 +88,12 @@ Kliknutím na kategóriu otvoríš [dokumentáciu strojov](docs/machines/README.
 
 ## 🚀 Rýchly štart
 
-1. Otvor **[aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** a vyber stroj.
+1. Otvor **[aplikáciu](https://real-machine-tools.marcel-bucala.workers.dev)** a vyber stroj – pomôže hľadanie a filter podľa technológie.
 2. Ťahaním otáčaj pohľad, kolieskom približuj; **Názvy častí** zobrazia popisy v scéne.
-3. Prepni na **Ručné ovládanie** (kláves **M**) a obsluhuj stroj kolesami, pákami a tlačidlami.
+3. Prepni na **Ručné ovládanie** (kláves **M**) a obsluhuj stroj kolesami, pákami a tlačidlami. **Štart** a **Stop** sú v paneli
+   stále na očiach, aj pri posúvaní.
 4. Vyber **úlohu**, nechaj sa viesť sprievodcom a na konci exportuj protokol alebo obrobok.
-5. V časti **Dielňa** pod úlohou priprav technologický postup, upni a vynuluj diel, zmeraj ho meradlami alebo hľadaj
+5. Rozbaľ sekciu **Dielňa** pod úlohou: priprav technologický postup, upni a vynuluj diel, zmeraj ho meradlami alebo hľadaj
    skrytú poruchu; prepínač **Skúška** spustí úlohu s časovým limitom bez nápovied.
 
 Zadávateľ môže poslať odkaz priamo na stroj alebo úlohu, napr. [`#hermle/uloha=kapsa`](https://real-machine-tools.marcel-bucala.workers.dev/#hermle/uloha=kapsa),
@@ -106,13 +109,15 @@ neposiela na server – podrobnosti v [docs/dielna.md](docs/dielna.md).
 | Kamera | Ťahanie otáča pohľad, koliesko približuje; pravé tlačidlo alebo Shift posúva. Na dotyku jedno- a dvojprstové gestá. |
 | Ručné ovládanie | Prepínač **Ručne** alebo kláves **M** zamkne kameru a sprístupní prvky stroja. |
 | Esc | Zatvorí aktívne okno; mimo okien vráti ručný režim na kameru. |
-| Pohľady | Celok, pracovný priestor, nástroj, panel a ďalšie podľa stroja. |
+| Pohľady | Celok, pracovný priestor, nástroj, panel a ďalšie podľa stroja; kamera medzi nimi preletí okolo stroja (pri obmedzenom pohybe v systéme sa prepne hneď). |
+| Štart / Stop | Lišta pod hlavičkou panela zostáva viditeľná pri posúvaní, na počítači aj na mobile. |
+| Ikona nastavení | Vzhľad (základné stroje), jazyk a výrobná hala okolo stroja. |
 | Pozrieť obrobok | Vyberie obrobok zo stroja na prehliadku (otáčanie, priblíženie) a vráti ho späť. |
 | Ikony **i** | Návody, podporované kódy, technické údaje a obmedzenia sekcie. |
 | Ikona monitora | **Prezentácia** – živý obraz stroja v novom okne pre projektor; klik = celá obrazovka, myš = laserové ukazovátko. |
 | **AR / VR** | Zobrazia sa len na zariadení s WebXR; stroj v skutočnej veľkosti pred používateľom. |
 
-Zvuk sa zapína ikonou reproduktora. Vzhľad (tri témy) a jazyk (SK, CS, EN, DE, HU) sa prepínajú v menu alebo ikonou nastavení v scéne stroja; tam sa zapína aj výrobná hala okolo stroja. Moderné stroje majú vždy čierny vzhľad. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
+Zvuk sa zapína ikonou reproduktora. Vzhľad (zelený, tmavý, svetlý) a jazyk (SK, CS, EN, DE, HU) sa prepínajú aj v menu. Moderné stroje majú vždy čierny vzhľad. Knižnice a uložené obrobky sú v lokálnom úložisku prehliadača.
 
 </details>
 
@@ -162,7 +167,7 @@ CAD rozmery sú v milimetroch; STEP je plošková geometria bez parametrickej hi
 | 🛠️ [Dielňa](docs/dielna.md) | Úlohy, skúška, meranie, diagnostika, CAM, výrobná linka, súbory úloh a výsledkov, jazyky. |
 | 🔁 [Výmena dát s PowerMill](docs/cam/powermill-exchange.md) | Postup CAM → NC program pre Hermle a Röders. |
 | 📝 [História zmien](CHANGELOG.md) | Zmeny po dňoch. |
-| 🔍 Audity | [Aplikácia](docs/AUDIT.md) · [Moderné stroje (11/2026)](docs/AUDIT-2026-11.md) · [Klasické stroje (11/2026)](docs/AUDIT-2026-11-klasicke-stroje.md) |
+| 🔍 Audity | [Aplikácia](docs/AUDIT.md) · [Moderné stroje (11/2026)](docs/AUDIT-2026-11.md) · [Klasické stroje (11/2026)](docs/AUDIT-2026-11-klasicke-stroje.md) · [Upratanie kódu (12/2026)](docs/AUDIT-2026-12-upratanie.md) |
 
 > Simulátory sú výučbové. Modely kombinujú procedurálnu geometriu, katalógové rozmery a rekonštrukciu fotografií (mierka **1 jednotka = 100 mm**). Odhady času, sily, odpruženia a úberu nenahrádzajú technologický predpis.
 
@@ -227,17 +232,34 @@ Výkon na slabšom počítači: `?perf` v adrese (napr. [`?perf#hermle`](https:/
 </details>
 
 <details>
+<summary><b>Obrázky strojov</b></summary>
+
+Obrázky v menu (`src/assets/previews`) aj v dokumentácii (`docs/img/machines`) sa vytvárajú zo živých 3D modelov nad zostaveným `public/`; záber sa prispôsobí veľkosti stroja. Po zmene modelu alebo vzhľadu scény:
+
+```bash
+npm run build && npm run previews && npm run build
+```
+
+```bash
+npm run previews -- --docs
+```
+
+Za príkaz sa dajú napísať len vybrané stroje, napr. `npm run previews -- --docs sustruh hermle`. Potrebný je nainštalovaný Chromium pre Playwright (pozri test v prehliadači).
+
+</details>
+
+<details>
 <summary><b>Štruktúra repozitára</b></summary>
 
 | Cesta | Úloha |
 | --- | --- |
-| [`src/App.jsx`](src/App.jsx) | Menu strojov, hash smerovanie a lazy načítanie simulátorov. |
-| [`src/core/`](src/core) | Scéna, kamera, fyzické ovládanie, prehliadka obrobku, zvuk, exporty, živý pracovný pohľad. |
+| [`src/App.jsx`](src/App.jsx) · [`src/ui/menuGrid.jsx`](src/ui/menuGrid.jsx) | Zoznam strojov, hash smerovanie a lazy načítanie simulátorov; karty, hľadanie a filter menu. |
+| [`src/core/`](src/core) | Scéna, kamera, fyzické ovládanie, prehliadka obrobku, zvuk, exporty, živý pracovný pohľad. Vzhľad scény: okolie a podlaha (`surroundings.js`), štruktúra povrchov (`surface.js`), zrazené hrany (`bevel.js`), iskry a dym (`particles.js`). |
 | [`src/machines/`](src/machines) | Simulátory, matematické modely, procesy a ovládacie panely. |
 | [`src/machines/cnc/`](src/machines/cnc) | CNC jadro: NC interpreter, kinematika, voxelový obrobok, nástroje, Hermle. |
 | [`src/machines/precision/`](src/machines/precision) | Röders, OSCARMAX, Agie Charmilles, Amada, MAZAK INTEGREX, ZEISS PRISMO, Bystronic a ich procesy; detailné PBR modely PRISMO, INTEGREX a Agie (`prismoModel.js`, `integrexModel.js`, `agieModel.js`) so spoločnými pomocníkmi v `precisionDetail.js`. |
 | [`src/ui/`](src/ui) | Spoločné ovládanie, HMI, split-screen, knižnice, výkresy, protokoly, dielňa (`workshop.jsx`, `workshopPage.jsx`), CAM a prezentácia. |
-| [`src/assets/previews/`](src/assets/previews) · [`scripts/previews.mjs`](scripts/previews.mjs) | Obrázky strojov do menu. Po zmene modelu: `npm run build && npm run previews -- <id>` a znova `npm run build`. |
+| [`src/assets/previews/`](src/assets/previews) · [`scripts/previews.mjs`](scripts/previews.mjs) | Obrázky strojov do menu a dokumentácie, postup je v časti **Obrázky strojov**. |
 | [`src/core/lang/`](src/core/lang) · [`scripts/i18n.mjs`](scripts/i18n.mjs) | Slovníky CS / HU / DE a ich údržba (`npm run i18n`). |
 | [`tests/`](tests) · [`tests-e2e/`](tests-e2e) | Vitest a test v prehliadači. |
 | [`docs/`](docs) | Dokumentácia strojov, podklady modelov, CAM a audity. |

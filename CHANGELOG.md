@@ -2,8 +2,9 @@
 
 Zoznam zmien po dňoch. Podrobnosti sú v jednotlivých pull requestoch a commitoch; zdroje a obmedzenia modelov
 moderných strojov sú v [docs/precision-machines.md](docs/precision-machines.md), audity v [docs/AUDIT.md](docs/AUDIT.md),
-[docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md) a
-[docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md).
+[docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md),
+[docs/AUDIT-2026-11-klasicke-stroje.md](docs/AUDIT-2026-11-klasicke-stroje.md) a
+[docs/AUDIT-2026-12-upratanie.md](docs/AUDIT-2026-12-upratanie.md).
 
 ## 22. 12. 2026
 
@@ -22,6 +23,13 @@ Vizuálne vylepšenia. Základné stroje zostávajú v zelenom prostredí (farba
   iskry a horúce triesky žiaria, dym pri zváraní sa rozplýva. V nastaveniach sa dá zapnúť výrobná hala okolo stroja.
 - Oprava: krok simulácie už nemôže byť záporný (pri zaťaženom počítači sa po otvorení stroja mohli dielce lisu
   posunúť a zváranie bliknúť na bielo).
+- Výkon: počet vykreslení sa takmer nezmenil (sústruh 224 → 225, Hermle 328 → 329), snímka je však náročnejšia –
+  v softvérovom rendereri bez grafickej karty o 12 % (Hermle) až 34 % (sústruh, vŕtačka). Podlaha používa lacnejšie
+  osvetlenie a za svojím okrajom sa nepočíta. Na mobile zatiaľ nemerané.
+- Preklady nových textov do češtiny, maďarčiny a nemčiny; testy pre filter menu (`tests/menuFilter.test.js`) a vzhľad
+  scény (`tests/sceneLook.test.js`).
+- Dokumentácia: README a [docs/dielna.md](docs/dielna.md) opisujú nové menu, panel, nastavenia a vzhľad; snímky oboch menu
+  a všetkých 36 strojov sú nové. Vytvára ich `npm run previews -- --docs`.
 
 Upratanie kódu:
 
