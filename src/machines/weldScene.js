@@ -1448,6 +1448,71 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
   dom.addEventListener('pointerup', pu, { capture: true });
   dom.addEventListener('pointercancel', pu, { capture: true });
   dom.addEventListener('wheel', wh, { capture: true, passive: false });
+  // štart v AR (ui/runControl.js): ruka sama vedie elektródu alebo horák po spoji – pri zvislých polohách v smere,
+  // ktorý poloha predpisuje. Ďalší štart si pripraví nové diely.
+  const weldRuns = () => {
+    const P = F.S.path,
+      n = P.length,
+      up = POS_UP.includes(c.wPos),
+      down = POS_DOWN.includes(c.wPos),
+      Y = (p) => locW(p.x, F.t, p.z).y * (up ? 1 : -1),
+      at = (i) => P[((i % n) + n) % n];
+    if (F.S.R > 0 || F.S.closed) {
+      let k = P.indexOf(nearestOnPath(F.S, st.tx, st.tz));
+      const arc = (len, s) => Array.from({ length: len }, (_, i) => at(k + s * i));
+      if (!up && !down) return [arc(n + 3, 1)];
+      const ys = P.map(Y);
+      k = ys.indexOf(Math.min(...ys));
+      return [arc(Math.ceil(n / 2) + 1, 1), arc(Math.ceil(n / 2) + 1, -1)];
+    }
+    const q = P.filter((p) => Math.abs(p.x) <= F.L / 2 - 10);
+    return [(up || down) && Y(q[0]) > Y(q.at(-1)) ? q.reverse() : q];
+  };
+  const autoEnd = () => {
+    if (!st.auto) return;
+    push('helmet', st.auto.helmet);
+    st.auto = null;
+    st.latch = false;
+  };
+  apiRef.current.ar = {
+    label: L('Zvárať spoj', 'Weld the joint'),
+    running: () => !!st.auto,
+    start: () => {
+      if (st.auto || c.unclamped) return;
+      if (st.pass) newParts();
+      st.auto = { runs: weldRuns(), r: 0, i: 0, lit: false, wait: t, helmet: c.helmet };
+      push('helmet', true);
+    },
+    stop: autoEnd,
+    exit: autoEnd,
+  };
+  const autoWeld = () => {
+    const a = st.auto;
+    if (!a || st.swap) return;
+    if (c.unclamped) return autoEnd();
+    if (!MIG && !st.arc && st.le < 30) return apiRef.current.newElectrode();
+    const run = a.runs[a.r],
+      near = () => Math.hypot(diffX(F.S, st.aim.x, st.tx), st.aim.z - st.tz) < 0.05,
+      go = (p) => Object.assign(st.aim, { x: p.x, z: p.z });
+    if (!a.lit) {
+      go(run[0]);
+      a.lit = near();
+      a.wait = t;
+      return;
+    }
+    if (!st.arc) {
+      if (t - a.wait > 2) autoEnd(); // oblúk sa nezapálil – dôvod povie hlásenie
+      return;
+    }
+    a.wait = t;
+    if (!near()) return;
+    if (++a.i < run.length) return go(run[a.i]);
+    a.i = 0;
+    a.lit = false;
+    if (++a.r < a.runs.length) return;
+    autoEnd();
+    say(L('Zvar je hotový.', 'The weld is finished.'), 'info');
+  };
   apiRef.current.debug = (on, x, z) => {
     io.left = io.right = !!on;
     if (x != null) {
@@ -1478,8 +1543,9 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     last = nowMs;
     t += dt;
     wi.update(dt);
-    const moving = io.right || io.touches.size >= 1;
-    const trigger = !st.swap && ((io.right && io.left) || io.touches.size >= 2);
+    autoWeld();
+    const moving = io.right || io.touches.size >= 1 || !!st.auto;
+    const trigger = !st.swap && ((io.right && io.left) || io.touches.size >= 2 || !!st.auto?.lit);
     // priebeh výmeny elektródy: čeľuste sa zdvihnú nad dĺžku novej elektródy, ohorok vypadne,
     // nová elektróda sa zboku zasunie do čeľustí a držiak sa vráti do pracovnej polohy
     let jawLen = -1,
@@ -1514,7 +1580,8 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     const ox = st.tx,
       oz = st.tz;
     const posit = F.S.R > 0 && c.wPos === 'PA';
-    if (posit && c.rotOn) st.aim.x = st.tx; // pri polohovadle ruka vedie len priečne
+    const rot = c.rotOn && !st.auto;
+    if (posit && rot) st.aim.x = st.tx; // pri polohovadle ruka vedie len priečne
     if (moving) {
       const mx = diffX(F.S, st.aim.x, st.tx),
         mz = st.aim.z - st.tz,
@@ -1529,7 +1596,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
       }
       st.tx = wrapX(F.S, st.tx);
     }
-    if (posit && c.rotOn && !c.unclamped) {
+    if (posit && rot && !c.unclamped) {
       st.tx = wrapX(F.S, st.tx + c.rotV * dt);
       st.aim.x = st.tx;
     }
@@ -1546,7 +1613,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
     weldG.updateMatrixWorld(true);
     secMark.visible = !!c.secOn && !c.unclamped;
     if (secMark.visible) placeSecMark();
-    aimMark.visible = c.manual && moving && !c.unclamped;
+    aimMark.visible = c.manual && moving && !st.auto && !c.unclamped;
     jointLine.visible = c.manual && !c.unclamped && F.type !== 'N';
     if (aimMark.visible) {
       const sa = surfAt(st.aim.x, st.aim.z);
@@ -1612,7 +1679,7 @@ export function createWeldScene({ MIG, apiRef, ctl, flashRef, glassRef, layerRef
       // 2T: zvára sa, kým je stlačený spúšťač; 4T: stlačenie zapne, ďalšie stlačenie vypne
       if (trigger && !st.trigPrev && c.trig === '4T') st.latch = !st.latch;
       st.trigPrev = trigger;
-      const want = c.trig === '4T' ? !!st.latch : trigger;
+      const want = c.trig === '4T' && !st.auto ? !!st.latch : trigger;
       if (!want) {
         if (st.arc) {
           say(L('Oblúk zhasol – drôt sa zastavil.', 'Arc off – the wire stopped.'), 'info');

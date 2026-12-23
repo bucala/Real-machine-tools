@@ -72,7 +72,9 @@ a exportuje do CSV. Karta **Výsledky zo súborov** (`#dielna/vysledky`) je preh
   pôdorys, obrys a šípku prednej strany; ťuknutie stroj postaví prednou hranou na zvolené miesto, čelom
   k používateľovi. Potom sa dá premiestniť, otočiť, výškovo doladiť a zmenšiť. Keď sa podlaha nenájde, tlačidlo
   **Postaviť predo mňa** ho dá 1,5 m pred používateľa s odhadnutou výškou podlahy. Vo VR stojí hneď 1,2 m pred
-  používateľom. Scéna sa neškáluje, prepočítajú sa kamery relácie (`src/core/xr.js`, ovládanie `src/ui/xrOverlay.js`).
+  používateľom. V AR je dole **štart a stop stroja**: štart prejde nehotové kroky zapnutia z panela v ich poradí
+  a potom klikne na štart stroja (`src/core/startRunner.js`, čítanie panela `src/ui/runControl.js`); stroj bez tlačidla
+  chodu alebo s prípravou nového kusu dodá `apiRef.current.ar`. **Mierka** sa vyberá tlačidlom vľavo hore. Scéna sa neškáluje, prepočítajú sa kamery relácie (`src/core/xr.js`, ovládanie `src/ui/xrOverlay.js`).
 - **LOD**: drobné diely (polomer pod 6 mm), ktorých obraz je menší ako 1,5 px, sa nevykresľujú; stav stroja sa nemení.
   Meranie výkonu ukazuje počet vynechaných dielov. Vypnutie: `?nolod`.
 

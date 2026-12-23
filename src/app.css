@@ -3952,12 +3952,33 @@ html[data-mode='modern'][data-machine='shuangli'] {
 }
 .xr-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
+/* výber mierky sa rozbalí pod tlačidlom ponad nápovedu */
+.xr-scale {
+  position: relative;
+}
+.xr-ui .xr-scale-btn::after {
+  content: '▾';
+  margin-left: 6px;
+}
+.xr-ui .xr-scale-btn[aria-expanded='true']::after {
+  content: '▴';
+}
+.xr-scale-list {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 100%;
+}
 .xr-hint {
-  flex: 1 1 auto;
+  flex: 1 0 100%;
   padding: 10px 14px;
   border-radius: 12px;
   background: #0c0f0de0;
@@ -4000,11 +4021,49 @@ html[data-mode='modern'][data-machine='shuangli'] {
   justify-content: center;
   gap: 6px;
 }
-.xr-row span {
-  padding: 4px 8px;
-  border-radius: 8px;
+.xr-run {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 460px);
+}
+.xr-note {
+  padding: 8px 12px;
+  border-radius: 10px;
   background: #0c0f0de0;
   font-size: 14px;
+  line-height: 1.35;
+}
+.xr-note.warn {
+  border-left: 4px solid #ffb84d;
+}
+.xr-keys {
+  display: flex;
+  gap: 8px;
+}
+.xr-keys button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 56px;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.xr-keys i {
+  font-style: normal;
+}
+.xr-ui .xr-start {
+  background: #1f9d55;
+  border-color: #1f9d55;
+}
+.xr-ui .xr-stop {
+  background: #d32f2f;
+  border-color: #d32f2f;
+}
+.xr-ui .xr-start:disabled {
+  opacity: 0.45;
 }
 .xr-ui [hidden] {
   display: none;

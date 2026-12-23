@@ -703,6 +703,31 @@ function PressSimulator({ onBack, params }) {
     };
     apiRef.current.pedal = pedalPress;
     apiRef.current.stop = stopPress;
+    // štart v AR (ui/runControl.js): posunie pás o rozstup, v krajnom prípade prestaví baranidlo a stlačí pedál;
+    // stop zastaví zdvih aj motor
+    let arHit = false;
+    apiRef.current.ar = {
+      label: L('Dierovať', 'Punch'),
+      once: true,
+      start: () => {
+        if (st.run || !atTop() || c.unclamped) return pedalPress();
+        const pen = penetration(c.adj),
+          pitch = 2.5 * st.d,
+          used = st.holes.some((h) => Math.abs(h.x - c.feed) < st.d);
+        if (pen < PRESS.penMin || pen > PRESS.penMax) push('adj', PRESS.adj0 + 2);
+        if (used || c.feed < st.d) {
+          const next = used ? c.feed + pitch : pitch;
+          if (next + st.d > st.sheet.L) apiRef.current.newBlank();
+          push('feed', next + st.d > st.sheet.L ? pitch : next);
+        }
+        arHit = true;
+      },
+      stop: () => {
+        arHit = false;
+        stopPress();
+        push('motor', false);
+      },
+    };
     apiRef.current.release = () => {
       if (!st.jam) return;
       if (c.motor) {
@@ -900,6 +925,10 @@ function PressSimulator({ onBack, params }) {
           flags.feed = false;
           st.x = approach(st.x, xT, 400 * dt);
         }
+      }
+      if (arHit && Math.abs(st.x - xT) < 1e-6) {
+        arHit = false;
+        pedalPress();
       }
       // zdvih
       if (st.run) {
@@ -1195,7 +1224,12 @@ function PressSimulator({ onBack, params }) {
                   param: L('Motor a zotrvačník', 'Motor and flywheel'),
                   off: L('Roztočiť zotrvačník', 'Start the flywheel'),
                   done: L('Zotrvačník sa točí', 'Flywheel running'),
-                  on: ui.motor,
+                  busy:
+                    ui.motor &&
+                    tele.fw < 0.9 &&
+                    !tele.running &&
+                    L('Zotrvačník sa rozbieha…', 'The flywheel is running up…'),
+                  on: ui.motor && (tele.fw >= 0.9 || tele.running),
                   onClick: () => {
                     if (!ui.motor && !ui.power) set('power', true);
                     set('motor', !ui.motor);

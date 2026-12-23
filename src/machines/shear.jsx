@@ -515,6 +515,22 @@ function ShearSimulator({ onBack, params }) {
       st.stroke = 0;
     };
     apiRef.current.pedal = pedalPress;
+    // štart v AR (ui/runControl.js): zasunie plech po doraz a stlačí pedál; stop vypne stroj
+    let arCut = false;
+    apiRef.current.ar = {
+      label: L('Strihať', 'Cut'),
+      once: true,
+      start: () => {
+        if (st.phase || c.unclamped) return;
+        if (st.sheet.D < c.gauge + 5) apiRef.current.newBlank();
+        push('push', 760);
+        arCut = true;
+      },
+      stop: () => {
+        arCut = false;
+        push('power', false);
+      },
+    };
     ctrl.reg(
       {
         type: 'button',
@@ -575,6 +591,10 @@ function ShearSimulator({ onBack, params }) {
           L('Plech dosadol na zadný doraz.', 'The sheet touched the back gauge.'),
           'info',
         );
+      }
+      if (arCut && !st.phase && Math.abs(st.g - c.gauge) < 0.01 && Math.abs(st.p - st.g) < 0.1) {
+        arCut = false;
+        pedalPress();
       }
       // strih: prítlaky, nôž dole, pás padá dozadu
       if (st.phase) {

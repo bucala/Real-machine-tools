@@ -488,7 +488,8 @@ function AmadaSimulator({ onBack, params }) {
                 {
                   off: L('Zapnúť laser', 'Switch on the laser'),
                   done: L('Laser zapnutý', 'Laser on'),
-                  on: ui.laser,
+                  busy: ui.laser && !tele.laserReady && L('Laser sa zahrieva…', 'The laser is warming up…'),
+                  on: ui.laser && tele.laserReady,
                   onClick: () => act('laser'),
                 },
               ]}
@@ -498,6 +499,7 @@ function AmadaSimulator({ onBack, params }) {
             <CycleRun
               start={L('Štart', 'Start')}
               hold={L('Zastaviť', 'Hold')}
+              running={tele.phase === 'run'}
               onStart={() => act('start')}
               onHold={() => act('hold')}
               onReset={() => act('reset')}
@@ -1258,6 +1260,13 @@ function buildAmada(x) {
     st.doorTgt = v;
     push('door', v > 0);
   };
+  const putSheet = () => {
+    st.sheet = { mat: c.mat, t: c.t, cut: false };
+    st.unloaded = false;
+    proc.reset();
+    fillSheet(c.mat);
+    model.sheet.mesh.visible = true;
+  };
   const act = {
     power: () => {
       if (running()) return say(L('Najprv zastav program.', 'Stop the program first.'));
@@ -1365,11 +1374,7 @@ function buildAmada(x) {
       if (st.sheet) return say(L('Na palete už je plech.', 'There is already a sheet on the pallet.'));
       if (c.t > BREVIS.maxT[c.mat])
         return say(L('Táto hrúbka presahuje rozsah stroja.', 'This thickness exceeds the machine range.'));
-      st.sheet = { mat: c.mat, t: c.t, cut: false };
-      st.unloaded = false;
-      proc.reset();
-      fillSheet(c.mat);
-      model.sheet.mesh.visible = true;
+      putSheet();
     },
     unload: () => {
       if (!c.drawer || st.drawerK < 0.98)
@@ -1435,6 +1440,16 @@ function buildAmada(x) {
     },
   };
   apiRef.current.act = act;
+  // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+  apiRef.current.ar = {
+    renew: () => {
+      if (running() || proc.S.phase === 'hold' || c.t > BREVIS.maxT[c.mat]) return false;
+      if (c.drawer) push('drawer', false);
+      if (st.sheet && !st.sheet.cut) return false;
+      putSheet();
+      return true;
+    },
+  };
   // ---------- dotyková obrazovka AMNC 3i: stránky PROGRAM, CONDITION, MANUAL, SETUP, MAINT ----------
   const PAGES = [
     ['program', 'PROGRAM'],

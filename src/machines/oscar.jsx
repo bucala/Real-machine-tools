@@ -568,6 +568,14 @@ export default function OscarSimulator({ onBack, params }) {
       setNcText: (text) => {
         if (!process.job && !process.S.run && !c.unclamped) set('ncText', text);
       },
+      // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+      ar: {
+        renew: () => {
+          if (!process.S.done || c.unclamped) return false;
+          reset();
+          return true;
+        },
+      },
       hmiAction: (id) => actions[id]?.(),
       hmiPoint: (x, y, drag) => hmiApply(oscarHmiHit(c, x, y, drag)),
       hmiHover: (x, y) => !!oscarHmiHit(c, x, y),
@@ -995,7 +1003,8 @@ export default function OscarSimulator({ onBack, params }) {
                 param: L('Napustiť dielektrikum', 'Fill dielectric'),
                 off: L('Napustiť dielektrikum', 'Fill dielectric'),
                 done: L('Dielektrikum napustené', 'Dielectric filled'),
-                on: ui.fill,
+                busy: ui.fill && tele.oilLevel < 120 && L('Dielektrikum sa napúšťa…', 'The dielectric is filling…'),
+                on: ui.fill && tele.oilLevel >= 120,
                 onClick: () => apiRef.current.toggleFill?.(),
               },
             ]}

@@ -349,6 +349,14 @@ function CncCore({ onBack, model, setModel, text, setText, tools, setTools, prog
       }
     }
   };
+  // štart v AR (ui/runControl.js): po dobehnutom programe najprv upne nový polotovar
+  apiRef.current.ar = {
+    renew: () => {
+      if (!tele.done || ctl.current.unclamped) return false;
+      reload();
+      return true;
+    },
+  };
   // rozpracovaná práca (ui/workResume.jsx): program, nástroje, polotovar, nastavenie a obrobok
   const pendingStock = useRef(null);
   const guideSteps = CNC_GUIDE(rxu);

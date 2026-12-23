@@ -257,6 +257,14 @@ export default function ShuangliSimulator({ onBack }) {
       start,
       hold,
       reset,
+      // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+      ar: {
+        renew: () => {
+          if (!process.S.done || c.unclamped) return false;
+          reset();
+          return true;
+        },
+      },
       hmiAction: (id) => actions[id]?.(),
       getHmiCanvas: () => screen.tx.image,
       snapshot,
@@ -602,6 +610,7 @@ export default function ShuangliSimulator({ onBack }) {
             onEstop={() => apiRef.current.hmiAction?.('emergency')}
           />
           <CycleRun
+            running={tele.run}
             noStart={ui.unclamped}
             noReset={ui.unclamped}
             onStart={() => apiRef.current.start?.()}

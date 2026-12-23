@@ -1077,6 +1077,14 @@ function buildCladScene(x) {
     st.rev = S.rev;
   };
   apiRef.current.act = act;
+  // štart v AR (ui/runControl.js): po dokončenom kuse najprv pripraví nový
+  apiRef.current.ar = {
+    renew: () => {
+      if (S.phase !== 'done') return false;
+      place(c.part);
+      return true;
+    },
+  };
   apiRef.current.toggleRun = () => (clad.busy() ? act.hold() : act.start());
   apiRef.current.newBlank = () => !clad.busy() && place(c.part);
   apiRef.current.jog = (v) => (st.jog = v);

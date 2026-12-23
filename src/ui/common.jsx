@@ -635,7 +635,7 @@ function SceneView({
               i
             </button>
             <SoundToggle className="scene-btn" />
-            <SceneShare onPresent={startPresent} />
+            <SceneShare onPresent={startPresent} apiRef={apiRef} />
             <SettingsButton />
           </div>
           {help && (

@@ -173,6 +173,7 @@ export default `
 1ai6fey\tklidný chod, bez neobvyklého zvuku
 1an15su\tvarování a kolize
 1ankjm7\t3 kW · 1 270 × 1 270 × 200 mm
+1aopz92\tZapnutí stroje se nedokončilo.
 1ap2i3e\tModerní CNC technologie: 5osé frézování, přesné obrábění, hloubicí elektroeroze, laserové řezání, CNC ohraňování plechu, navařování a souřadnicové měření ve společném prostředí simulátorů.
 1aquhwv\tMezi hroty / sklíčidlo a koník
 1ar6i3l\tzadaná porucha
@@ -298,6 +299,7 @@ export default `
 1i5k2m8\tPříčina správně.
 1i5qeyt\tV toleranci
 1i6fvlt\tRežim ovládání
+1i8bo3p\tStroj se nespustil.
 1i8i8xo\tPřímý Ø1,5, délka 100
 1ibfble\tvrtání
 1ichb36\tBezpečnostní kontrola před startem
@@ -355,6 +357,7 @@ export default `
 1ld60ld\t▶ Měřit
 1lee0uf\tBroušení hřídelů mezi hroty na mikrometry: hydraulický stůl s narážkami, přísuv kotouče 0,005 mm, automatický přísuv při reverzaci, vyjiskření, popálení při velkém přísuvu a měření mikrometrem.
 1ljqvgc\thladina v pořádku, průtok 6 l/min
+1lkab09\tZměnit měřítko stroje
 1llf32i\tKonec
 1llx3uw\tTolerance
 1locqai\tHázení sklíčidla / vřetena úchylkoměrem
@@ -470,6 +473,7 @@ export default `
 1rvz8sa\t880 / 590 / 520 mm · stůl Ø520 mm
 1rxmin6\tSoustružení tyčí různých velikostí a tvarů: čtyřpolohová nožová hlava s 8 druhy nožů, jemný posuv horních saní, aretovatelný koník.
 1s2n0nt\tfz (mm/zub)
+1s3md5d\tZeleným tlačítkem stroj spustíš, červeným zastavíš. Měřítko změníš vlevo nahoře, polohu a otočení tlačítky dole.
 1s3xh7g\tPrůvodce krok za krokem
 1s4htl9\tNedostatečný průtok plynu
 1s6dmy6\tKamera
@@ -637,6 +641,7 @@ export default `
 4ujzfc\tStáhnout model
 4vjzcg\tØ kuličky snímače (efektivní)
 4xaov9\tokruh rozpojen na spínači krytu S2
+4yc7mg\t3. Stroj stojí – zeleným tlačítkem ho spusť a obejdi ho. Měřítko změníš vlevo nahoře, polohu tlačítky dole.
 4yta0v\tPrůtok ochranného / řezného plynu
 4zdee4\tJdu pracovat
 502k39\tPohledy v panelu (Celek, Detail …) vrátí kameru do přednastavené polohy.
@@ -655,6 +660,7 @@ export default `
 604k00\tOpotřebení hřbetu VB
 61512d\tTIG s horkým drátem · HMI-T21
 61bgdj\tZapnout magnet a zkusit dílem pohnout rukou
+61guq5\tSpouštím…
 62cura\tPodávání drátu (kladky, bovden, napnutí)
 62lcpv\tStroj zapnutý
 62xlr8\tTeplota v místnosti
@@ -928,6 +934,7 @@ mm3z56\tStáhnout úlohu
 mmvd9d\tVřeteno při vyšších otáčkách hučí a na povrchu jsou jemné stopy.
 mnlzn6\tvnitřní kontura (stěna kapsy)
 mpzgpi\tVýrobní hala okolo stroje
+mq1s1w\tÚloha nejdřív chce potvrdit kontrolu BOZP. Ukonči AR, potvrď ji v panelu a spusť AR znovu.
 mqvh5x\tZpětný chod
 mqvx4p\tKruhovitost B1
 mv2hts\tzávěr správný
